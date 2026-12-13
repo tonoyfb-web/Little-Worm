@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#0b0f19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Little Worm" />
+  <meta name="application-name" content="Little Worm" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="screen-orientation" content="landscape" />
   <title>Little Worm — Sweet Arena</title>
   <link id="pwaManifestLink" rel="manifest" />
   <link id="appleTouchIcon" rel="apple-touch-icon" />
@@ -57,15 +58,6 @@
     .btn-candy:active {
       transform: translateY(1px) scale(0.97);
     }
-    /* Portrait Orientation Guard on Mobile Devices */
-    #portraitWarningOverlay {
-      display: none;
-    }
-    @media screen and (max-width: 900px) and (orientation: portrait) {
-      #portraitWarningOverlay {
-        display: flex;
-      }
-    }
     /* Custom scrollbar for skin selector */
     ::-webkit-scrollbar {
       width: 6px;
@@ -83,16 +75,28 @@
 </head>
 <body class="text-white antialiased">
 
-  <!-- Portrait Orientation Warning Overlay for Mobile Browsers & PWA -->
-  <div id="portraitWarningOverlay" class="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-xl flex-col items-center justify-center p-6 text-center">
-    <div class="text-6xl mb-4 animate-bounce">📱🔄</div>
-    <h2 class="font-display text-3xl font-bold text-amber-300">Rotate Your Phone</h2>
-    <p class="text-slate-300 text-sm max-w-xs mt-2">
-      Little Worm plays best in <strong>Landscape Mode</strong>! Please turn your device sideways to play.
-    </p>
-    <button id="forceLandscapeBtn" class="btn-candy mt-5 px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-500 font-display font-bold text-white shadow-lg">
-      Lock Landscape Mode
-    </button>
+  <!-- PWA Manual Install Help Modal (for iOS Safari & browsers without native prompt) -->
+  <div id="pwaInstallHelpModal" class="fixed inset-0 z-[100] bg-slate-950/85 backdrop-blur-lg hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center relative">
+      <div class="text-5xl mb-3">📲</div>
+      <h2 class="font-display text-2xl font-bold text-cyan-300">Install Little Worm App</h2>
+      <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
+        Add <strong>Little Worm</strong> to your phone's Home Screen for fullscreen mobile play:
+      </p>
+      <div class="mt-4 space-y-2.5 text-left bg-slate-900/80 border border-white/10 rounded-2xl p-3.5 text-xs text-slate-200">
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-amber-300">Android (Chrome):</span>
+          <span>Tap the <strong>⋮ Menu</strong> at top-right → tap <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</span>
+        </div>
+        <div class="border-t border-white/10 pt-2 flex items-start gap-2">
+          <span class="font-bold text-pink-300">iPhone (Safari):</span>
+          <span>Tap the <strong>Share ⍗</strong> icon at the bottom → scroll down and tap <strong>"Add to Home Screen"</strong>.</span>
+        </div>
+      </div>
+      <button id="closePwaHelpBtn" type="button" class="btn-candy mt-5 w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 font-display font-bold text-white shadow-lg">
+        Got It! 👍
+      </button>
+    </div>
   </div>
 
   <!-- Main Game Canvas -->
@@ -108,73 +112,73 @@
   <!-- IN-GAME HUD -->
   <div id="hudLayer" class="fixed inset-0 z-10 pointer-events-none hidden">
     <!-- Top Left: Score, Length, Kills & Mode Badge -->
-    <div class="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-col gap-2">
-      <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-4">
+    <div class="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 flex flex-col gap-1.5 sm:gap-2 max-w-[55vw] sm:max-w-none">
+      <div class="glass-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2.5 sm:gap-4">
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Length</div>
-          <div id="hudLength" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 leading-none">50</div>
+          <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Length</div>
+          <div id="hudLength" class="font-display text-xl sm:text-3xl font-bold text-amber-300 leading-none">50</div>
         </div>
-        <div class="h-8 w-px bg-white/10"></div>
+        <div class="h-7 w-px bg-white/10"></div>
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Kills</div>
-          <div id="hudKills" class="font-display text-xl sm:text-2xl font-bold text-rose-400 leading-none">0</div>
+          <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Kills</div>
+          <div id="hudKills" class="font-display text-lg sm:text-2xl font-bold text-rose-400 leading-none">0</div>
         </div>
-        <div class="h-8 w-px bg-white/10"></div>
+        <div class="h-7 w-px bg-white/10"></div>
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Rank</div>
-          <div id="hudRank" class="font-display text-xl sm:text-2xl font-bold text-emerald-400 leading-none">#1</div>
+          <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Rank</div>
+          <div id="hudRank" class="font-display text-lg sm:text-2xl font-bold text-emerald-400 leading-none">#1</div>
         </div>
       </div>
 
       <!-- Mode & Controls Mini Bar -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto">
-        <span id="hudModeBadge" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold uppercase tracking-wider bg-indigo-500/30 border border-indigo-400/40 text-indigo-200">
-          Single Player
+      <div class="flex flex-wrap items-center gap-1 sm:gap-2 pointer-events-auto">
+        <span id="hudModeBadge" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-wider bg-indigo-500/30 border border-indigo-400/40 text-indigo-200">
+          Single
         </span>
-        <button id="hudSwapJoystickBtn" title="Swap Joystick Side (Left / Right)" class="px-2.5 py-1 rounded-full glass-panel hover:bg-white/15 text-[11px] sm:text-xs font-bold text-cyan-200 transition flex items-center gap-1">
+        <button id="hudSwapJoystickBtn" title="Swap Joystick Side (Left / Right)" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full glass-panel hover:bg-white/15 text-[10px] sm:text-xs font-bold text-cyan-200 transition flex items-center gap-1">
           <span>🕹️</span>
-          <span id="hudJoystickSideText">Left Stick</span>
+          <span id="hudJoystickSideText">Left</span>
         </button>
-        <button id="hudFullscreenBtn" title="Fullscreen & Landscape" class="p-1.5 sm:p-2 rounded-full glass-panel hover:bg-white/10 text-slate-200 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+        <button id="hudFullscreenBtn" title="Toggle Fullscreen" class="p-1.5 sm:p-2 rounded-full glass-panel hover:bg-white/10 text-slate-200 transition">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
         </button>
         <button id="hudSoundBtn" title="Toggle Sound" class="p-1.5 sm:p-2 rounded-full glass-panel hover:bg-white/10 text-slate-200 transition">
-          <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-          <svg id="soundOffIcon" class="w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+          <svg id="soundOnIcon" class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          <svg id="soundOffIcon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
         </button>
-        <button id="hudExitBtn" title="Leave Arena" class="px-2.5 py-1 rounded-full glass-panel hover:bg-rose-500/25 border-rose-500/30 text-[11px] sm:text-xs font-bold text-rose-200 transition">
+        <button id="hudExitBtn" title="Leave Arena" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full glass-panel hover:bg-rose-500/25 border-rose-500/30 text-[10px] sm:text-xs font-bold text-rose-200 transition">
           Exit
         </button>
       </div>
 
       <!-- Active Power-up Timers -->
-      <div id="activePowerupsContainer" class="flex flex-col gap-1.5 w-40"></div>
+      <div id="activePowerupsContainer" class="flex flex-col gap-1 w-36 sm:w-40"></div>
     </div>
 
-    <!-- Top Right: Live Top 10 Leaderboard (Compact on small landscape screens) -->
-    <div class="absolute top-3 right-3 sm:top-4 sm:right-4 w-44 sm:w-56 glass-panel rounded-2xl p-2.5 sm:p-3 max-h-40 sm:max-h-none overflow-hidden">
+    <!-- Top Right: Live Top Leaderboard (Portrait-friendly 5 rows on mobile, 10 on desktop) -->
+    <div class="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 w-36 sm:w-56 glass-panel rounded-2xl p-2 sm:p-3 max-h-36 sm:max-h-none overflow-hidden">
       <div class="flex items-center justify-between mb-1 px-1">
-        <span class="font-display text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-300">🏆 Top Worms</span>
+        <span class="font-display text-[11px] sm:text-sm font-bold uppercase tracking-wider text-amber-300">🏆 Top</span>
         <span id="onlineCountLabel" class="text-[10px] sm:text-[11px] font-bold text-slate-400">1 Alive</span>
       </div>
-      <ol id="leaderboardList" class="space-y-0.5 sm:space-y-1 text-[11px] sm:text-xs"></ol>
+      <ol id="leaderboardList" class="space-y-0.5 sm:space-y-1 text-[10px] sm:text-xs"></ol>
     </div>
 
     <!-- Radar Minimap (Positioned dynamically opposite joystick) -->
-    <div id="minimapContainer" class="fixed bottom-4 right-4 glass-panel rounded-full p-1 transition-all duration-200">
-      <canvas id="minimapCanvas" width="128" height="128" class="w-20 h-20 sm:w-28 sm:h-28 rounded-full block"></canvas>
+    <div id="minimapContainer" class="fixed bottom-28 sm:bottom-4 right-3 sm:right-4 glass-panel rounded-full p-1 transition-all duration-200">
+      <canvas id="minimapCanvas" width="128" height="128" class="w-16 h-16 sm:w-28 sm:h-28 rounded-full block"></canvas>
     </div>
 
-    <!-- Smooth Floating / Fixed Virtual Joystick Zone -->
-    <div id="joystickDock" class="fixed bottom-4 left-4 w-32 h-32 sm:w-36 sm:h-36 pointer-events-auto flex items-center justify-center transition-all duration-200">
+    <!-- Smooth Virtual Joystick Zone -->
+    <div id="joystickDock" class="fixed bottom-4 left-3 sm:left-4 w-32 h-32 sm:w-36 sm:h-36 pointer-events-auto flex items-center justify-center transition-all duration-200">
       <div id="joystickBase" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white/10 border-2 border-white/25 backdrop-blur-md shadow-inner flex items-center justify-center">
         <div class="w-12 h-12 rounded-full border border-white/10 pointer-events-none"></div>
-        <div id="joystickThumb" class="absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-cyan-400 border-2 border-white shadow-lg shadow-pink-500/40 pointer-events-none transition-transform duration-75" style="transform: translate(0px, 0px);"></div>
+        <div id="joystickThumb" class="absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-cyan-400 border-2 border-white shadow-lg shadow-pink-500/40 pointer-events-none" style="transform: translate(0px, 0px);"></div>
       </div>
     </div>
 
     <!-- Action Buttons Cluster (Boost & Dash — Swaps automatically opposite Joystick) -->
-    <div id="actionButtonsDock" class="fixed bottom-4 right-28 sm:right-36 pointer-events-auto flex items-end gap-2.5 sm:gap-3 transition-all duration-200">
+    <div id="actionButtonsDock" class="fixed bottom-4 right-3 sm:right-36 pointer-events-auto flex items-end gap-2.5 sm:gap-3 transition-all duration-200">
       <!-- Active Special Power / Shockwave Dash Skill Button -->
       <button id="specialSkillBtn" title="Trigger Shockwave Dash (Key: E or Right-Click)" class="btn-candy relative w-14 h-14 sm:w-18 sm:h-18 rounded-full bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 border-4 border-cyan-200/60 shadow-lg shadow-cyan-500/40 flex flex-col items-center justify-center overflow-hidden">
         <div id="skillCooldownOverlay" class="absolute inset-0 bg-slate-950/75 origin-bottom transition-transform duration-100" style="transform: scaleY(0);"></div>
@@ -189,8 +193,8 @@
     </div>
   </div>
 
-  <!-- START / MAIN MENU OVERLAY (Landscape-Optimized Responsive Two-Column Layout) -->
-  <div id="menuOverlay" class="fixed inset-0 z-20 flex items-center justify-center p-2 sm:p-4 bg-slate-950/70 backdrop-blur-sm overflow-y-auto">
+  <!-- START / MAIN MENU OVERLAY (Portrait-First Mobile & Desktop Responsive Layout) -->
+  <div id="menuOverlay" class="fixed inset-0 z-20 flex items-start sm:items-center justify-center p-2.5 sm:p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
     <div class="glass-panel rounded-3xl max-w-4xl w-full p-4 sm:p-6 relative overflow-hidden my-auto">
       <!-- Decorative Glow Orbs -->
       <div class="absolute -top-20 -left-20 w-56 h-56 bg-pink-500/25 rounded-full blur-3xl pointer-events-none"></div>
@@ -198,7 +202,7 @@
 
       <!-- Compact Header & PWA Install Banner -->
       <div class="flex flex-wrap items-center justify-between gap-2 relative z-10 border-b border-white/10 pb-3">
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
           <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-tight bg-gradient-to-r from-pink-400 via-amber-300 to-cyan-400 bg-clip-text text-transparent drop-shadow">
             Little Worm
           </h1>
@@ -207,7 +211,7 @@
           </span>
         </div>
         <div class="flex items-center gap-2">
-          <button id="installPwaBtn" type="button" class="hidden btn-candy px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-xs font-bold text-cyan-200 flex items-center gap-1.5">
+          <button id="installPwaBtn" type="button" class="btn-candy px-3 py-1.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/50 text-xs font-bold text-cyan-200 flex items-center gap-1.5">
             <span>📲</span>
             <span>Install App</span>
           </button>
@@ -218,8 +222,8 @@
         </div>
       </div>
 
-      <!-- Responsive Grid: Left = Skin & Face Customizer, Right = Perks, Name & Play -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-3 relative z-10">
+      <!-- Responsive Grid: Stacks cleanly in Portrait, Two-Columns on Wider Screens -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 mt-3 relative z-10">
         <!-- Left Column (7 cols): Live Preview, Country & Pattern Skins, Face Selector -->
         <div class="md:col-span-7 flex flex-col gap-3">
           <!-- Live Skin & Face Preview Canvas -->
@@ -272,7 +276,7 @@
                 type="text"
                 maxlength="16"
                 placeholder="Enter a cute name..."
-                class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border-2 border-white/15 focus:border-pink-400 focus:outline-none text-white font-bold text-sm placeholder-slate-500 transition"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border-2 border-white/15 focus:border-pink-400 focus:outline-none text-white font-bold text-sm placeholder-slate-500 transition"
               />
               <button id="randomNameBtn" type="button" title="Random Name" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition">
                 🎲
@@ -282,11 +286,11 @@
 
           <!-- Play Mode Buttons -->
           <div class="grid grid-cols-2 gap-2.5">
-            <button id="playSingleBtn" class="btn-candy py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-display text-sm sm:text-base font-bold text-white shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-1.5">
+            <button id="playSingleBtn" class="btn-candy py-3.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-display text-sm sm:text-base font-bold text-white shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-1.5">
               <span>🤖</span>
               <span>Single Play</span>
             </button>
-            <button id="playOnlineBtn" class="btn-candy py-3 px-3 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 font-display text-sm sm:text-base font-bold text-white shadow-lg shadow-pink-500/30 flex items-center justify-center gap-1.5">
+            <button id="playOnlineBtn" class="btn-candy py-3.5 px-3 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 font-display text-sm sm:text-base font-bold text-white shadow-lg shadow-pink-500/30 flex items-center justify-center gap-1.5">
               <span>🌐</span>
               <span>Online Live</span>
             </button>
@@ -298,7 +302,7 @@
               <span id="firebaseStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
               <span id="firebaseStatusText">Connecting...</span>
             </div>
-            <span>Landscape & PWA Ready</span>
+            <span>Mobile & PWA Ready</span>
           </div>
         </div>
       </div>
@@ -1120,17 +1124,16 @@
 
       const badge = document.getElementById('hudModeBadge');
       if (mode === 'online') {
-        badge.textContent = '🌐 Online Live';
-        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-pink-500/30 border border-pink-400/40 text-pink-200';
+        badge.textContent = '🌐 Online';
+        badge.className = 'px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-wider bg-pink-500/30 border border-pink-400/40 text-pink-200';
       } else {
-        badge.textContent = '🤖 Single Player';
-        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/30 border border-emerald-400/40 text-emerald-200';
+        badge.textContent = '🤖 Single';
+        badge.className = 'px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-wider bg-emerald-500/30 border border-emerald-400/40 text-emerald-200';
       }
 
       gameState.running = true;
       gameState.startTime = Date.now();
       gameState.lastFrameTime = performance.now();
-      requestLandscapeFullscreen();
     }
 
     function spawnBot(indexHint = null) {
@@ -1294,7 +1297,9 @@
         gameState.camera.y += (p.y - gameState.camera.y) * camLerp;
 
         const radius = getWormRadius(p.mass);
-        let desiredZoom = Math.max(0.45, Math.min(1.05, 16 / (radius + 3)));
+        const isPortrait = canvas.height > canvas.width;
+        const baseScale = isPortrait ? 13.5 : 16;
+        let desiredZoom = Math.max(0.42, Math.min(1.05, baseScale / (radius + 3)));
         if (p.powerups.zoom > 0) desiredZoom *= 0.74;
         const zoomLerp = 1 - Math.exp(-5 * dt);
         gameState.camera.zoom += (desiredZoom - gameState.camera.zoom) * zoomLerp;
@@ -1664,8 +1669,10 @@
     // 7. HIGH-FPS CANVAS RENDERER & HUD UPDATER
     // =========================================================================
     function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      applyJoystickLayout();
     }
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
@@ -2342,15 +2349,16 @@
       document.getElementById('onlineCountLabel').textContent = `${sorted.length} Alive`;
 
       const lbList = document.getElementById('leaderboardList');
-      lbList.innerHTML = sorted.slice(0, 10).map((w, idx) => {
+      const maxEntries = canvas.height > canvas.width ? 5 : 10;
+      lbList.innerHTML = sorted.slice(0, maxEntries).map((w, idx) => {
         const isMe = w.id === p.id;
         const badge = w.isBot ? '🤖' : '👤';
         return `
-          <li class="flex items-center justify-between gap-2 px-2 py-0.5 rounded-lg ${isMe ? 'bg-amber-400/20 text-amber-300 font-extrabold' : 'text-slate-200'}">
+          <li class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 rounded-lg ${isMe ? 'bg-amber-400/20 text-amber-300 font-extrabold' : 'text-slate-200'}">
             <span class="truncate">
               <span class="text-slate-400 mr-1">${idx + 1}.</span>${badge} ${escapeHtml(w.name)}
             </span>
-            <span class="font-mono text-xs font-bold text-slate-300">${Math.floor(w.mass)}</span>
+            <span class="font-mono text-[10px] sm:text-xs font-bold text-slate-300">${Math.floor(w.mass)}</span>
           </li>
         `;
       }).join('');
@@ -2386,14 +2394,29 @@
     }
 
     // =========================================================================
-    // 8. SKIN SELECTOR & MENU PREVIEW ANIMATION
+    // 8. MENU CUSTOMIZATION UI (SKINS, COUNTRY FLAGS, FACES, PERKS & PREVIEW)
     // =========================================================================
-    const previewCanvas = document.getElementById('skinPreviewCanvas');
-    const previewCtx = previewCanvas.getContext('2d');
+    const skinPreviewCanvas = document.getElementById('skinPreviewCanvas');
+    const previewCtx = skinPreviewCanvas.getContext('2d');
     let previewWorm = null;
+
+    function buildPreviewWorm() {
+      previewWorm = createWorm({
+        id: 'preview',
+        name: 'Preview',
+        skinId: gameState.selectedSkinId,
+        faceId: gameState.selectedFaceId,
+        x: 340,
+        y: 48,
+        angle: 0,
+        mass: 95,
+        isBot: false
+      });
+    }
 
     function setupSkinSelector() {
       const grid = document.getElementById('skinGrid');
+      if (!grid) return;
       grid.innerHTML = '';
 
       const filteredSkins = gameState.skinFilter === 'flag'
@@ -2401,28 +2424,37 @@
         : SKINS;
 
       filteredSkins.forEach((skin) => {
+        const isSelected = skin.id === gameState.selectedSkinId;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `h-9 sm:h-10 rounded-xl border-2 transition transform hover:scale-105 flex items-center justify-center overflow-hidden text-xs font-bold ${
-          skin.id === gameState.selectedSkinId ? 'border-white scale-105 shadow-lg' : 'border-white/15 opacity-85'
-        }`;
-        btn.style.background = `linear-gradient(135deg, ${skin.colors.join(', ')})`;
         btn.title = skin.name;
-        if (skin.category === 'flag') {
-          btn.innerHTML = `<span class="drop-shadow text-base">${skin.name.split(' ')[0]}</span>`;
-        }
+        btn.className = `p-1.5 rounded-xl border-2 transition flex flex-col items-center justify-center gap-1 ${
+          isSelected
+            ? 'border-pink-400 bg-pink-500/25 shadow-lg shadow-pink-500/20 scale-105'
+            : 'border-white/10 bg-slate-900/75 hover:bg-white/10'
+        }`;
+
+        const swatchGrad = `linear-gradient(135deg, ${skin.colors.join(', ')})`;
+        const shortLabel = skin.category === 'flag' ? skin.name.split(' ')[0] : skin.name.split(' ')[0];
+
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-full border border-white/40 shadow-sm block" style="background: ${swatchGrad};"></span>
+          <span class="text-[10px] font-bold text-slate-200 truncate w-full text-center">${escapeHtml(shortLabel)}</span>
+        `;
 
         btn.addEventListener('click', () => {
-          sound.init();
-          sound.playEat(false);
           gameState.selectedSkinId = skin.id;
           document.getElementById('selectedSkinName').textContent = skin.name;
-          setupSkinSelector();
           buildPreviewWorm();
+          setupSkinSelector();
         });
 
         grid.appendChild(btn);
       });
+
+      const currentSkin = SKINS.find(s => s.id === gameState.selectedSkinId) || SKINS[0];
+      const nameBadge = document.getElementById('selectedSkinName');
+      if (nameBadge) nameBadge.textContent = currentSkin.name;
     }
 
     function setupFaceSelector() {
@@ -2431,25 +2463,20 @@
       grid.innerHTML = '';
 
       SNAKE_FACES.forEach((face) => {
-        const selected = face.id === gameState.selectedFaceId;
+        const isSelected = face.id === gameState.selectedFaceId;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `py-1.5 px-2 rounded-xl border-2 transition flex flex-col items-center justify-center ${
-          selected
-            ? 'bg-cyan-500/25 border-cyan-300 shadow-md scale-105'
-            : 'bg-slate-900/75 border-white/10 hover:border-white/30 opacity-80'
+        btn.className = `py-1.5 px-2 rounded-xl border-2 transition flex items-center justify-center gap-1 text-xs font-bold ${
+          isSelected
+            ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200 shadow-lg shadow-cyan-500/20'
+            : 'border-white/10 bg-slate-900/75 text-slate-300 hover:bg-white/10'
         }`;
-        btn.innerHTML = `
-          <span class="text-base sm:text-lg leading-none">${face.icon}</span>
-          <span class="text-[10px] font-bold text-slate-200 mt-0.5">${face.name}</span>
-        `;
+        btn.innerHTML = `<span>${face.icon}</span><span>${escapeHtml(face.name)}</span>`;
 
         btn.addEventListener('click', () => {
-          sound.init();
-          sound.playEat(false);
           gameState.selectedFaceId = face.id;
-          setupFaceSelector();
           buildPreviewWorm();
+          setupFaceSelector();
         });
 
         grid.appendChild(btn);
@@ -2462,25 +2489,23 @@
       grid.innerHTML = '';
 
       PLAYER_PERKS.forEach((perk) => {
-        const selected = perk.id === gameState.selectedPerkId;
+        const isSelected = perk.id === gameState.selectedPerkId;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `p-2.5 rounded-2xl border-2 text-left transition flex flex-col justify-between ${
-          selected
-            ? 'bg-amber-400/20 border-amber-300 shadow-lg shadow-amber-500/20 scale-[1.02]'
-            : 'bg-slate-900/75 border-white/10 hover:border-white/30 opacity-85'
+        btn.className = `p-2 rounded-xl border-2 text-left transition flex flex-col gap-0.5 ${
+          isSelected
+            ? 'border-amber-400 bg-amber-500/20 shadow-lg shadow-amber-500/20'
+            : 'border-white/10 bg-slate-900/75 hover:bg-white/10'
         }`;
         btn.innerHTML = `
-          <div class="flex items-center gap-1.5 font-display text-xs sm:text-sm font-bold text-white">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-white">
             <span>${perk.icon}</span>
-            <span class="truncate">${perk.name}</span>
+            <span class="truncate">${escapeHtml(perk.name)}</span>
           </div>
-          <div class="text-[10px] sm:text-[11px] text-slate-300 mt-0.5 leading-tight">${perk.desc}</div>
+          <div class="text-[10px] font-semibold text-slate-300 truncate">${escapeHtml(perk.desc)}</div>
         `;
 
         btn.addEventListener('click', () => {
-          sound.init();
-          sound.playEat(true);
           gameState.selectedPerkId = perk.id;
           setupPerkSelector();
         });
@@ -2489,40 +2514,42 @@
       });
     }
 
-    function buildPreviewWorm() {
-      previewWorm = createWorm({
-        id: 'preview',
-        name: '',
-        skinId: gameState.selectedSkinId,
-        faceId: gameState.selectedFaceId,
-        x: 340,
-        y: 48,
-        angle: 0,
-        mass: 55
-      });
-    }
-
     function renderSkinPreview(timeSec) {
-      if (!previewWorm) buildPreviewWorm();
-      const w = previewCanvas.width;
-      const h = previewCanvas.height;
-      previewCtx.clearRect(0, 0, w, h);
+      if (!previewCtx || !skinPreviewCanvas) return;
+      const pw = skinPreviewCanvas.width;
+      const ph = skinPreviewCanvas.height;
 
-      // Gentle slither wave
-      const headX = w * 0.72;
-      const headY = h * 0.5 + Math.sin(timeSec * 3.5) * 12;
-      previewWorm.angle = Math.cos(timeSec * 3.5) * 0.25;
+      previewCtx.clearRect(0, 0, pw, ph);
 
-      for (let i = 0; i < previewWorm.segments.length; i++) {
-        previewWorm.segments[i].x = headX - i * 7.5;
-        previewWorm.segments[i].y = h * 0.5 + Math.sin(timeSec * 3.5 - i * 0.28) * 12;
+      // Subtle decorative grid inside preview box
+      previewCtx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      previewCtx.lineWidth = 1;
+      for (let x = 0; x < pw; x += 24) {
+        previewCtx.beginPath();
+        previewCtx.moveTo(x, 0);
+        previewCtx.lineTo(x, ph);
+        previewCtx.stroke();
       }
 
-      drawWorm(previewCtx, previewWorm, timeSec);
+      if (!previewWorm) buildPreviewWorm();
+
+      // Animate gentle slithering wave across the preview canvas
+      const count = 28;
+      previewWorm.segments = [];
+      for (let i = 0; i < count; i++) {
+        const sx = 350 - i * 9;
+        const sy = ph / 2 + Math.sin(timeSec * 4.2 - i * 0.35) * 14;
+        previewWorm.segments.push({ x: sx, y: sy });
+      }
+      previewWorm.x = previewWorm.segments[0].x;
+      previewWorm.y = previewWorm.segments[0].y;
+      previewWorm.angle = Math.cos(timeSec * 4.2) * 0.25;
+
+      drawWorm(previewCtx, previewWorm, timeSec, 99);
     }
 
     // =========================================================================
-    // 9. SMOOTH VIRTUAL JOYSTICK, LAYOUT SWAP, PWA & LANDSCAPE ORIENTATION
+    // 9. SMOOTH VIRTUAL JOYSTICK, LAYOUT SWAP, PWA & PORTRAIT/LANDSCAPE ADAPTATION
     // =========================================================================
     function applyJoystickLayout() {
       const side = gameState.joystickSide;
@@ -2531,24 +2558,29 @@
       const miniMap = document.getElementById('minimapContainer');
       const hudLabel = document.getElementById('hudJoystickSideText');
       const menuLabel = document.getElementById('menuJoystickSideLabel');
+      const isPortrait = window.innerHeight > window.innerWidth;
+
+      if (!joyDock || !actDock || !miniMap) return;
 
       if (side === 'left') {
-        joyDock.style.left = '1rem';
+        joyDock.style.left = '0.75rem';
         joyDock.style.right = 'auto';
-        actDock.style.right = '6.5rem';
+        actDock.style.right = isPortrait ? '0.75rem' : '7.5rem';
         actDock.style.left = 'auto';
-        miniMap.style.right = '1rem';
+        miniMap.style.right = '0.75rem';
         miniMap.style.left = 'auto';
-        if (hudLabel) hudLabel.textContent = 'Left Stick';
+        miniMap.style.bottom = isPortrait ? '6.75rem' : '1rem';
+        if (hudLabel) hudLabel.textContent = 'Left';
         if (menuLabel) menuLabel.textContent = 'Joystick: Left';
       } else {
-        joyDock.style.right = '1rem';
+        joyDock.style.right = '0.75rem';
         joyDock.style.left = 'auto';
-        actDock.style.left = '6.5rem';
+        actDock.style.left = isPortrait ? '0.75rem' : '7.5rem';
         actDock.style.right = 'auto';
-        miniMap.style.left = '1rem';
+        miniMap.style.left = '0.75rem';
         miniMap.style.right = 'auto';
-        if (hudLabel) hudLabel.textContent = 'Right Stick';
+        miniMap.style.bottom = isPortrait ? '6.75rem' : '1rem';
+        if (hudLabel) hudLabel.textContent = 'Right';
         if (menuLabel) menuLabel.textContent = 'Joystick: Right';
       }
     }
@@ -2628,56 +2660,101 @@
       window.addEventListener('touchcancel', resetJoystick);
     }
 
-    async function requestLandscapeFullscreen() {
+    async function toggleFullscreenMode() {
       try {
         const docEl = document.documentElement;
         if (!document.fullscreenElement && docEl.requestFullscreen) {
           await docEl.requestFullscreen().catch(() => {});
-        }
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock('landscape').catch(() => {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen().catch(() => {});
         }
       } catch (_) {}
     }
 
+    function renderPngIconDataUrl(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const g = c.getContext('2d');
+
+      // Rounded dark background
+      g.fillStyle = '#0b0f19';
+      g.fillRect(0, 0, size, size);
+
+      // Vibrant gradient worm head
+      const grad = g.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#ff4d8d');
+      grad.addColorStop(0.5, '#ffd166');
+      grad.addColorStop(1, '#00f5d4');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(size * 0.5, size * 0.5, size * 0.36, 0, Math.PI * 2);
+      g.fill();
+
+      // Cute eyes
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(size * 0.4, size * 0.43, size * 0.08, 0, Math.PI * 2);
+      g.arc(size * 0.6, size * 0.43, size * 0.08, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = '#0f172a';
+      g.beginPath();
+      g.arc(size * 0.415, size * 0.43, size * 0.042, 0, Math.PI * 2);
+      g.arc(size * 0.615, size * 0.43, size * 0.042, 0, Math.PI * 2);
+      g.fill();
+
+      return c.toDataURL('image/png');
+    }
+
     function setupPWA() {
-      // Generate clean inline SVG icon for PWA manifest & Apple Touch Icon
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff4d8d"/><stop offset="50%" stop-color="#ffd166"/><stop offset="100%" stop-color="#00f5d4"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0b0f19"/><circle cx="256" cy="256" r="175" fill="url(#g)"/><circle cx="205" cy="220" r="36" fill="#fff"/><circle cx="307" cy="220" r="36" fill="#fff"/><circle cx="215" cy="220" r="18" fill="#0f172a"/><circle cx="317" cy="220" r="18" fill="#0f172a"/></svg>`;
-      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      // Generate real 192x192 & 512x512 PNG icons so Android/Chrome recognizes full PWA installability
+      const icon192 = renderPngIconDataUrl(192);
+      const icon512 = renderPngIconDataUrl(512);
 
       const appleIcon = document.getElementById('appleTouchIcon');
-      if (appleIcon) appleIcon.href = iconUrl;
+      if (appleIcon) appleIcon.href = icon192;
 
+      const startUrl = window.location.href.split('#')[0];
       const manifestObj = {
+        id: 'little-worm-pwa',
         name: 'Little Worm — Sweet Arena',
         short_name: 'Little Worm',
         description: 'Multiplayer & Single Player Sweet Worm Arena Game',
-        start_url: '.',
-        display: 'fullscreen',
-        orientation: 'landscape',
+        start_url: startUrl,
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
         background_color: '#0b0f19',
         theme_color: '#0b0f19',
         icons: [
-          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
         ]
       };
 
       try {
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestStr = JSON.stringify(manifestObj);
+        const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(manifestStr);
         const link = document.getElementById('pwaManifestLink');
-        if (link) link.href = manifestUrl;
+        if (link) link.href = manifestDataUrl;
       } catch (_) {}
 
-      // Register lightweight offline-capable Service Worker via Blob URL
+      // Register offline-capable Service Worker if served over HTTPS/localhost
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         try {
           const swCode = `
-            self.addEventListener('install', (e) => self.skipWaiting());
-            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            const CACHE_NAME = 'little-worm-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
             self.addEventListener('fetch', (e) => {
-              e.respondWith(fetch(e.request).catch(() => new Response('Offline', { status: 503 })));
+              e.respondWith(
+                fetch(e.request).catch(() => caches.match(e.request))
+              );
             });
           `;
           const swBlob = new Blob([swCode], { type: 'application/javascript' });
@@ -2685,9 +2762,18 @@
         } catch (_) {}
       }
 
-      // Handle native PWA Install Prompt button
+      // Handle native PWA Install Prompt button + fallback manual guide modal
       let deferredPrompt = null;
       const installBtn = document.getElementById('installPwaBtn');
+      const helpModal = document.getElementById('pwaInstallHelpModal');
+      const closeHelpBtn = document.getElementById('closePwaHelpBtn');
+
+      // Hide install button if already running inside installed standalone PWA
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone && installBtn) {
+        installBtn.classList.add('hidden');
+      }
+
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
@@ -2696,11 +2782,21 @@
 
       if (installBtn) {
         installBtn.addEventListener('click', async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-          installBtn.classList.add('hidden');
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+          } else if (helpModal) {
+            helpModal.classList.remove('hidden');
+            helpModal.classList.add('flex');
+          }
+        });
+      }
+
+      if (closeHelpBtn && helpModal) {
+        closeHelpBtn.addEventListener('click', () => {
+          helpModal.classList.add('hidden');
+          helpModal.classList.remove('flex');
         });
       }
     }
@@ -2709,8 +2805,9 @@
     // 10. INPUT LISTENERS & MAIN ANIMATION LOOP
     // =========================================================================
     window.addEventListener('mousemove', (e) => {
-      gameState.pointer.x = e.clientX;
-      gameState.pointer.y = e.clientY;
+      const dpr = canvas.width / Math.max(1, window.innerWidth);
+      gameState.pointer.x = e.clientX * dpr;
+      gameState.pointer.y = e.clientY * dpr;
       gameState.pointer.active = true;
     });
 
@@ -2735,24 +2832,18 @@
 
     canvas.addEventListener('touchstart', (e) => {
       if (e.touches.length > 0 && !gameState.joystick.active) {
-        gameState.pointer.x = e.touches[0].clientX;
-        gameState.pointer.y = e.touches[0].clientY;
+        const dpr = canvas.width / Math.max(1, window.innerWidth);
+        gameState.pointer.x = e.touches[0].clientX * dpr;
+        gameState.pointer.y = e.touches[0].clientY * dpr;
         gameState.pointer.active = true;
       }
     }, { passive: true });
 
     canvas.addEventListener('touchmove', (e) => {
       if (e.touches.length > 0 && !gameState.joystick.active) {
-        gameState.pointer.x = e.touches[0].clientX;
-        gameState.pointer.y = e.touches[0].clientY;
-        gameState.pointer.active = true;
-      }
-    }, { passive: true });
-
-    canvas.addEventListener('touchmove', (e) => {
-      if (e.touches.length > 0) {
-        gameState.pointer.x = e.touches[0].clientX;
-        gameState.pointer.y = e.touches[0].clientY;
+        const dpr = canvas.width / Math.max(1, window.innerWidth);
+        gameState.pointer.x = e.touches[0].clientX * dpr;
+        gameState.pointer.y = e.touches[0].clientY * dpr;
         gameState.pointer.active = true;
       }
     }, { passive: true });
@@ -2827,8 +2918,7 @@
 
     document.getElementById('hudSwapJoystickBtn').addEventListener('click', toggleJoystickSide);
     document.getElementById('menuJoystickToggleBtn').addEventListener('click', toggleJoystickSide);
-    document.getElementById('hudFullscreenBtn').addEventListener('click', requestLandscapeFullscreen);
-    document.getElementById('forceLandscapeBtn').addEventListener('click', requestLandscapeFullscreen);
+    document.getElementById('hudFullscreenBtn').addEventListener('click', toggleFullscreenMode);
 
     document.getElementById('tabAllSkins').addEventListener('click', () => {
       gameState.skinFilter = 'all';
