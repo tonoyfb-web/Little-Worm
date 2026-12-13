@@ -1,87 +1,2371 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>NearbyAlert</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14201c">
-  <meta name="description" content="Text-only emergency messages for people in your area.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="NearbyAlert">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Little Worm — Sweet Arena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0f19;
+      font-family: 'Nunito', sans-serif;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .btn-candy {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-candy:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.08);
+    }
+    .btn-candy:active {
+      transform: translateY(1px) scale(0.97);
+    }
+    /* Custom scrollbar for skin selector */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+    }
+  </style>
 </head>
-<body>
-  <header class="top">
-    <div class="brand">
-      <h1>NearbyAlert</h1>
-      <p id="area" class="area">Finding your location…</p>
+<body class="text-white antialiased">
+
+  <!-- Main Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Toast / Status Notification Banner -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+    <div class="px-5 py-2.5 rounded-full bg-slate-900/90 border border-pink-500/40 text-pink-200 font-bold text-sm shadow-xl flex items-center gap-2">
+      <span id="toastText">Connected to Arena!</span>
     </div>
-    <div class="top-right">
-      <span id="conn" class="conn" data-state="connecting">Connecting</span>
-      <button id="btn-settings" class="icon-btn" aria-label="Settings">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.8 7.8 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.2.4.5.4h4c.3 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/></svg>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hudLayer" class="fixed inset-0 z-10 pointer-events-none hidden">
+    <!-- Top Left: Score, Length, Kills & Mode Badge -->
+    <div class="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-col gap-2">
+      <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-4">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Length</div>
+          <div id="hudLength" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 leading-none">50</div>
+        </div>
+        <div class="h-8 w-px bg-white/10"></div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Kills</div>
+          <div id="hudKills" class="font-display text-xl sm:text-2xl font-bold text-rose-400 leading-none">0</div>
+        </div>
+        <div class="h-8 w-px bg-white/10"></div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Rank</div>
+          <div id="hudRank" class="font-display text-xl sm:text-2xl font-bold text-emerald-400 leading-none">#1</div>
+        </div>
+      </div>
+
+      <!-- Mode & Controls Mini Bar -->
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <span id="hudModeBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-500/30 border border-indigo-400/40 text-indigo-200">
+          Single Player
+        </span>
+        <button id="hudSoundBtn" title="Toggle Sound" class="p-2 rounded-full glass-panel hover:bg-white/10 text-slate-200 transition">
+          <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          <svg id="soundOffIcon" class="w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+        </button>
+        <button id="hudExitBtn" title="Leave Arena" class="px-3 py-1.5 rounded-full glass-panel hover:bg-rose-500/25 border-rose-500/30 text-xs font-bold text-rose-200 transition">
+          Exit
+        </button>
+      </div>
+
+      <!-- Active Power-up Timers -->
+      <div id="activePowerupsContainer" class="flex flex-col gap-1.5 mt-1"></div>
+    </div>
+
+    <!-- Top Right: Live Top 10 Leaderboard -->
+    <div class="absolute top-3 right-3 sm:top-4 sm:right-4 w-48 sm:w-56 glass-panel rounded-2xl p-3">
+      <div class="flex items-center justify-between mb-1.5 px-1">
+        <span class="font-display text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-300">🏆 Top Worms</span>
+        <span id="onlineCountLabel" class="text-[11px] font-bold text-slate-400">1 Alive</span>
+      </div>
+      <ol id="leaderboardList" class="space-y-1 text-xs"></ol>
+    </div>
+
+    <!-- Bottom Right: Radar Minimap -->
+    <div class="absolute bottom-5 right-5 glass-panel rounded-full p-1.5">
+      <canvas id="minimapCanvas" width="128" height="128" class="w-24 h-24 sm:w-32 sm:h-32 rounded-full block"></canvas>
+    </div>
+
+    <!-- Bottom Left / Center: Mobile & Touch Boost + Special Power Buttons -->
+    <div class="absolute bottom-5 left-5 pointer-events-auto flex items-end gap-3">
+      <button id="mobileBoostBtn" class="btn-candy w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-amber-500 via-orange-500 to-pink-500 border-4 border-white/40 shadow-lg shadow-orange-500/40 flex flex-col items-center justify-center active:scale-95">
+        <span class="text-2xl sm:text-3xl">⚡</span>
+        <span class="font-display text-xs font-bold uppercase tracking-wider text-white">Boost</span>
+      </button>
+
+      <!-- Active Special Power / Shockwave Dash Skill Button -->
+      <button id="specialSkillBtn" title="Trigger Shockwave Dash (Key: E or Right-Click)" class="btn-candy relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 border-4 border-cyan-200/60 shadow-lg shadow-cyan-500/40 flex flex-col items-center justify-center overflow-hidden">
+        <div id="skillCooldownOverlay" class="absolute inset-0 bg-slate-950/75 origin-bottom transition-transform duration-100" style="transform: scaleY(0);"></div>
+        <span class="relative z-10 text-xl sm:text-2xl">🌀</span>
+        <span id="skillLabelText" class="relative z-10 font-display text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-white">Dash [E]</span>
       </button>
     </div>
-  </header>
+  </div>
 
-  <div id="banner" class="banner" hidden></div>
+  <!-- START / MAIN MENU OVERLAY -->
+  <div id="menuOverlay" class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-8 relative overflow-hidden my-auto">
+      <!-- Decorative Glow Orbs -->
+      <div class="absolute -top-20 -left-20 w-56 h-56 bg-pink-500/25 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -right-20 w-56 h-56 bg-cyan-500/25 rounded-full blur-3xl pointer-events-none"></div>
 
-  <main id="feed" class="feed" aria-live="polite" aria-label="Messages from people nearby">
-    <div id="empty" class="empty">
-      <p class="empty-title">No messages nearby yet</p>
-      <p>Messages from people within your area appear here. Use the quick buttons below to tell neighbors you are safe or need help.</p>
-    </div>
-  </main>
-
-  <section class="compose" aria-label="Send a message">
-    <div class="quick" role="group" aria-label="Quick messages">
-      <button class="chip medical" data-kind="medical" data-text="I need medical help.">Need medical help</button>
-      <button class="chip danger" data-kind="danger" data-text="Danger here: fire, flood or other hazard.">Danger here</button>
-      <button class="chip need" data-kind="need" data-text="I need water or food.">Need water or food</button>
-      <button class="chip safe" data-kind="safe" data-text="I am safe.">I am safe</button>
-    </div>
-    <div class="row">
-      <textarea id="text" rows="1" maxlength="500" placeholder="Write a short message" aria-label="Message"></textarea>
-      <button id="send" class="send" aria-label="Send message">Send</button>
-    </div>
-    <p id="count" class="count"></p>
-  </section>
-
-  <dialog id="settings">
-    <form method="dialog" class="sheet" id="settings-form">
-      <h2>Settings</h2>
-
-      <label for="nick">Your name</label>
-      <input id="nick" type="text" maxlength="24" autocomplete="nickname" placeholder="Shown with your messages" required>
-
-      <label for="radius">Message distance</label>
-      <select id="radius">
-        <option value="0.25">Within 250 m</option>
-        <option value="0.5">Within 500 m</option>
-        <option value="1" selected>Within 1 km</option>
-      </select>
-
-      <label class="check"><input id="alerts" type="checkbox"> Show alerts for new messages</label>
-      <p class="hint">Alerts only appear while the app is open or running in the background. Keep the app on your home screen for best results.</p>
-
-      <p class="hint" id="ios-hint" hidden>On iPhone: tap Share, then Add to Home Screen. Alerts only work from the home screen app.</p>
-
-      <p class="hint">Your location is rounded to about 100 m before it is sent. Messages are deleted after 24 hours.</p>
-
-      <div class="actions">
-        <button value="cancel" class="ghost" formnovalidate>Close</button>
-        <button value="save" id="save" class="primary">Save</button>
+      <!-- Header -->
+      <div class="text-center relative z-10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-amber-300 mb-2">
+          <span>🍩 Sweet Arena Deluxe</span>
+          <span>•</span>
+          <span id="menuBestScore">Best: 0</span>
+        </div>
+        <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight bg-gradient-to-r from-pink-400 via-amber-300 to-cyan-400 bg-clip-text text-transparent drop-shadow">
+          Little Worm
+        </h1>
+        <p class="text-slate-300 text-xs sm:text-sm mt-1">
+          Pick your starting superpower, feast on sweets, and outsmart giant Leviathan worms!
+        </p>
       </div>
-    </form>
-  </dialog>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+      <!-- Live Skin Preview Canvas -->
+      <div class="mt-4 flex flex-col items-center">
+        <div class="relative w-full h-24 rounded-2xl bg-slate-900/80 border border-white/10 overflow-hidden flex items-center justify-center">
+          <canvas id="skinPreviewCanvas" width="460" height="96" class="w-full h-full"></canvas>
+          <span id="selectedSkinName" class="absolute bottom-1.5 right-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Berry Blast
+          </span>
+        </div>
+
+        <!-- Skin Selector Grid -->
+        <div id="skinGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-2 w-full mt-3"></div>
+      </div>
+
+      <!-- Starting Superpower Perk Selector -->
+      <div class="mt-4">
+        <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+          ⚡ Choose Your Player Superpower
+        </label>
+        <div id="perkGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+
+      <!-- Nickname Input -->
+      <div class="mt-4">
+        <label for="nicknameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+          Your Worm Nickname
+        </label>
+        <div class="relative">
+          <input
+            id="nicknameInput"
+            type="text"
+            maxlength="16"
+            placeholder="Enter a cute name..."
+            class="w-full px-4 py-2.5 rounded-2xl bg-slate-900/90 border-2 border-white/15 focus:border-pink-400 focus:outline-none text-white font-bold text-base placeholder-slate-500 transition"
+          />
+          <button id="randomNameBtn" type="button" title="Random Name" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition">
+            🎲
+          </button>
+        </div>
+      </div>
+
+      <!-- Play Mode Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+        <button id="playSingleBtn" class="btn-candy py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-display text-lg font-bold text-white shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2">
+          <span>🤖</span>
+          <span>Single Player</span>
+        </button>
+        <button id="playOnlineBtn" class="btn-candy py-3.5 px-5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 font-display text-lg font-bold text-white shadow-lg shadow-pink-500/30 flex items-center justify-center gap-2">
+          <span>🌐</span>
+          <span>Online Multiplayer</span>
+        </button>
+      </div>
+
+      <!-- Online Status & Controls Guide -->
+      <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <div class="flex items-center gap-2">
+          <span id="firebaseStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="firebaseStatusText">Connecting to cloud arena...</span>
+        </div>
+        <div>
+          Boost: <strong class="text-slate-200">Click / Space</strong> • Dash Skill: <strong class="text-cyan-300">E / Right-Click</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameOverOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md hidden">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-8 text-center relative overflow-hidden">
+      <div class="text-5xl mb-2">💥</div>
+      <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Oh No! Squished!</h2>
+      <p id="deathReasonText" class="text-slate-300 text-sm mt-1">You bumped into another worm!</p>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-2 gap-3 my-5">
+        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3">
+          <div class="text-xs uppercase font-bold text-slate-400">Final Length</div>
+          <div id="statFinalLength" class="font-display text-2xl font-bold text-amber-300 mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3">
+          <div class="text-xs uppercase font-bold text-slate-400">Eliminations</div>
+          <div id="statKills" class="font-display text-2xl font-bold text-rose-400 mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3">
+          <div class="text-xs uppercase font-bold text-slate-400">Time Alive</div>
+          <div id="statTimeAlive" class="font-display text-2xl font-bold text-cyan-300 mt-0.5">0s</div>
+        </div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3">
+          <div class="text-xs uppercase font-bold text-slate-400">Best Length</div>
+          <div id="statBestLength" class="font-display text-2xl font-bold text-emerald-400 mt-0.5">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="menuBtn" class="btn-candy py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 font-display text-base font-bold text-white">
+          Main Menu
+        </button>
+        <button id="playAgainBtn" class="btn-candy py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-500 font-display text-base font-bold text-white shadow-lg shadow-pink-500/30">
+          Play Again 🔄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & Game Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      deleteDoc,
+      collection,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONSTANTS, PERKS & WORM SKINS CONFIGURATION
+    // =========================================================================
+    const ARENA_RADIUS = 2800;
+    const TARGET_FOOD_COUNT = 600;
+    const TARGET_POTION_COUNT = 24;
+    const TARGET_TOTAL_WORMS = 22;
+    const BASE_SPEED = 225;
+    const BOOST_SPEED = 395;
+    const SEGMENT_SPACING = 6.5;
+
+    const PLAYER_PERKS = [
+      { id: 'titan', name: 'Titan Start', icon: '👑', desc: '240 Mass + Magnet' },
+      { id: 'shield', name: 'Aegis Shield', icon: '🛡️', desc: '14s Invincible + 150 Mass' },
+      { id: 'magnet', name: 'Mega Magnet', icon: '🧲', desc: '22s Super Pull + 2x Mass' },
+      { id: 'hyper', name: 'Hyper Turbo', icon: '🔥', desc: 'Zero-Cost Boost + Speed' }
+    ];
+
+    const SKINS = [
+      { id: 'berry', name: 'Berry Blast', pattern: 'stripe', colors: ['#ff4d8d', '#ff9ebb', '#ffd166'] },
+      { id: 'neon', name: 'Cyber Neon', pattern: 'glow', colors: ['#00f5d4', '#00bbf9', '#9b5de5'] },
+      { id: 'candy', name: 'Cotton Candy', pattern: 'stripe', colors: ['#ff70a6', '#70d6ff', '#ffd670'] },
+      { id: 'galaxy', name: 'Cosmic Galaxy', pattern: 'dots', colors: ['#3a0ca3', '#7209b7', '#f72585', '#4cc9f0'] },
+      { id: 'lime', name: 'Sour Apple', pattern: 'stripe', colors: ['#38b000', '#9ef01a', '#ccff33'] },
+      { id: 'lava', name: 'Magma Core', pattern: 'glow', colors: ['#ff4800', '#ff9e00', '#ffd000'] },
+      { id: 'camo', name: 'Jungle Camo', pattern: 'dots', colors: ['#2d6a4f', '#52b788', '#95d5b2', '#1b4332'] },
+      { id: 'rainbow', name: 'Prism Rainbow', pattern: 'rainbow', colors: ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'] }
+    ];
+
+    const BOT_NAMES = [
+      'Leviathan', 'ChompZilla', 'KingNoodle', 'SugarTitan', 'DonutEmperor', 'MegaWiggles',
+      'BobaLord', 'SprinkleBoss', 'GigaMochi', 'GummyTitan', 'Colossus', 'TwisterMax',
+      'CupcakeQueen', 'JellyGiant', 'PuddingKing', 'Nibbles', 'SlinkyPro', 'Caramel',
+      'CookieTitan', 'WaffleBoss', 'Marshmallow', 'Peaches', 'Vortex', 'Coco'
+    ];
+
+    const FOOD_TYPES = [
+      { type: 'orb', value: 1.5, radius: 6.5, weight: 46 },
+      { type: 'candy', value: 3.5, radius: 10, weight: 18 },
+      { type: 'strawberry', value: 5.5, radius: 12, weight: 12 },
+      { type: 'lollipop', value: 7.5, radius: 13.5, weight: 9 },
+      { type: 'donut', value: 10.0, radius: 15, weight: 8 },
+      { type: 'cake', value: 15.0, radius: 17, weight: 5 },
+      { type: 'star', value: 25.0, radius: 18, weight: 2 }
+    ];
+
+    const POTION_TYPES = [
+      { id: 'magnet', label: 'Magnet', icon: '🧲', color: '#f43f5e', duration: 15 },
+      { id: 'double', label: '2x Mass', icon: '✨', color: '#f59e0b', duration: 15 },
+      { id: 'speed', label: 'Turbo', icon: '⚡', color: '#06b6d4', duration: 13 },
+      { id: 'zoom', label: 'Eagle Eye', icon: '🔭', color: '#a855f7', duration: 16 },
+      { id: 'shield', label: 'Shield', icon: '🛡️', color: '#10b981', duration: 10 }
+    ];
+
+    // =========================================================================
+    // 2. WEB AUDIO SYNTHESIZER (NO EXTERNAL SOUND FILES)
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.lastEatTime = 0;
+        this.lastBoostTime = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggle() {
+        this.muted = !this.muted;
+        return !this.muted;
+      }
+
+      playEat(isBig = false) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastEatTime < 0.045) return;
+        this.lastEatTime = now;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = isBig ? 'triangle' : 'sine';
+        const baseFreq = isBig ? 420 : 540 + Math.random() * 180;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.08);
+
+        gain.gain.setValueAtTime(isBig ? 0.14 : 0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      }
+
+      playPotion() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+          gain.gain.setValueAtTime(0.11, now + idx * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.18);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.05);
+          osc.stop(now + idx * 0.05 + 0.19);
+        });
+      }
+
+      playBoostTick() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastBoostTime < 0.11) return;
+        this.lastBoostTime = now;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.08);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      playShockwave() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.28);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.34);
+      }
+
+      playExplosion() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.42);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // =========================================================================
+    // 3. FIREBASE MULTIPLAYER & HIGH SCORE SERVICE
+    // =========================================================================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'little-worm-arena';
+    let firebaseReady = false;
+    let bestScore = 0;
+
+    // Remote online players map: uid -> Worm entity
+    const remotePlayers = new Map();
+    let unsubscribePlayers = null;
+    let unsubscribeFoods = null;
+    let lastNetworkSync = 0;
+
+    async function initFirebase() {
+      const statusDot = document.getElementById('firebaseStatusDot');
+      const statusText = document.getElementById('firebaseStatusText');
+
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+          statusText.textContent = 'Offline mode (Local arena ready)';
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (currentUser) {
+          firebaseReady = true;
+          statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+          statusText.textContent = 'Online Arena Ready';
+          await loadUserBestScore();
+        }
+      } catch (err) {
+        console.warn('Firebase init warning:', err);
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        statusText.textContent = 'Local Arena Ready';
+      }
+    }
+
+    async function loadUserBestScore() {
+      if (!firebaseReady || !currentUser || !db) return;
+      try {
+        const statsRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'stats');
+        const snap = await getDoc(statsRef);
+        if (snap.exists() && typeof snap.data().bestScore === 'number') {
+          bestScore = snap.data().bestScore;
+          document.getElementById('menuBestScore').textContent = `Best: ${Math.floor(bestScore)}`;
+        }
+      } catch (e) {
+        console.warn('Could not load best score:', e);
+      }
+    }
+
+    async function saveUserBestScore(newScore) {
+      if (newScore <= bestScore) return;
+      bestScore = Math.floor(newScore);
+      document.getElementById('menuBestScore').textContent = `Best: ${bestScore}`;
+
+      if (!firebaseReady || !currentUser || !db) return;
+      try {
+        const statsRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'stats');
+        await setDoc(statsRef, { bestScore, updatedAt: Date.now() }, { merge: true });
+      } catch (e) {
+        console.warn('Could not save best score:', e);
+      }
+    }
+
+    function startMultiplayerListeners() {
+      if (!firebaseReady || !currentUser || !db) return;
+
+      stopMultiplayerListeners();
+
+      // Listen to live players in public collection
+      const playersCol = collection(db, 'artifacts', appId, 'public', 'data', 'little_worm_players');
+      unsubscribePlayers = onSnapshot(
+        playersCol,
+        (snapshot) => {
+          const now = Date.now();
+          const activeIds = new Set();
+
+          snapshot.forEach((docSnap) => {
+            const uid = docSnap.id;
+            if (uid === currentUser.uid) return; // Skip self
+            const data = docSnap.data();
+            if (!data || !data.alive) return;
+            // Ignore stale players (> 10 seconds without heartbeat)
+            if (now - (data.updatedAt || 0) > 10000) return;
+
+            activeIds.add(uid);
+            let remoteWorm = remotePlayers.get(uid);
+            let parsedPoints = [];
+            try {
+              if (data.pointsJson) parsedPoints = JSON.parse(data.pointsJson);
+            } catch (_) {}
+
+            if (!remoteWorm) {
+              remoteWorm = createWorm({
+                id: uid,
+                name: data.name || 'Player',
+                skinId: data.skinId || 'berry',
+                x: data.x || 0,
+                y: data.y || 0,
+                angle: data.angle || 0,
+                mass: data.mass || 50,
+                isBot: false,
+                isRemote: true
+              });
+              if (parsedPoints.length > 1) {
+                remoteWorm.segments = parsedPoints.map(p => ({ x: p[0], y: p[1] }));
+              }
+              remotePlayers.set(uid, remoteWorm);
+            } else {
+              remoteWorm.name = data.name || remoteWorm.name;
+              remoteWorm.skinId = data.skinId || remoteWorm.skinId;
+              remoteWorm.skin = SKINS.find(s => s.id === remoteWorm.skinId) || SKINS[0];
+              remoteWorm.targetX = data.x ?? remoteWorm.x;
+              remoteWorm.targetY = data.y ?? remoteWorm.y;
+              remoteWorm.angle = data.angle ?? remoteWorm.angle;
+              remoteWorm.mass = data.mass ?? remoteWorm.mass;
+              remoteWorm.boosting = !!data.boosting;
+              remoteWorm.kills = data.kills || 0;
+              remoteWorm.lastPacketTime = now;
+              if (parsedPoints.length > 2) {
+                // Smoothly blend tail waypoints
+                remoteWorm.remoteWaypoints = parsedPoints.map(p => ({ x: p[0], y: p[1] }));
+              }
+            }
+          });
+
+          // Remove disconnected or dead remote players
+          for (const [uid] of remotePlayers) {
+            if (!activeIds.has(uid)) {
+              remotePlayers.delete(uid);
+            }
+          }
+        },
+        (error) => {
+          console.warn('Multiplayer player listener error:', error);
+        }
+      );
+
+      // Listen to shared dropped death-orbs in public collection
+      const dropsCol = collection(db, 'artifacts', appId, 'public', 'data', 'little_worm_drops');
+      unsubscribeFoods = onSnapshot(
+        dropsCol,
+        (snapshot) => {
+          const now = Date.now();
+          snapshot.docChanges().forEach((change) => {
+            if (change.type === 'added') {
+              const d = change.doc.data();
+              if (!d || now - (d.createdAt || 0) > 25000) return;
+              if (d.ownerId === currentUser.uid) return; // Already spawned locally
+              let orbs = [];
+              try {
+                orbs = JSON.parse(d.orbsJson || '[]');
+              } catch (_) {}
+              orbs.forEach((o) => {
+                gameState.foods.push({
+                  id: 'net_' + Math.random().toString(36).slice(2),
+                  x: o[0],
+                  y: o[1],
+                  value: o[2] || 6,
+                  radius: 11,
+                  type: 'glowOrb',
+                  color: o[3] || '#ff4d8d',
+                  pulse: Math.random() * Math.PI * 2
+                });
+              });
+            }
+          });
+        },
+        (error) => {
+          console.warn('Multiplayer drops listener error:', error);
+        }
+      );
+    }
+
+    function stopMultiplayerListeners() {
+      if (unsubscribePlayers) {
+        unsubscribePlayers();
+        unsubscribePlayers = null;
+      }
+      if (unsubscribeFoods) {
+        unsubscribeFoods();
+        unsubscribeFoods = null;
+      }
+      remotePlayers.clear();
+    }
+
+    async function syncLocalPlayerState(force = false) {
+      if (!firebaseReady || !currentUser || !db || gameState.mode !== 'online') return;
+      const now = Date.now();
+      if (!force && now - lastNetworkSync < 140) return;
+      lastNetworkSync = now;
+
+      const p = gameState.player;
+      const playerRef = doc(db, 'artifacts', appId, 'public', 'data', 'little_worm_players', currentUser.uid);
+
+      if (!p || !p.alive) {
+        try {
+          await deleteDoc(playerRef);
+        } catch (_) {}
+        return;
+      }
+
+      // Sample every 2nd segment up to 45 waypoints to keep payload compact & fast
+      const sampled = [];
+      const step = Math.max(1, Math.floor(p.segments.length / 40));
+      for (let i = 0; i < p.segments.length; i += step) {
+        sampled.push([Math.round(p.segments[i].x), Math.round(p.segments[i].y)]);
+      }
+
+      try {
+        await setDoc(playerRef, {
+          name: p.name,
+          skinId: p.skinId,
+          x: Math.round(p.x),
+          y: Math.round(p.y),
+          angle: Number(p.angle.toFixed(2)),
+          mass: Math.round(p.mass),
+          boosting: p.boosting,
+          kills: p.kills,
+          alive: true,
+          pointsJson: JSON.stringify(sampled),
+          updatedAt: now
+        });
+      } catch (e) {
+        // Ignore transient network hiccups
+      }
+    }
+
+    async function broadcastDeathOrbs(orbsList) {
+      if (!firebaseReady || !currentUser || !db || gameState.mode !== 'online') return;
+      try {
+        const dropId = `${currentUser.uid}_${Date.now()}`;
+        const dropRef = doc(db, 'artifacts', appId, 'public', 'data', 'little_worm_drops', dropId);
+        const compact = orbsList.slice(0, 60).map(o => [
+          Math.round(o.x),
+          Math.round(o.y),
+          Math.round(o.value),
+          o.color
+        ]);
+        await setDoc(dropRef, {
+          ownerId: currentUser.uid,
+          orbsJson: JSON.stringify(compact),
+          createdAt: Date.now()
+        });
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 4. GAME STATE & ENTITY FACTORIES
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const minimapCanvas = document.getElementById('minimapCanvas');
+    const minimapCtx = minimapCanvas.getContext('2d');
+
+    const gameState = {
+      running: false,
+      mode: 'single', // 'single' | 'online'
+      player: null,
+      bots: [],
+      foods: [],
+      potions: [],
+      particles: [],
+      shockwaves: [],
+      floatingTexts: [],
+      camera: { x: 0, y: 0, zoom: 1 },
+      pointer: { x: 0, y: 0, active: false },
+      keys: {},
+      boostingInput: false,
+      startTime: 0,
+      lastFrameTime: 0,
+      nearbyPotionTimer: 0,
+      selectedSkinId: 'berry',
+      selectedPerkId: 'titan'
+    };
+
+    function getWormRadius(mass) {
+      return Math.min(58, 14 + Math.pow(mass, 0.38) * 2.35);
+    }
+
+    function getTargetSegmentCount(mass) {
+      return Math.min(440, Math.floor(16 + mass * 0.44));
+    }
+
+    function createWorm({ id, name, skinId, x, y, angle = 0, mass = 120, isBot = false, isRemote = false, perkId = null }) {
+      const skin = SKINS.find(s => s.id === skinId) || SKINS[0];
+      const segments = [];
+      const count = getTargetSegmentCount(mass);
+      for (let i = 0; i < count; i++) {
+        segments.push({
+          x: x - Math.cos(angle) * i * SEGMENT_SPACING,
+          y: y - Math.sin(angle) * i * SEGMENT_SPACING
+        });
+      }
+      return {
+        id,
+        name,
+        skinId: skin.id,
+        skin,
+        x,
+        y,
+        targetX: x,
+        targetY: y,
+        angle,
+        targetAngle: angle,
+        mass,
+        kills: 0,
+        alive: true,
+        boosting: false,
+        boostDrainAcc: 0,
+        isBot,
+        isRemote,
+        perkId,
+        segments,
+        remoteWaypoints: null,
+        skillCooldown: 0,
+        skillMaxCooldown: 7.0,
+        dashBurstTimer: 0,
+        powerups: {
+          magnet: 0,
+          double: 0,
+          speed: 0,
+          zoom: 0,
+          shield: 0
+        },
+        // AI specific properties
+        aiDecisionTimer: 0,
+        aiPersonality: Math.random() < 0.45 ? 'hunter' : 'forager'
+      };
+    }
+
+    function spawnFoodItem(x = null, y = null, forcedType = null) {
+      if (x === null || y === null) {
+        const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - 80);
+        const theta = Math.random() * Math.PI * 2;
+        x = Math.cos(theta) * r;
+        y = Math.sin(theta) * r;
+      }
+
+      let selected = forcedType;
+      if (!selected) {
+        const totalWeight = FOOD_TYPES.reduce((sum, f) => sum + f.weight, 0);
+        let roll = Math.random() * totalWeight;
+        for (const ft of FOOD_TYPES) {
+          if (roll < ft.weight) {
+            selected = ft;
+            break;
+          }
+          roll -= ft.weight;
+        }
+        if (!selected) selected = FOOD_TYPES[0];
+      }
+
+      const palette = ['#ff4d8d', '#00f5d4', '#ffd166', '#9b5de5', '#38b000', '#ff9e00', '#38bdf8'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+
+      return {
+        id: Math.random().toString(36).slice(2),
+        x,
+        y,
+        type: selected.type,
+        value: selected.value,
+        radius: selected.radius,
+        color,
+        pulse: Math.random() * Math.PI * 2
+      };
+    }
+
+    function spawnPotionItem(nearX = null, nearY = null) {
+      let x, y;
+      if (nearX !== null && nearY !== null) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 160 + Math.random() * 240;
+        x = Math.max(-ARENA_RADIUS + 140, Math.min(ARENA_RADIUS - 140, nearX + Math.cos(ang) * dist));
+        y = Math.max(-ARENA_RADIUS + 140, Math.min(ARENA_RADIUS - 140, nearY + Math.sin(ang) * dist));
+      } else {
+        const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - 140);
+        const theta = Math.random() * Math.PI * 2;
+        x = Math.cos(theta) * r;
+        y = Math.sin(theta) * r;
+      }
+      const pType = POTION_TYPES[Math.floor(Math.random() * POTION_TYPES.length)];
+      return {
+        id: Math.random().toString(36).slice(2),
+        x,
+        y,
+        potion: pType,
+        radius: 20,
+        pulse: Math.random() * Math.PI * 2
+      };
+    }
+
+    function triggerPlayerShockwaveDash() {
+      const p = gameState.player;
+      if (!gameState.running || !p || !p.alive) return;
+      if (p.skillCooldown > 0) return;
+
+      sound.init();
+      sound.playShockwave();
+
+      p.skillCooldown = p.skillMaxCooldown;
+      p.dashBurstTimer = 1.6;
+      p.powerups.shield = Math.max(p.powerups.shield, 2.2);
+      p.powerups.magnet = Math.max(p.powerups.magnet, 3.5);
+
+      gameState.shockwaves.push({
+        x: p.x,
+        y: p.y,
+        radius: 20,
+        maxRadius: 340,
+        life: 0.45,
+        maxLife: 0.45,
+        color: '#38bdf8'
+      });
+
+      addParticles(p.x, p.y, '#38bdf8', 24, 260);
+      addFloatingText(p.x, p.y - 20, '🌀 SHOCKWAVE DASH!', '#38bdf8');
+    }
+
+    function addParticles(x, y, color, count = 10, speed = 150) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (0.3 + Math.random() * 0.7) * speed;
+        gameState.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          radius: 2.5 + Math.random() * 4,
+          color,
+          life: 0.4 + Math.random() * 0.35,
+          maxLife: 0.75
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color = '#ffd166') {
+      gameState.floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        life: 1.0
+      });
+    }
+
+    // =========================================================================
+    // 5. GAME INITIALIZATION & RESET
+    // =========================================================================
+    function startGame(mode) {
+      sound.init();
+      gameState.mode = mode;
+      gameState.foods = [];
+      gameState.potions = [];
+      gameState.bots = [];
+      gameState.particles = [];
+      gameState.shockwaves = [];
+      gameState.floatingTexts = [];
+      gameState.nearbyPotionTimer = 4.0;
+      remotePlayers.clear();
+
+      const rawName = document.getElementById('nicknameInput').value.trim();
+      const playerName = rawName || 'Little Worm';
+      const perkId = gameState.selectedPerkId;
+
+      // Apply Starting Power Perk to Player
+      let startMass = 140;
+      if (perkId === 'titan') startMass = 240;
+      else if (perkId === 'shield') startMass = 150;
+      else if (perkId === 'magnet') startMass = 160;
+      else if (perkId === 'hyper') startMass = 170;
+
+      // Spawn Player near center with safe clearance
+      const spawnAngle = Math.random() * Math.PI * 2;
+      const spawnDist = Math.random() * 450;
+      const player = createWorm({
+        id: currentUser ? currentUser.uid : 'local_player',
+        name: playerName,
+        skinId: gameState.selectedSkinId,
+        x: Math.cos(spawnAngle) * spawnDist,
+        y: Math.sin(spawnAngle) * spawnDist,
+        angle: Math.random() * Math.PI * 2,
+        mass: startMass,
+        isBot: false,
+        perkId
+      });
+
+      // Grant initial perk buffs + starter grace shield
+      player.powerups.shield = perkId === 'shield' ? 14 : 4;
+      if (perkId === 'titan') {
+        player.powerups.magnet = 14;
+      } else if (perkId === 'magnet') {
+        player.powerups.magnet = 22;
+        player.powerups.double = 16;
+      } else if (perkId === 'hyper') {
+        player.powerups.speed = 18;
+      }
+
+      gameState.player = player;
+      gameState.camera.x = gameState.player.x;
+      gameState.camera.y = gameState.player.y;
+      gameState.camera.zoom = 0.92;
+
+      // Populate initial food & potions (including 2 guaranteed potions nearby!)
+      for (let i = 0; i < TARGET_FOOD_COUNT; i++) {
+        gameState.foods.push(spawnFoodItem());
+      }
+      for (let i = 0; i < TARGET_POTION_COUNT - 2; i++) {
+        gameState.potions.push(spawnPotionItem());
+      }
+      gameState.potions.push(spawnPotionItem(player.x, player.y));
+      gameState.potions.push(spawnPotionItem(player.x, player.y));
+
+      // Populate Large & Leviathan AI bots
+      const initialBotCount = mode === 'online' ? 14 : TARGET_TOTAL_WORMS - 1;
+      for (let i = 0; i < initialBotCount; i++) {
+        spawnBot(i);
+      }
+
+      if (mode === 'online') {
+        if (firebaseReady) {
+          startMultiplayerListeners();
+          syncLocalPlayerState(true);
+          showToast('🌐 Joined Live Online Arena!');
+        } else {
+          showToast('⚠️ Offline fallback: Playing with Giant AI');
+        }
+      } else {
+        stopMultiplayerListeners();
+        showToast('⚡ Power Activated! Crush the Giant Worms!');
+      }
+
+      // Toggle UI screens
+      document.getElementById('menuOverlay').classList.add('hidden');
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      document.getElementById('hudLayer').classList.remove('hidden');
+
+      const badge = document.getElementById('hudModeBadge');
+      if (mode === 'online') {
+        badge.textContent = '🌐 Online Live';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-pink-500/30 border border-pink-400/40 text-pink-200';
+      } else {
+        badge.textContent = '🤖 Single Player';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/30 border border-emerald-400/40 text-emerald-200';
+      }
+
+      gameState.running = true;
+      gameState.startTime = Date.now();
+      gameState.lastFrameTime = performance.now();
+    }
+
+    function spawnBot(indexHint = null) {
+      const r = 420 + Math.sqrt(Math.random()) * (ARENA_RADIUS - 550);
+      const theta = Math.random() * Math.PI * 2;
+      const name = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
+      const skin = SKINS[Math.floor(Math.random() * SKINS.length)];
+
+      // Spawn impressively large AI bots across tiers: Medium, Large, and Giant Leviathans
+      const tierRoll = indexHint !== null ? (indexHint % 10) : Math.floor(Math.random() * 10);
+      let initialMass;
+      if (tierRoll < 3) {
+        // Giant Leviathan Boss Worm (750 - 1350 mass)
+        initialMass = 750 + Math.floor(Math.random() * 600);
+      } else if (tierRoll < 7) {
+        // Large Veteran Worm (360 - 720 mass)
+        initialMass = 360 + Math.floor(Math.random() * 360);
+      } else {
+        // Medium Hunter Worm (180 - 350 mass)
+        initialMass = 180 + Math.floor(Math.random() * 170);
+      }
+
+      gameState.bots.push(createWorm({
+        id: 'bot_' + Math.random().toString(36).slice(2),
+        name,
+        skinId: skin.id,
+        x: Math.cos(theta) * r,
+        y: Math.sin(theta) * r,
+        angle: Math.random() * Math.PI * 2,
+        mass: initialMass,
+        isBot: true
+      }));
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('opacity-0', '-translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(banner._timer);
+      banner._timer = setTimeout(() => {
+        banner.classList.add('opacity-0', '-translate-y-4');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 6. SIMULATION & PHYSICS UPDATE LOOP
+    // =========================================================================
+    function getAllActiveWorms() {
+      const list = [];
+      if (gameState.player && gameState.player.alive) list.push(gameState.player);
+      for (const b of gameState.bots) {
+        if (b.alive) list.push(b);
+      }
+      if (gameState.mode === 'online') {
+        for (const [, rw] of remotePlayers) {
+          if (rw.alive) list.push(rw);
+        }
+      }
+      return list;
+    }
+
+    function normalizeAngle(a) {
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      return a;
+    }
+
+    function updateSimulation(dt) {
+      if (!gameState.running) return;
+
+      const allWorms = getAllActiveWorms();
+
+      // 1. Update Player Controls & Movement
+      if (gameState.player && gameState.player.alive) {
+        updatePlayerSteering(gameState.player);
+        updateWormMovement(gameState.player, dt);
+      }
+
+      // 2. Update AI Bots
+      for (const bot of gameState.bots) {
+        if (!bot.alive) continue;
+        updateBotAI(bot, allWorms, dt);
+        updateWormMovement(bot, dt);
+      }
+
+      // 3. Interpolate Remote Multiplayer Worms
+      if (gameState.mode === 'online') {
+        for (const [, rw] of remotePlayers) {
+          if (!rw.alive) continue;
+          rw.x += (rw.targetX - rw.x) * Math.min(1, dt * 10);
+          rw.y += (rw.targetY - rw.y) * Math.min(1, dt * 10);
+          updateWormBodyChain(rw);
+        }
+      }
+
+      // 4. Handle Food & Power-Up Potion Pickups
+      for (const worm of allWorms) {
+        if (!worm.alive || worm.isRemote) continue;
+        handleFoodAndPotions(worm, dt);
+      }
+
+      // 5. Handle Arena Wall & Worm-to-Worm Collisions
+      handleCollisions(allWorms);
+
+      // 6. Maintain World Population & Periodic Bonus Potions near Player
+      while (gameState.foods.length < TARGET_FOOD_COUNT) {
+        gameState.foods.push(spawnFoodItem());
+      }
+      while (gameState.potions.length < TARGET_POTION_COUNT) {
+        gameState.potions.push(spawnPotionItem());
+      }
+
+      if (gameState.player && gameState.player.alive) {
+        gameState.nearbyPotionTimer -= dt;
+        if (gameState.nearbyPotionTimer <= 0) {
+          gameState.nearbyPotionTimer = 9.0;
+          gameState.potions.push(spawnPotionItem(gameState.player.x, gameState.player.y));
+        }
+      }
+
+      const desiredBots = gameState.mode === 'online'
+        ? Math.max(5, 15 - remotePlayers.size)
+        : TARGET_TOTAL_WORMS - 1;
+      while (gameState.bots.length < desiredBots) {
+        spawnBot();
+      }
+
+      // 7. Update Visual Particles, Shockwaves & Floating Texts
+      for (let i = gameState.particles.length - 1; i >= 0; i--) {
+        const pt = gameState.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= 0.94;
+        pt.vy *= 0.94;
+        pt.life -= dt;
+        if (pt.life <= 0) gameState.particles.splice(i, 1);
+      }
+      for (let i = gameState.shockwaves.length - 1; i >= 0; i--) {
+        const sw = gameState.shockwaves[i];
+        sw.life -= dt;
+        const progress = 1 - Math.max(0, sw.life / sw.maxLife);
+        sw.radius = 20 + (sw.maxRadius - 20) * progress;
+        if (sw.life <= 0) gameState.shockwaves.splice(i, 1);
+      }
+      for (let i = gameState.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = gameState.floatingTexts[i];
+        ft.y -= 38 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) gameState.floatingTexts.splice(i, 1);
+      }
+
+      // 8. Smooth Camera Follow & Dynamic Zoom
+      if (gameState.player && gameState.player.alive) {
+        const p = gameState.player;
+        gameState.camera.x += (p.x - gameState.camera.x) * Math.min(1, dt * 8.5);
+        gameState.camera.y += (p.y - gameState.camera.y) * Math.min(1, dt * 8.5);
+
+        const radius = getWormRadius(p.mass);
+        let desiredZoom = Math.max(0.45, Math.min(1.05, 16 / (radius + 3)));
+        if (p.powerups.zoom > 0) desiredZoom *= 0.74;
+        gameState.camera.zoom += (desiredZoom - gameState.camera.zoom) * Math.min(1, dt * 3.5);
+      }
+
+      // 9. Network Sync
+      if (gameState.mode === 'online') {
+        syncLocalPlayerState(false);
+      }
+    }
+
+    function updatePlayerSteering(player) {
+      // Keyboard steering support (WASD / Arrow keys)
+      let kx = 0;
+      let ky = 0;
+      if (gameState.keys['ArrowUp'] || gameState.keys['KeyW']) ky -= 1;
+      if (gameState.keys['ArrowDown'] || gameState.keys['KeyS']) ky += 1;
+      if (gameState.keys['ArrowLeft'] || gameState.keys['KeyA']) kx -= 1;
+      if (gameState.keys['ArrowRight'] || gameState.keys['KeyD']) kx += 1;
+
+      if (kx !== 0 || ky !== 0) {
+        player.targetAngle = Math.atan2(ky, kx);
+      } else if (gameState.pointer.active) {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const dx = gameState.pointer.x - cx;
+        const dy = gameState.pointer.y - cy;
+        if (dx * dx + dy * dy > 25) {
+          player.targetAngle = Math.atan2(dy, dx);
+        }
+      }
+
+      const wantBoost = gameState.boostingInput || gameState.keys['Space'];
+      player.boosting = wantBoost && player.mass > 22;
+    }
+
+    function updateBotAI(bot, allWorms, dt) {
+      bot.aiDecisionTimer -= dt;
+      if (bot.aiDecisionTimer > 0) return;
+      bot.aiDecisionTimer = 0.12 + Math.random() * 0.1;
+
+      const headRadius = getWormRadius(bot.mass);
+      let avoidX = 0;
+      let avoidY = 0;
+      let dangerDetected = false;
+
+      // 1. Avoid Arena Wall
+      const distFromCenter = Math.hypot(bot.x, bot.y);
+      if (distFromCenter > ARENA_RADIUS - 260) {
+        const toCenterAngle = Math.atan2(-bot.y, -bot.x);
+        avoidX += Math.cos(toCenterAngle) * 4.5;
+        avoidY += Math.sin(toCenterAngle) * 4.5;
+        dangerDetected = true;
+      }
+
+      // 2. Avoid Nearby Worm Bodies
+      const lookAheadDist = 145 + headRadius * 2.5;
+      for (const other of allWorms) {
+        if (other.id === bot.id || !other.alive) continue;
+        // Quick bounding check
+        if (Math.abs(other.x - bot.x) > 650 && Math.abs(other.y - bot.y) > 650) continue;
+
+        for (let i = 0; i < other.segments.length; i += 3) {
+          const seg = other.segments[i];
+          const dx = bot.x - seg.x;
+          const dy = bot.y - seg.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < lookAheadDist * lookAheadDist && d2 > 1) {
+            const d = Math.sqrt(d2);
+            const weight = (lookAheadDist - d) / lookAheadDist;
+            avoidX += (dx / d) * weight * 4.2;
+            avoidY += (dy / d) * weight * 4.2;
+            dangerDetected = true;
+          }
+        }
+      }
+
+      if (dangerDetected) {
+        bot.targetAngle = Math.atan2(avoidY, avoidX);
+        bot.boosting = bot.mass > 40 && Math.random() < 0.35;
+        return;
+      }
+
+      // 3. Seek Best Nearby Food or Potion
+      let bestTarget = null;
+      let bestScore = -Infinity;
+
+      for (let i = 0; i < gameState.foods.length; i += 2) {
+        const f = gameState.foods[i];
+        const dx = f.x - bot.x;
+        const dy = f.y - bot.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 480 * 480) {
+          const score = (f.value * 45) / (Math.sqrt(d2) + 30);
+          if (score > bestScore) {
+            bestScore = score;
+            bestTarget = f;
+          }
+        }
+      }
+
+      if (bestTarget) {
+        bot.targetAngle = Math.atan2(bestTarget.y - bot.y, bestTarget.x - bot.x);
+        bot.boosting = bestTarget.value >= 7 && bot.mass > 65 && Math.random() < 0.25;
+      } else {
+        bot.targetAngle += (Math.random() - 0.5) * 0.6;
+        bot.boosting = false;
+      }
+    }
+
+    function updateWormMovement(worm, dt) {
+      // Tick down skill cooldown & active power-ups
+      if (worm.skillCooldown > 0) {
+        worm.skillCooldown = Math.max(0, worm.skillCooldown - dt);
+      }
+      if (worm.dashBurstTimer > 0) {
+        worm.dashBurstTimer = Math.max(0, worm.dashBurstTimer - dt);
+      }
+      for (const key of Object.keys(worm.powerups)) {
+        if (worm.powerups[key] > 0) {
+          worm.powerups[key] = Math.max(0, worm.powerups[key] - dt);
+        }
+      }
+
+      // Smooth angular turn rate (player turns extra snappy!)
+      const radius = getWormRadius(worm.mass);
+      const baseTurn = worm.isBot ? Math.max(2.3, 4.9 - radius * 0.048) : Math.max(3.6, 6.2 - radius * 0.035);
+      const diff = normalizeAngle(worm.targetAngle - worm.angle);
+      worm.angle = normalizeAngle(worm.angle + Math.sign(diff) * Math.min(Math.abs(diff), baseTurn * dt));
+
+      // Calculate effective speed
+      let speed = worm.boosting ? BOOST_SPEED : BASE_SPEED;
+      if (worm.powerups.speed > 0) speed *= 1.32;
+      if (worm.dashBurstTimer > 0) speed = BOOST_SPEED * 1.45;
+      if (!worm.isBot) speed *= 1.08; // Player slight agility edge
+
+      worm.x += Math.cos(worm.angle) * speed * dt;
+      worm.y += Math.sin(worm.angle) * speed * dt;
+
+      // Boost mass drain & trailing orb drop (Hyper Turbo perk grants zero-cost boost!)
+      const hasFreeBoost = worm.perkId === 'hyper' || worm.dashBurstTimer > 0;
+      if (worm.boosting && worm.mass > 22) {
+        if (worm === gameState.player) sound.playBoostTick();
+        if (!hasFreeBoost) {
+          worm.boostDrainAcc += dt * 7.0;
+          if (worm.boostDrainAcc >= 1.5) {
+            worm.mass = Math.max(20, worm.mass - worm.boostDrainAcc);
+            const tail = worm.segments[worm.segments.length - 1] || { x: worm.x, y: worm.y };
+            gameState.foods.push({
+              id: Math.random().toString(36).slice(2),
+              x: tail.x + (Math.random() - 0.5) * 8,
+              y: tail.y + (Math.random() - 0.5) * 8,
+              type: 'orb',
+              value: 1.0,
+              radius: 6,
+              color: worm.skin.colors[0],
+              pulse: 0
+            });
+            worm.boostDrainAcc = 0;
+          }
+        }
+      } else {
+        worm.boosting = false;
+      }
+
+      updateWormBodyChain(worm);
+    }
+
+    function updateWormBodyChain(worm) {
+      const targetLen = getTargetSegmentCount(worm.mass);
+      while (worm.segments.length < targetLen) {
+        const last = worm.segments[worm.segments.length - 1] || { x: worm.x, y: worm.y };
+        worm.segments.push({ x: last.x, y: last.y });
+      }
+      while (worm.segments.length > targetLen) {
+        worm.segments.pop();
+      }
+
+      if (worm.segments.length > 0) {
+        worm.segments[0].x = worm.x;
+        worm.segments[0].y = worm.y;
+
+        for (let i = 1; i < worm.segments.length; i++) {
+          const prev = worm.segments[i - 1];
+          const curr = worm.segments[i];
+          const dx = prev.x - curr.x;
+          const dy = prev.y - curr.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > SEGMENT_SPACING) {
+            const ang = Math.atan2(dy, dx);
+            curr.x = prev.x - Math.cos(ang) * SEGMENT_SPACING;
+            curr.y = prev.y - Math.sin(ang) * SEGMENT_SPACING;
+          }
+        }
+      }
+    }
+
+    function handleFoodAndPotions(worm, dt) {
+      const headRadius = getWormRadius(worm.mass);
+      const eatRadius = headRadius + 14;
+      const magnetRadius = worm.powerups.magnet > 0 ? eatRadius + 165 : eatRadius + 18;
+      const multiplier = worm.powerups.double > 0 ? 2 : 1;
+
+      // Check Foods
+      for (let i = gameState.foods.length - 1; i >= 0; i--) {
+        const f = gameState.foods[i];
+        const dx = worm.x - f.x;
+        const dy = worm.y - f.y;
+        const d2 = dx * dx + dy * dy;
+
+        if (d2 < magnetRadius * magnetRadius) {
+          const dist = Math.sqrt(d2);
+          if (dist < eatRadius) {
+            const gain = f.value * multiplier;
+            worm.mass += gain;
+            if (worm === gameState.player) {
+              sound.playEat(f.value >= 4.5);
+              if (f.value >= 7) {
+                addFloatingText(f.x, f.y, `+${Math.round(gain)}`, '#ffd166');
+              }
+            }
+            addParticles(f.x, f.y, f.color, f.value >= 4.5 ? 7 : 3, 90);
+            gameState.foods.splice(i, 1);
+          } else {
+            // Pull orb smoothly toward worm mouth
+            const pullSpeed = worm.powerups.magnet > 0 ? 480 : 240;
+            f.x += (dx / dist) * pullSpeed * dt;
+            f.y += (dy / dist) * pullSpeed * dt;
+          }
+        }
+      }
+
+      // Check Power-up Potions
+      for (let i = gameState.potions.length - 1; i >= 0; i--) {
+        const p = gameState.potions[i];
+        const dx = worm.x - p.x;
+        const dy = worm.y - p.y;
+        if (dx * dx + dy * dy < (eatRadius + p.radius) * (eatRadius + p.radius)) {
+          worm.powerups[p.potion.id] = p.potion.duration;
+          addParticles(p.x, p.y, p.potion.color, 16, 180);
+          if (worm === gameState.player) {
+            sound.playPotion();
+            addFloatingText(p.x, p.y, `${p.potion.icon} ${p.potion.label}!`, p.potion.color);
+          }
+          gameState.potions.splice(i, 1);
+        }
+      }
+    }
+
+    function handleCollisions(allWorms) {
+      const localWorms = [gameState.player, ...gameState.bots].filter(w => w && w.alive);
+
+      for (const worm of localWorms) {
+        const headRadius = getWormRadius(worm.mass);
+
+        // 1. Arena Wall Collision (Bounce safely if player has Shield active!)
+        const distFromCenter = Math.hypot(worm.x, worm.y);
+        if (distFromCenter + headRadius * 0.75 >= ARENA_RADIUS) {
+          if (worm.powerups.shield > 0) {
+            const inwardAngle = Math.atan2(-worm.y, -worm.x);
+            worm.x = Math.cos(inwardAngle + Math.PI) * (ARENA_RADIUS - headRadius - 12);
+            worm.y = Math.sin(inwardAngle + Math.PI) * (ARENA_RADIUS - headRadius - 12);
+            worm.angle = inwardAngle;
+            worm.targetAngle = inwardAngle;
+            continue;
+          }
+          eliminateWorm(worm, null, 'You crashed into the arena wall!');
+          continue;
+        }
+
+        // Skip body-crash check if worm has active Aegis Shield!
+        if (worm.powerups.shield > 0) continue;
+
+        // 2. Collision against OTHER worms' bodies (Self-collision is safe!)
+        for (const other of allWorms) {
+          if (other.id === worm.id || !other.alive) continue;
+          const otherRadius = getWormRadius(other.mass);
+          const hitThreshold = headRadius * 0.70 + otherRadius * 0.76;
+          const hitThresholdSq = hitThreshold * hitThreshold;
+
+          // Start from index 2 so head-to-head grazes feel fair
+          for (let i = 2; i < other.segments.length; i += 2) {
+            const seg = other.segments[i];
+            const dx = worm.x - seg.x;
+            const dy = worm.y - seg.y;
+            if (dx * dx + dy * dy < hitThresholdSq) {
+              eliminateWorm(worm, other, `You ran into ${other.name}!`);
+              break;
+            }
+          }
+          if (!worm.alive) break;
+        }
+      }
+    }
+
+    function eliminateWorm(victim, killer, reasonText) {
+      if (!victim.alive) return;
+      victim.alive = false;
+
+      if (killer && killer.alive) {
+        killer.kills = (killer.kills || 0) + 1;
+        if (killer === gameState.player) {
+          addFloatingText(victim.x, victim.y, `Eliminated ${victim.name}! 🔥`, '#fb7185');
+        }
+      }
+
+      // Drop delicious glowing orbs along victim's body
+      const droppedOrbs = [];
+      const orbValue = Math.max(4, Math.min(18, (victim.mass * 0.75) / Math.max(10, victim.segments.length / 2)));
+      for (let i = 0; i < victim.segments.length; i += 2) {
+        const seg = victim.segments[i];
+        const color = victim.skin.colors[i % victim.skin.colors.length];
+        const orb = {
+          id: Math.random().toString(36).slice(2),
+          x: seg.x + (Math.random() - 0.5) * 18,
+          y: seg.y + (Math.random() - 0.5) * 18,
+          type: 'glowOrb',
+          value: orbValue,
+          radius: 12,
+          color,
+          pulse: Math.random() * Math.PI * 2
+        };
+        gameState.foods.push(orb);
+        droppedOrbs.push(orb);
+      }
+
+      addParticles(victim.x, victim.y, victim.skin.colors[0], 28, 240);
+
+      if (victim === gameState.player) {
+        sound.playExplosion();
+        if (gameState.mode === 'online') {
+          broadcastDeathOrbs(droppedOrbs);
+          syncLocalPlayerState(true);
+        }
+        triggerGameOver(reasonText);
+      } else if (victim.isBot) {
+        const idx = gameState.bots.indexOf(victim);
+        if (idx !== -1) gameState.bots.splice(idx, 1);
+      }
+    }
+
+    function triggerGameOver(reasonText) {
+      gameState.running = false;
+      const p = gameState.player;
+      const finalLen = Math.floor(p.mass);
+      const survivedSec = Math.max(1, Math.floor((Date.now() - gameState.startTime) / 1000));
+
+      saveUserBestScore(finalLen);
+
+      document.getElementById('deathReasonText').textContent = reasonText;
+      document.getElementById('statFinalLength').textContent = finalLen;
+      document.getElementById('statKills').textContent = p.kills;
+      document.getElementById('statTimeAlive').textContent = `${survivedSec}s`;
+      document.getElementById('statBestLength').textContent = Math.max(bestScore, finalLen);
+
+      document.getElementById('hudLayer').classList.add('hidden');
+      document.getElementById('gameOverOverlay').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 7. HIGH-FPS CANVAS RENDERER & HUD UPDATER
+    // =========================================================================
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function renderGame(timeSec) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cam = gameState.camera;
+
+      // Clear background
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-cam.x, -cam.y);
+
+      // 1. Draw Arena Floor & Subtle Hex/Grid Pattern
+      drawArenaFloor(cam, w, h);
+
+      // 2. Draw Foods & Sweets
+      drawFoods(timeSec);
+
+      // 3. Draw Power-Up Potions
+      drawPotions(timeSec);
+
+      // 4. Draw Worms (sorted by mass so larger worms render cleanly + leaderboard crown ranks)
+      const activeWorms = getAllActiveWorms().sort((a, b) => a.mass - b.mass);
+      const rankMap = new Map();
+      [...activeWorms].reverse().forEach((w, idx) => rankMap.set(w.id, idx + 1));
+
+      for (const worm of activeWorms) {
+        drawWorm(ctx, worm, timeSec, rankMap.get(worm.id) || 99);
+      }
+
+      // 5. Draw Particles, Shockwaves & Floating Texts
+      drawParticlesAndTexts();
+
+      // 6. Draw Glowing Arena Boundary Ring
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
+      ctx.lineWidth = 18;
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 35;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+
+      // 7. Update HUD & Minimap
+      if (gameState.running && gameState.player) {
+        updateHUD(activeWorms);
+        drawMinimap(activeWorms);
+      }
+    }
+
+    function drawArenaFloor(cam, viewW, viewH) {
+      // Rich candy-land hexagonal & soft radial grass-indigo floor
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
+      const bgGrad = ctx.createRadialGradient(0, 0, 100, 0, 0, ARENA_RADIUS);
+      bgGrad.addColorStop(0, '#162038');
+      bgGrad.addColorStop(0.65, '#0f172a');
+      bgGrad.addColorStop(1, '#090e1a');
+      ctx.fillStyle = bgGrad;
+      ctx.fill();
+      ctx.clip();
+
+      // Draw crisp dual-tone tile grid only inside visible viewport
+      const gridSize = 110;
+      const halfW = (viewW / 2) / cam.zoom + gridSize;
+      const halfH = (viewH / 2) / cam.zoom + gridSize;
+      const startX = Math.floor((cam.x - halfW) / gridSize) * gridSize;
+      const endX = Math.ceil((cam.x + halfW) / gridSize) * gridSize;
+      const startY = Math.floor((cam.y - halfH) / gridSize) * gridSize;
+      const endY = Math.ceil((cam.y + halfH) / gridSize) * gridSize;
+
+      // Subtle checkerboard tiles
+      for (let x = startX; x <= endX; x += gridSize) {
+        for (let y = startY; y <= endY; y += gridSize) {
+          const ix = Math.round(x / gridSize);
+          const iy = Math.round(y / gridSize);
+          if ((ix + iy) % 2 === 0) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.022)';
+            ctx.fillRect(x, y, gridSize, gridSize);
+          }
+        }
+      }
+
+      // Soft glowing grid lines & intersection dots
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = startX; x <= endX; x += gridSize) {
+        ctx.moveTo(x, startY);
+        ctx.lineTo(x, endY);
+      }
+      for (let y = startY; y <= endY; y += gridSize) {
+        ctx.moveTo(startX, y);
+        ctx.lineTo(endX, y);
+      }
+      ctx.stroke();
+
+      // Decorative concentric arena rings
+      [260, 900, 1750].forEach((ringR, idx) => {
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = idx === 0 ? 'rgba(244, 114, 182, 0.14)' : 'rgba(56, 189, 248, 0.06)';
+        ctx.lineWidth = idx === 0 ? 5 : 3;
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    function drawFoods(timeSec) {
+      for (const f of gameState.foods) {
+        const pulseScale = 1 + Math.sin(timeSec * 4.5 + f.pulse) * 0.12;
+        const r = f.radius * pulseScale;
+
+        ctx.save();
+        ctx.translate(f.x, f.y);
+
+        // Soft drop shadow beneath sweet
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(2, r * 0.55, r * 0.85, r * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (f.type === 'donut') {
+          // Frosted Donut with Rainbow Sprinkles
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fillStyle = '#e09f5a';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.86, 0, Math.PI * 2);
+          ctx.fillStyle = f.color;
+          ctx.fill();
+          // Sprinkles
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-r * 0.45, -r * 0.35, 4, 2);
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(r * 0.25, -r * 0.4, 4, 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(-r * 0.1, r * 0.42, 4, 2);
+          // Donut hole
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+          ctx.fillStyle = '#0f172a';
+          ctx.fill();
+        } else if (f.type === 'lollipop') {
+          // Swirl Lollipop
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.4);
+          ctx.lineTo(0, r * 1.35);
+          ctx.stroke();
+
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.1, r * 0.82, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.1, r * 0.48, 0, Math.PI * 1.5);
+          ctx.stroke();
+        } else if (f.type === 'star') {
+          // Golden Star Treat
+          ctx.shadowColor = '#fde047';
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          for (let s = 0; s < 5; s++) {
+            const outerA = (s * Math.PI * 2) / 5 - Math.PI / 2;
+            const innerA = outerA + Math.PI / 5;
+            if (s === 0) ctx.moveTo(Math.cos(outerA) * r * 1.15, Math.sin(outerA) * r * 1.15);
+            else ctx.lineTo(Math.cos(outerA) * r * 1.15, Math.sin(outerA) * r * 1.15);
+            ctx.lineTo(Math.cos(innerA) * r * 0.52, Math.sin(innerA) * r * 0.52);
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else if (f.type === 'cake') {
+          // Sweet Cupcake / Slice
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.8, r * 0.7);
+          ctx.lineTo(r * 0.8, r * 0.7);
+          ctx.lineTo(r * 0.6, -r * 0.3);
+          ctx.lineTo(-r * 0.6, -r * 0.3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.35, r * 0.68, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.95, r * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (f.type === 'strawberry') {
+          // Cute Strawberry
+          ctx.fillStyle = '#ff2a5f';
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.75, r * 0.42, 0, Math.PI);
+          ctx.fill();
+        } else if (f.type === 'candy') {
+          // Wrapped Candy
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.75, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.6, 0);
+          ctx.lineTo(-r * 1.25, -r * 0.5);
+          ctx.lineTo(-r * 1.25, r * 0.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(r * 0.6, 0);
+          ctx.lineTo(r * 1.25, -r * 0.5);
+          ctx.lineTo(r * 1.25, r * 0.5);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // Glowing Energy / Death Orb
+          ctx.shadowColor = f.color;
+          ctx.shadowBlur = f.type === 'glowOrb' ? 16 : 7;
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.beginPath();
+          ctx.arc(-r * 0.28, -r * 0.28, r * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function drawPotions(timeSec) {
+      for (const p of gameState.potions) {
+        const bob = Math.sin(timeSec * 4 + p.pulse) * 3.5;
+        ctx.save();
+        ctx.translate(p.x, p.y + bob);
+
+        // Glowing Aura
+        ctx.shadowColor = p.potion.color;
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.beginPath();
+        ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = p.potion.color;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.font = '20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.potion.icon, 0, 1);
+
+        ctx.restore();
+      }
+    }
+
+    function drawWorm(targetCtx, worm, timeSec, rank = 99) {
+      const segs = worm.segments;
+      if (!segs || segs.length === 0) return;
+
+      const baseRadius = getWormRadius(worm.mass);
+      const colors = worm.skin.colors;
+
+      targetCtx.save();
+
+      // 1. Soft Ground Drop Shadow Pass underneath entire worm
+      targetCtx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+      for (let i = segs.length - 1; i >= 0; i -= 2) {
+        const seg = segs[i];
+        const tailRatio = i > segs.length - 8 ? 0.65 + 0.35 * ((segs.length - i) / 8) : 1;
+        targetCtx.beginPath();
+        targetCtx.arc(seg.x + 5, seg.y + 8, baseRadius * tailRatio, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      // Boost outer neon glow
+      if (worm.boosting || worm.dashBurstTimer > 0) {
+        targetCtx.shadowColor = worm.dashBurstTimer > 0 ? '#38bdf8' : colors[0];
+        targetCtx.shadowBlur = 26;
+      }
+
+      // 2. Draw body segments from tail to head with 3D rim & glossy highlights
+      for (let i = segs.length - 1; i >= 0; i--) {
+        const seg = segs[i];
+        const tailRatio = i > segs.length - 8 ? 0.65 + 0.35 * ((segs.length - i) / 8) : 1;
+        const r = baseRadius * tailRatio;
+
+        let color = colors[0];
+        if (worm.skin.pattern === 'stripe') {
+          color = colors[Math.floor(i / 3) % colors.length];
+        } else if (worm.skin.pattern === 'rainbow') {
+          const hue = ((i * 12) - timeSec * 140) % 360;
+          color = `hsl(${hue}, 90%, 60%)`;
+        } else if (worm.skin.pattern === 'dots') {
+          color = colors[i % 4 === 0 ? 1 : 0];
+        } else {
+          color = colors[i % colors.length];
+        }
+
+        // Darker outer contour for depth separation
+        targetCtx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        targetCtx.beginPath();
+        targetCtx.arc(seg.x, seg.y, r + 1.4, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Main body segment
+        targetCtx.fillStyle = color;
+        targetCtx.beginPath();
+        targetCtx.arc(seg.x, seg.y, r, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Glossy 3D specular highlight on upper-left
+        if (i % 2 === 0) {
+          targetCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+          targetCtx.beginPath();
+          targetCtx.arc(seg.x - r * 0.28, seg.y - r * 0.28, r * 0.44, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      }
+
+      targetCtx.shadowBlur = 0;
+
+      // 3. Draw Expressive Wormate-style Eyes on Head
+      const head = segs[0];
+      const eyeOffsetForward = baseRadius * 0.42;
+      const eyeOffsetSide = baseRadius * 0.46;
+      const eyeRadius = Math.max(5, baseRadius * 0.35);
+
+      const cosA = Math.cos(worm.angle);
+      const sinA = Math.sin(worm.angle);
+      const perpX = -sinA;
+      const perpY = cosA;
+
+      const leftEyeX = head.x + cosA * eyeOffsetForward + perpX * eyeOffsetSide;
+      const leftEyeY = head.y + sinA * eyeOffsetForward + perpY * eyeOffsetSide;
+      const rightEyeX = head.x + cosA * eyeOffsetForward - perpX * eyeOffsetSide;
+      const rightEyeY = head.y + sinA * eyeOffsetForward - perpY * eyeOffsetSide;
+
+      [
+        { x: leftEyeX, y: leftEyeY },
+        { x: rightEyeX, y: rightEyeY }
+      ].forEach((eye) => {
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.beginPath();
+        targetCtx.arc(eye.x, eye.y, eyeRadius, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.lineWidth = 1.5;
+        targetCtx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = '#0f172a';
+        targetCtx.beginPath();
+        targetCtx.arc(
+          eye.x + cosA * eyeRadius * 0.35,
+          eye.y + sinA * eyeRadius * 0.35,
+          eyeRadius * 0.52,
+          0,
+          Math.PI * 2
+        );
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.beginPath();
+        targetCtx.arc(
+          eye.x + cosA * eyeRadius * 0.15 - perpX * eyeRadius * 0.15,
+          eye.y + sinA * eyeRadius * 0.15 - perpY * eyeRadius * 0.15,
+          eyeRadius * 0.22,
+          0,
+          Math.PI * 2
+        );
+        targetCtx.fill();
+      });
+
+      // 4. Active Aegis Shield Bubble Aura
+      if (worm.powerups && worm.powerups.shield > 0) {
+        targetCtx.save();
+        targetCtx.strokeStyle = '#34d399';
+        targetCtx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+        targetCtx.lineWidth = 3.5;
+        targetCtx.shadowColor = '#10b981';
+        targetCtx.shadowBlur = 18;
+        targetCtx.beginPath();
+        targetCtx.arc(head.x, head.y, baseRadius * 1.55, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      // 5. Crown Badge for Top 3 Worms & Nameplate
+      if (targetCtx === ctx) {
+        if (rank <= 3) {
+          const crownColors = ['#facc15', '#e2e8f0', '#fb923c'];
+          targetCtx.save();
+          targetCtx.translate(head.x, head.y - baseRadius - 26);
+          targetCtx.fillStyle = crownColors[rank - 1];
+          targetCtx.strokeStyle = '#0f172a';
+          targetCtx.lineWidth = 1.8;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-11, 5);
+          targetCtx.lineTo(-13, -7);
+          targetCtx.lineTo(-5, -1);
+          targetCtx.lineTo(0, -10);
+          targetCtx.lineTo(5, -1);
+          targetCtx.lineTo(13, -7);
+          targetCtx.lineTo(11, 5);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+          targetCtx.restore();
+        }
+
+        targetCtx.font = '800 13px Nunito, sans-serif';
+        targetCtx.textAlign = 'center';
+        targetCtx.fillStyle = worm === gameState.player ? '#fde047' : 'rgba(255,255,255,0.9)';
+        targetCtx.fillText(worm.name, head.x, head.y - baseRadius - 11);
+      }
+
+      targetCtx.restore();
+    }
+
+    function drawParticlesAndTexts() {
+      for (const sw of gameState.shockwaves) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const pt of gameState.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const ft of gameState.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = '800 16px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = ft.color;
+        ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+        ctx.lineWidth = 3;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+    }
+
+    function drawMinimap(activeWorms) {
+      const mw = minimapCanvas.width;
+      const mh = minimapCanvas.height;
+      const cx = mw / 2;
+      const cy = mh / 2;
+      const mapR = mw / 2 - 4;
+
+      minimapCtx.clearRect(0, 0, mw, mh);
+
+      // Arena circle
+      minimapCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      minimapCtx.beginPath();
+      minimapCtx.arc(cx, cy, mapR, 0, Math.PI * 2);
+      minimapCtx.fill();
+
+      minimapCtx.strokeStyle = 'rgba(244, 63, 94, 0.5)';
+      minimapCtx.lineWidth = 1.5;
+      minimapCtx.stroke();
+
+      // Draw worms as dots
+      for (const worm of activeWorms) {
+        const nx = cx + (worm.x / ARENA_RADIUS) * mapR;
+        const ny = cy + (worm.y / ARENA_RADIUS) * mapR;
+        const isMe = worm === gameState.player;
+
+        minimapCtx.fillStyle = isMe ? '#fde047' : worm.isBot ? 'rgba(255,255,255,0.45)' : '#38bdf8';
+        minimapCtx.beginPath();
+        minimapCtx.arc(nx, ny, isMe ? 4 : 2.3, 0, Math.PI * 2);
+        minimapCtx.fill();
+      }
+    }
+
+    let lastHudUpdate = 0;
+    function updateHUD(activeWorms) {
+      const now = performance.now();
+      if (now - lastHudUpdate < 160) return;
+      lastHudUpdate = now;
+
+      const p = gameState.player;
+      if (!p) return;
+
+      document.getElementById('hudLength').textContent = Math.floor(p.mass);
+      document.getElementById('hudKills').textContent = p.kills;
+
+      // Sort all worms by mass descending
+      const sorted = [...activeWorms].sort((a, b) => b.mass - a.mass);
+      const myRank = sorted.findIndex(w => w.id === p.id) + 1;
+      document.getElementById('hudRank').textContent = myRank > 0 ? `#${myRank}` : '-';
+      document.getElementById('onlineCountLabel').textContent = `${sorted.length} Alive`;
+
+      const lbList = document.getElementById('leaderboardList');
+      lbList.innerHTML = sorted.slice(0, 10).map((w, idx) => {
+        const isMe = w.id === p.id;
+        const badge = w.isBot ? '🤖' : '👤';
+        return `
+          <li class="flex items-center justify-between gap-2 px-2 py-0.5 rounded-lg ${isMe ? 'bg-amber-400/20 text-amber-300 font-extrabold' : 'text-slate-200'}">
+            <span class="truncate">
+              <span class="text-slate-400 mr-1">${idx + 1}.</span>${badge} ${escapeHtml(w.name)}
+            </span>
+            <span class="font-mono text-xs font-bold text-slate-300">${Math.floor(w.mass)}</span>
+          </li>
+        `;
+      }).join('');
+
+      // Active Power-up Badges
+      const puContainer = document.getElementById('activePowerupsContainer');
+      const activePUs = POTION_TYPES.filter(pt => p.powerups[pt.id] > 0);
+      puContainer.innerHTML = activePUs.map(pt => `
+        <div class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs font-bold" style="border-color: ${pt.color}">
+          <span>${pt.icon}</span>
+          <span>${pt.label}</span>
+          <span class="text-amber-300 ml-auto">${p.powerups[pt.id].toFixed(1)}s</span>
+        </div>
+      `).join('');
+
+      // Update Special Shockwave Dash Cooldown Gauge
+      const overlay = document.getElementById('skillCooldownOverlay');
+      const label = document.getElementById('skillLabelText');
+      if (p.skillCooldown > 0) {
+        const ratio = Math.min(1, p.skillCooldown / p.skillMaxCooldown);
+        overlay.style.transform = `scaleY(${ratio})`;
+        label.textContent = `${p.skillCooldown.toFixed(1)}s`;
+      } else {
+        overlay.style.transform = 'scaleY(0)';
+        label.textContent = 'Dash [E]';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // =========================================================================
+    // 8. SKIN SELECTOR & MENU PREVIEW ANIMATION
+    // =========================================================================
+    const previewCanvas = document.getElementById('skinPreviewCanvas');
+    const previewCtx = previewCanvas.getContext('2d');
+    let previewWorm = null;
+
+    function setupSkinSelector() {
+      const grid = document.getElementById('skinGrid');
+      grid.innerHTML = '';
+
+      SKINS.forEach((skin) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `h-10 rounded-xl border-2 transition transform hover:scale-105 flex items-center justify-center overflow-hidden ${
+          skin.id === gameState.selectedSkinId ? 'border-white scale-105 shadow-lg' : 'border-white/15 opacity-80'
+        }`;
+        btn.style.background = `linear-gradient(135deg, ${skin.colors.join(', ')})`;
+        btn.title = skin.name;
+
+        btn.addEventListener('click', () => {
+          sound.init();
+          sound.playEat(false);
+          gameState.selectedSkinId = skin.id;
+          document.getElementById('selectedSkinName').textContent = skin.name;
+          setupSkinSelector();
+          buildPreviewWorm();
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function setupPerkSelector() {
+      const grid = document.getElementById('perkGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      PLAYER_PERKS.forEach((perk) => {
+        const selected = perk.id === gameState.selectedPerkId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-2.5 rounded-2xl border-2 text-left transition flex flex-col justify-between ${
+          selected
+            ? 'bg-amber-400/20 border-amber-300 shadow-lg shadow-amber-500/20 scale-[1.02]'
+            : 'bg-slate-900/75 border-white/10 hover:border-white/30 opacity-85'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-1.5 font-display text-xs sm:text-sm font-bold text-white">
+            <span>${perk.icon}</span>
+            <span class="truncate">${perk.name}</span>
+          </div>
+          <div class="text-[10px] sm:text-[11px] text-slate-300 mt-0.5 leading-tight">${perk.desc}</div>
+        `;
+
+        btn.addEventListener('click', () => {
+          sound.init();
+          sound.playEat(true);
+          gameState.selectedPerkId = perk.id;
+          setupPerkSelector();
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function buildPreviewWorm() {
+      previewWorm = createWorm({
+        id: 'preview',
+        name: '',
+        skinId: gameState.selectedSkinId,
+        x: 340,
+        y: 48,
+        angle: 0,
+        mass: 55
+      });
+    }
+
+    function renderSkinPreview(timeSec) {
+      if (!previewWorm) buildPreviewWorm();
+      const w = previewCanvas.width;
+      const h = previewCanvas.height;
+      previewCtx.clearRect(0, 0, w, h);
+
+      // Gentle slither wave
+      const headX = w * 0.72;
+      const headY = h * 0.5 + Math.sin(timeSec * 3.5) * 12;
+      previewWorm.angle = Math.cos(timeSec * 3.5) * 0.25;
+
+      for (let i = 0; i < previewWorm.segments.length; i++) {
+        previewWorm.segments[i].x = headX - i * 7.5;
+        previewWorm.segments[i].y = h * 0.5 + Math.sin(timeSec * 3.5 - i * 0.28) * 12;
+      }
+
+      drawWorm(previewCtx, previewWorm, timeSec);
+    }
+
+    // =========================================================================
+    // 9. INPUT LISTENERS & MAIN ANIMATION LOOP
+    // =========================================================================
+    window.addEventListener('mousemove', (e) => {
+      gameState.pointer.x = e.clientX;
+      gameState.pointer.y = e.clientY;
+      gameState.pointer.active = true;
+    });
+
+    window.addEventListener('mousedown', (e) => {
+      if (!gameState.running) return;
+      if (e.button === 0) {
+        gameState.boostingInput = true;
+      } else if (e.button === 2) {
+        triggerPlayerShockwaveDash();
+      }
+    });
+
+    window.addEventListener('contextmenu', (e) => {
+      if (gameState.running) e.preventDefault();
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (e.button === 0) {
+        gameState.boostingInput = false;
+      }
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        gameState.pointer.x = e.touches[0].clientX;
+        gameState.pointer.y = e.touches[0].clientY;
+        gameState.pointer.active = true;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        gameState.pointer.x = e.touches[0].clientX;
+        gameState.pointer.y = e.touches[0].clientY;
+        gameState.pointer.active = true;
+      }
+    }, { passive: true });
+
+    const mobileBoostBtn = document.getElementById('mobileBoostBtn');
+    mobileBoostBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      gameState.boostingInput = true;
+    });
+    mobileBoostBtn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      gameState.boostingInput = false;
+    });
+    mobileBoostBtn.addEventListener('mousedown', () => {
+      gameState.boostingInput = true;
+    });
+    mobileBoostBtn.addEventListener('mouseup', () => {
+      gameState.boostingInput = false;
+    });
+
+    const specialSkillBtn = document.getElementById('specialSkillBtn');
+    specialSkillBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      triggerPlayerShockwaveDash();
+    });
+    specialSkillBtn.addEventListener('click', () => {
+      triggerPlayerShockwaveDash();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      gameState.keys[e.code] = true;
+      if (e.code === 'KeyE' && gameState.running) {
+        triggerPlayerShockwaveDash();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      gameState.keys[e.code] = false;
+    });
+
+    // Menu & HUD Button Bindings
+    document.getElementById('randomNameBtn').addEventListener('click', () => {
+      const name = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
+      document.getElementById('nicknameInput').value = name;
+    });
+
+    document.getElementById('playSingleBtn').addEventListener('click', () => startGame('single'));
+    document.getElementById('playOnlineBtn').addEventListener('click', () => startGame('online'));
+    document.getElementById('playAgainBtn').addEventListener('click', () => startGame(gameState.mode));
+
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      stopMultiplayerListeners();
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      document.getElementById('hudLayer').classList.add('hidden');
+      document.getElementById('menuOverlay').classList.remove('hidden');
+    });
+
+    document.getElementById('hudExitBtn').addEventListener('click', () => {
+      gameState.running = false;
+      if (gameState.player) gameState.player.alive = false;
+      syncLocalPlayerState(true);
+      stopMultiplayerListeners();
+      document.getElementById('hudLayer').classList.add('hidden');
+      document.getElementById('menuOverlay').classList.remove('hidden');
+    });
+
+    document.getElementById('hudSoundBtn').addEventListener('click', () => {
+      sound.init();
+      const isOn = sound.toggle();
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !isOn);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', isOn);
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (gameState.player) gameState.player.alive = false;
+      syncLocalPlayerState(true);
+    });
+
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - gameState.lastFrameTime) / 1000 || 0.016);
+      gameState.lastFrameTime = now;
+      const timeSec = now / 1000;
+
+      if (gameState.running) {
+        updateSimulation(dt);
+        renderGame(timeSec);
+      } else {
+        // Ambient background & skin preview while in menu
+        renderSkinPreview(timeSec);
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // Bootstrap
+    window.addEventListener('load', () => {
+      setupSkinSelector();
+      setupPerkSelector();
+      buildPreviewWorm();
+      initFirebase();
+      gameState.lastFrameTime = performance.now();
+      requestAnimationFrame(mainLoop);
+    });
+  </script>
 </body>
 </html>
