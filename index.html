@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>NearbyAlert</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14201c">
+  <meta name="description" content="Text-only emergency messages for people in your area.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NearbyAlert">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>NearbyAlert</h1>
+      <p id="area" class="area">Finding your location…</p>
+    </div>
+    <div class="top-right">
+      <span id="conn" class="conn" data-state="connecting">Connecting</span>
+      <button id="btn-settings" class="icon-btn" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.8 7.8 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.2.4.5.4h4c.3 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main id="feed" class="feed" aria-live="polite" aria-label="Messages from people nearby">
+    <div id="empty" class="empty">
+      <p class="empty-title">No messages nearby yet</p>
+      <p>Messages from people within your area appear here. Use the quick buttons below to tell neighbors you are safe or need help.</p>
+    </div>
+  </main>
+
+  <section class="compose" aria-label="Send a message">
+    <div class="quick" role="group" aria-label="Quick messages">
+      <button class="chip medical" data-kind="medical" data-text="I need medical help.">Need medical help</button>
+      <button class="chip danger" data-kind="danger" data-text="Danger here: fire, flood or other hazard.">Danger here</button>
+      <button class="chip need" data-kind="need" data-text="I need water or food.">Need water or food</button>
+      <button class="chip safe" data-kind="safe" data-text="I am safe.">I am safe</button>
+    </div>
+    <div class="row">
+      <textarea id="text" rows="1" maxlength="500" placeholder="Write a short message" aria-label="Message"></textarea>
+      <button id="send" class="send" aria-label="Send message">Send</button>
+    </div>
+    <p id="count" class="count"></p>
+  </section>
+
+  <dialog id="settings">
+    <form method="dialog" class="sheet" id="settings-form">
+      <h2>Settings</h2>
+
+      <label for="nick">Your name</label>
+      <input id="nick" type="text" maxlength="24" autocomplete="nickname" placeholder="Shown with your messages" required>
+
+      <label for="radius">Message distance</label>
+      <select id="radius">
+        <option value="0.25">Within 250 m</option>
+        <option value="0.5">Within 500 m</option>
+        <option value="1" selected>Within 1 km</option>
+      </select>
+
+      <label class="check"><input id="alerts" type="checkbox"> Show alerts for new messages</label>
+      <p class="hint">Alerts only appear while the app is open or running in the background. Keep the app on your home screen for best results.</p>
+
+      <p class="hint" id="ios-hint" hidden>On iPhone: tap Share, then Add to Home Screen. Alerts only work from the home screen app.</p>
+
+      <p class="hint">Your location is rounded to about 100 m before it is sent. Messages are deleted after 24 hours.</p>
+
+      <div class="actions">
+        <button value="cancel" class="ghost" formnovalidate>Close</button>
+        <button value="save" id="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
