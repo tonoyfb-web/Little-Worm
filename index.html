@@ -42,11 +42,12 @@
       z-index: 1;
     }
     .glass-panel {
-      background: rgba(17, 24, 39, 0.78);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      background: rgba(17, 24, 39, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .btn-candy {
+      transition: transform 0.12s ease, filter 0.12s ease;
     }
     .btn-candy {
       transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease;
@@ -139,6 +140,10 @@
           <span>🕹️</span>
           <span id="hudJoystickSideText">Left</span>
         </button>
+        <button id="hudQualityBtn" title="Toggle Graphics Quality (Auto / Lite / High)" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full glass-panel hover:bg-white/15 text-[10px] sm:text-xs font-bold text-amber-200 transition flex items-center gap-1">
+          <span>⚡</span>
+          <span id="hudQualityText">FPS: Auto</span>
+        </button>
         <button id="hudFullscreenBtn" title="Toggle Fullscreen" class="p-1.5 sm:p-2 rounded-full glass-panel hover:bg-white/10 text-slate-200 transition">
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
         </button>
@@ -155,111 +160,111 @@
       <div id="activePowerupsContainer" class="flex flex-col gap-1 w-36 sm:w-40"></div>
     </div>
 
-    <!-- Top Right: Live Top Leaderboard (Portrait-friendly 5 rows on mobile, 10 on desktop) -->
-    <div class="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 w-36 sm:w-56 glass-panel rounded-2xl p-2 sm:p-3 max-h-36 sm:max-h-none overflow-hidden">
+    <!-- Top Right: Live Top Leaderboard (Always visible at Top Right in Portrait & Landscape) -->
+    <div id="leaderboardCard" class="fixed top-2.5 right-2.5 sm:top-4 sm:right-4 w-40 sm:w-56 glass-panel rounded-2xl p-2 sm:p-3 z-20">
       <div class="flex items-center justify-between mb-1 px-1">
-        <span class="font-display text-[11px] sm:text-sm font-bold uppercase tracking-wider text-amber-300">🏆 Top</span>
+        <span class="font-display text-[11px] sm:text-sm font-bold uppercase tracking-wider text-amber-300">🏆 Leaderboard</span>
         <span id="onlineCountLabel" class="text-[10px] sm:text-[11px] font-bold text-slate-400">1 Alive</span>
       </div>
       <ol id="leaderboardList" class="space-y-0.5 sm:space-y-1 text-[10px] sm:text-xs"></ol>
     </div>
 
-    <!-- Radar Minimap (Positioned dynamically opposite joystick) -->
-    <div id="minimapContainer" class="fixed bottom-28 sm:bottom-4 right-3 sm:right-4 glass-panel rounded-full p-1 transition-all duration-200">
+    <!-- Radar Minimap (Positioned dynamically opposite joystick & below leaderboard) -->
+    <div id="minimapContainer" class="fixed bottom-28 sm:bottom-4 right-3 sm:right-4 glass-panel rounded-full p-1 transition-all duration-200 z-10">
       <canvas id="minimapCanvas" width="128" height="128" class="w-16 h-16 sm:w-28 sm:h-28 rounded-full block"></canvas>
     </div>
 
     <!-- Smooth Virtual Joystick Zone -->
-    <div id="joystickDock" class="fixed bottom-4 left-3 sm:left-4 w-32 h-32 sm:w-36 sm:h-36 pointer-events-auto flex items-center justify-center transition-all duration-200">
-      <div id="joystickBase" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white/10 border-2 border-white/25 backdrop-blur-md shadow-inner flex items-center justify-center">
-        <div class="w-12 h-12 rounded-full border border-white/10 pointer-events-none"></div>
-        <div id="joystickThumb" class="absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-cyan-400 border-2 border-white shadow-lg shadow-pink-500/40 pointer-events-none" style="transform: translate(0px, 0px);"></div>
+    <div id="joystickDock" class="fixed bottom-4 left-3 sm:left-4 w-32 h-32 sm:w-36 sm:h-36 pointer-events-auto flex items-center justify-center z-20">
+      <div id="joystickBase" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white/10 border-2 border-white/30 shadow-inner flex items-center justify-center">
+        <div class="w-12 h-12 rounded-full border border-white/15 pointer-events-none"></div>
+        <div id="joystickThumb" class="absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-cyan-400 border-2 border-white shadow-lg pointer-events-none" style="transform: translate(0px, 0px);"></div>
       </div>
     </div>
 
     <!-- Action Buttons Cluster (Boost & Dash — Swaps automatically opposite Joystick) -->
-    <div id="actionButtonsDock" class="fixed bottom-4 right-3 sm:right-36 pointer-events-auto flex items-end gap-2.5 sm:gap-3 transition-all duration-200">
+    <div id="actionButtonsDock" class="fixed bottom-4 right-3 sm:right-36 pointer-events-auto flex items-end gap-2.5 sm:gap-3 z-20">
       <!-- Active Special Power / Shockwave Dash Skill Button -->
-      <button id="specialSkillBtn" title="Trigger Shockwave Dash (Key: E or Right-Click)" class="btn-candy relative w-14 h-14 sm:w-18 sm:h-18 rounded-full bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 border-4 border-cyan-200/60 shadow-lg shadow-cyan-500/40 flex flex-col items-center justify-center overflow-hidden">
+      <button id="specialSkillBtn" title="Trigger Shockwave Dash (Key: E or Right-Click)" class="btn-candy relative w-14 h-14 sm:w-18 sm:h-18 rounded-full bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 border-4 border-cyan-200/60 shadow-lg flex flex-col items-center justify-center overflow-hidden">
         <div id="skillCooldownOverlay" class="absolute inset-0 bg-slate-950/75 origin-bottom transition-transform duration-100" style="transform: scaleY(0);"></div>
         <span class="relative z-10 text-lg sm:text-2xl">🌀</span>
         <span id="skillLabelText" class="relative z-10 font-display text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-white">Dash</span>
       </button>
 
-      <button id="mobileBoostBtn" class="btn-candy w-18 h-18 sm:w-22 sm:h-22 rounded-full bg-gradient-to-tr from-amber-500 via-orange-500 to-pink-500 border-4 border-white/40 shadow-lg shadow-orange-500/40 flex flex-col items-center justify-center active:scale-95 p-3">
+      <button id="mobileBoostBtn" class="btn-candy w-18 h-18 sm:w-22 sm:h-22 rounded-full bg-gradient-to-tr from-amber-500 via-orange-500 to-pink-500 border-4 border-white/40 shadow-lg flex flex-col items-center justify-center active:scale-95 p-3">
         <span class="text-xl sm:text-3xl">⚡</span>
         <span class="font-display text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white">Boost</span>
       </button>
     </div>
   </div>
 
-  <!-- START / MAIN MENU OVERLAY (Portrait-First Mobile & Desktop Responsive Layout) -->
-  <div id="menuOverlay" class="fixed inset-0 z-20 flex items-start sm:items-center justify-center p-2.5 sm:p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
-    <div class="glass-panel rounded-3xl max-w-4xl w-full p-4 sm:p-6 relative overflow-hidden my-auto">
-      <!-- Decorative Glow Orbs -->
-      <div class="absolute -top-20 -left-20 w-56 h-56 bg-pink-500/25 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-20 -right-20 w-56 h-56 bg-cyan-500/25 rounded-full blur-3xl pointer-events-none"></div>
-
-      <!-- Compact Header & PWA Install Banner -->
-      <div class="flex flex-wrap items-center justify-between gap-2 relative z-10 border-b border-white/10 pb-3">
-        <div class="flex items-center gap-2.5">
-          <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-tight bg-gradient-to-r from-pink-400 via-amber-300 to-cyan-400 bg-clip-text text-transparent drop-shadow">
+  <!-- START / MAIN MENU OVERLAY (Portrait & Landscape Adaptive Layout + W Coin Wardrobe) -->
+  <div id="menuOverlay" class="fixed inset-0 z-20 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-slate-950/80 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-5xl w-full p-3.5 sm:p-5 relative overflow-hidden my-auto">
+      <!-- Compact Header, W Coin Balance & Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2 relative z-10 border-b border-white/10 pb-2.5">
+        <div class="flex items-center gap-2">
+          <h1 class="font-display text-xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-pink-400 via-amber-300 to-cyan-400 bg-clip-text text-transparent">
             Little Worm
           </h1>
-          <span id="menuBestScore" class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-amber-300">
+          <span id="menuWCoinBalance" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-xs font-extrabold text-amber-300 flex items-center gap-1">
+            <span>🪙</span>
+            <span id="wCoinAmountText">100 W</span>
+          </span>
+          <span id="menuBestScore" class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-slate-200">
             Best: 0
           </span>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="installPwaBtn" type="button" class="btn-candy px-3 py-1.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/50 text-xs font-bold text-cyan-200 flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="installPwaBtn" type="button" class="btn-candy px-2.5 py-1.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/50 text-xs font-bold text-cyan-200 flex items-center gap-1">
             <span>📲</span>
-            <span>Install App</span>
+            <span>Install</span>
           </button>
-          <button id="menuJoystickToggleBtn" type="button" class="btn-candy px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-slate-200 flex items-center gap-1.5">
+          <button id="menuJoystickToggleBtn" type="button" class="btn-candy px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-slate-200 flex items-center gap-1">
             <span>🕹️</span>
-            <span id="menuJoystickSideLabel">Joystick: Left</span>
+            <span id="menuJoystickSideLabel">Stick: Left</span>
           </button>
         </div>
       </div>
 
-      <!-- Responsive Grid: Stacks cleanly in Portrait, Two-Columns on Wider Screens -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 mt-3 relative z-10">
-        <!-- Left Column (7 cols): Live Preview, Country & Pattern Skins, Face Selector -->
-        <div class="md:col-span-7 flex flex-col gap-3">
-          <!-- Live Skin & Face Preview Canvas -->
-          <div class="relative w-full h-20 sm:h-24 rounded-2xl bg-slate-900/85 border border-white/10 overflow-hidden flex items-center justify-center">
+      <!-- Responsive Grid: Adapts smoothly between Portrait & Landscape -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 mt-2.5 relative z-10">
+        <!-- Left Column (7 cols): Live Preview + Wardrobe Tabs (Skins, Eye Style, Hair Style) -->
+        <div class="md:col-span-7 flex flex-col gap-2.5">
+          <!-- Live Skin, Eye & Hair Preview Canvas -->
+          <div class="relative w-full h-20 sm:h-24 rounded-2xl bg-slate-900/90 border border-white/10 overflow-hidden flex items-center justify-center">
             <canvas id="skinPreviewCanvas" width="460" height="96" class="w-full h-full"></canvas>
-            <span id="selectedSkinName" class="absolute bottom-1.5 right-3 text-[11px] font-bold uppercase tracking-wider text-slate-300 bg-slate-950/60 px-2 py-0.5 rounded-full">
+            <span id="selectedSkinName" class="absolute bottom-1.5 right-3 text-[11px] font-bold uppercase tracking-wider text-slate-300 bg-slate-950/70 px-2 py-0.5 rounded-full">
               Berry Blast
             </span>
           </div>
 
-          <!-- Skin Tabs: Classic Sweets vs Country Flags -->
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">🎨 Worm Skins & Country Flags</span>
-              <div class="flex gap-1">
-                <button type="button" id="tabAllSkins" class="px-2 py-0.5 rounded-lg bg-pink-500/30 border border-pink-400/50 text-[11px] font-bold text-pink-200">All</button>
-                <button type="button" id="tabFlagSkins" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-300">🏳️ Flags</button>
-              </div>
+          <!-- Wardrobe Category Tabs -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex gap-1">
+              <button type="button" id="wardrobeTabSkins" class="px-2.5 py-1 rounded-xl bg-pink-500/30 border border-pink-400/60 text-xs font-bold text-pink-200">🎨 Skins</button>
+              <button type="button" id="wardrobeTabEyes" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-300">👀 Eye Style</button>
+              <button type="button" id="wardrobeTabHair" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-300">💇 Hair Style</button>
             </div>
-            <div id="skinGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 max-h-24 overflow-y-auto pr-1"></div>
+            <div id="skinSubFilterRow" class="flex gap-1">
+              <button type="button" id="tabAllSkins" class="px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[11px] font-bold text-amber-200">All</button>
+              <button type="button" id="tabFlagSkins" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-300">🏳️ Flags</button>
+            </div>
           </div>
 
-          <!-- Snake Face Expression Customizer -->
-          <div>
-            <span class="block text-xs font-bold uppercase tracking-wider text-cyan-300 mb-1.5">
-              😎 Choose Snake Face
-            </span>
-            <div id="faceGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
+          <!-- Dynamic Wardrobe Grid (Skins / Eye Styles / Hair Styles with W Coin Unlocking) -->
+          <div id="wardrobeContentPanel" class="bg-slate-950/45 border border-white/10 rounded-2xl p-2 min-h-[126px] max-h-36 overflow-y-auto">
+            <div id="skinGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+            <div id="faceGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 hidden"></div>
+            <div id="hairGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 hidden"></div>
           </div>
         </div>
 
         <!-- Right Column (5 cols): Starting Superpower, Nickname & Play Buttons -->
-        <div class="md:col-span-5 flex flex-col justify-between gap-3">
+        <div class="md:col-span-5 flex flex-col justify-between gap-2.5">
           <!-- Starting Superpower Perk Selector -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">
               ⚡ Starting Superpower
             </label>
             <div id="perkGrid" class="grid grid-cols-2 gap-1.5"></div>
@@ -276,7 +281,7 @@
                 type="text"
                 maxlength="16"
                 placeholder="Enter a cute name..."
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border-2 border-white/15 focus:border-pink-400 focus:outline-none text-white font-bold text-sm placeholder-slate-500 transition"
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border-2 border-white/15 focus:border-pink-400 focus:outline-none text-white font-bold text-sm placeholder-slate-500 transition"
               />
               <button id="randomNameBtn" type="button" title="Random Name" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition">
                 🎲
@@ -285,24 +290,24 @@
           </div>
 
           <!-- Play Mode Buttons -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <button id="playSingleBtn" class="btn-candy py-3.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-display text-sm sm:text-base font-bold text-white shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-1.5">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="playSingleBtn" class="btn-candy py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-display text-sm sm:text-base font-bold text-white shadow-lg flex items-center justify-center gap-1.5">
               <span>🤖</span>
               <span>Single Play</span>
             </button>
-            <button id="playOnlineBtn" class="btn-candy py-3.5 px-3 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 font-display text-sm sm:text-base font-bold text-white shadow-lg shadow-pink-500/30 flex items-center justify-center gap-1.5">
+            <button id="playOnlineBtn" class="btn-candy py-3 px-3 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 font-display text-sm sm:text-base font-bold text-white shadow-lg flex items-center justify-center gap-1.5">
               <span>🌐</span>
               <span>Online Live</span>
             </button>
           </div>
 
-          <!-- Online Status -->
+          <!-- Online & Performance Status -->
           <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-white/10">
             <div class="flex items-center gap-1.5">
               <span id="firebaseStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
               <span id="firebaseStatusText">Connecting...</span>
             </div>
-            <span>Mobile & PWA Ready</span>
+            <span id="menuPerfBadge" class="text-emerald-300 font-bold">⚡ 60 FPS Turbo</span>
           </div>
         </div>
       </div>
@@ -310,37 +315,52 @@
   </div>
 
   <!-- GAME OVER MODAL -->
-  <div id="gameOverOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md hidden">
-    <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-8 text-center relative overflow-hidden">
-      <div class="text-5xl mb-2">💥</div>
-      <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Oh No! Squished!</h2>
-      <p id="deathReasonText" class="text-slate-300 text-sm mt-1">You bumped into another worm!</p>
+  <div id="gameOverOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/80 hidden">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 sm:p-7 text-center relative overflow-hidden">
+      <div class="text-4xl mb-1">💥</div>
+      <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Oh No! Squished!</h2>
+      <p id="deathReasonText" class="text-slate-300 text-xs sm:text-sm mt-1">You bumped into another worm!</p>
+
+      <!-- W Coin Reward Banner -->
+      <div class="mt-3 bg-gradient-to-r from-amber-500/20 via-yellow-500/25 to-amber-500/20 border border-amber-400/50 rounded-2xl p-3 flex items-center justify-between">
+        <div class="flex items-center gap-2 text-left">
+          <span class="text-2xl">🪙</span>
+          <div>
+            <div class="text-[11px] uppercase font-extrabold text-amber-200">Match Reward Earned</div>
+            <div id="statWCoinEarned" class="font-display text-xl font-bold text-amber-300">+0 W Coins</div>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] uppercase font-bold text-slate-300">Total Balance</div>
+          <div id="statWCoinTotal" class="font-display text-base font-bold text-white">100 W</div>
+        </div>
+      </div>
 
       <!-- Stats Grid -->
-      <div class="grid grid-cols-2 gap-3 my-5">
-        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3">
-          <div class="text-xs uppercase font-bold text-slate-400">Final Length</div>
-          <div id="statFinalLength" class="font-display text-2xl font-bold text-amber-300 mt-0.5">0</div>
+      <div class="grid grid-cols-2 gap-2.5 my-4">
+        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-2.5">
+          <div class="text-[11px] uppercase font-bold text-slate-400">Final Length</div>
+          <div id="statFinalLength" class="font-display text-xl font-bold text-amber-300 mt-0.5">0</div>
         </div>
-        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3">
-          <div class="text-xs uppercase font-bold text-slate-400">Eliminations</div>
-          <div id="statKills" class="font-display text-2xl font-bold text-rose-400 mt-0.5">0</div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-2.5">
+          <div class="text-[11px] uppercase font-bold text-slate-400">Eliminations</div>
+          <div id="statKills" class="font-display text-xl font-bold text-rose-400 mt-0.5">0</div>
         </div>
-        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3">
-          <div class="text-xs uppercase font-bold text-slate-400">Time Alive</div>
-          <div id="statTimeAlive" class="font-display text-2xl font-bold text-cyan-300 mt-0.5">0s</div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-2.5">
+          <div class="text-[11px] uppercase font-bold text-slate-400">Time Alive</div>
+          <div id="statTimeAlive" class="font-display text-xl font-bold text-cyan-300 mt-0.5">0s</div>
         </div>
-        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-3">
-          <div class="text-xs uppercase font-bold text-slate-400">Best Length</div>
-          <div id="statBestLength" class="font-display text-2xl font-bold text-emerald-400 mt-0.5">0</div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-2.5">
+          <div class="text-[11px] uppercase font-bold text-slate-400">Best Length</div>
+          <div id="statBestLength" class="font-display text-xl font-bold text-emerald-400 mt-0.5">0</div>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
-        <button id="menuBtn" class="btn-candy py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 font-display text-base font-bold text-white">
-          Main Menu
+        <button id="menuBtn" class="btn-candy py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 font-display text-sm sm:text-base font-bold text-white">
+          Wardrobe & Menu
         </button>
-        <button id="playAgainBtn" class="btn-candy py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-500 font-display text-base font-bold text-white shadow-lg shadow-pink-500/30">
+        <button id="playAgainBtn" class="btn-candy py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-500 font-display text-sm sm:text-base font-bold text-white shadow-lg">
           Play Again 🔄
         </button>
       </div>
@@ -363,15 +383,64 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // 1. CONSTANTS, PERKS, FACES & WORM SKINS (INCLUDING COUNTRY FLAGS)
+    // 1. CONSTANTS, PERKS, EYE STYLES, HAIR STYLES & WORM SKINS (W COIN ECONOMY)
     // =========================================================================
-    const ARENA_RADIUS = 2800;
-    const TARGET_FOOD_COUNT = 540;
-    const TARGET_POTION_COUNT = 24;
-    const TARGET_TOTAL_WORMS = 22;
-    const BASE_SPEED = 230;
-    const BOOST_SPEED = 405;
-    const SEGMENT_SPACING = 6.2;
+    const ARENA_RADIUS = 2700;
+    const BASE_SPEED = 235;
+    const BOOST_SPEED = 410;
+    const SEGMENT_SPACING = 7.2;
+
+    // Adaptive Performance Tier (Auto-scales for old & new phones)
+    const perfProfile = {
+      mode: 'auto', // 'auto' | 'lite' | 'high'
+      isLowEnd: false,
+      dpr: 1,
+      maxFood: 380,
+      maxBots: 18,
+      maxSegments: 260,
+      segmentStep: 1,
+      enableShadows: false,
+      avgFps: 60,
+      lowFpsStreak: 0
+    };
+
+    function detectDevicePerformance() {
+      const cores = navigator.hardwareConcurrency || 4;
+      const mem = navigator.deviceMemory || 4;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const isOldPhone = isMobile && (cores <= 4 || mem <= 3);
+
+      if (perfProfile.mode === 'lite' || (perfProfile.mode === 'auto' && isOldPhone)) {
+        perfProfile.isLowEnd = true;
+        perfProfile.dpr = 1;
+        perfProfile.maxFood = 260;
+        perfProfile.maxBots = 13;
+        perfProfile.maxSegments = 180;
+        perfProfile.segmentStep = 2;
+        perfProfile.enableShadows = false;
+      } else if (perfProfile.mode === 'high') {
+        perfProfile.isLowEnd = false;
+        perfProfile.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        perfProfile.maxFood = 460;
+        perfProfile.maxBots = 20;
+        perfProfile.maxSegments = 300;
+        perfProfile.segmentStep = 1;
+        perfProfile.enableShadows = true;
+      } else {
+        // Balanced Auto mode for modern devices
+        perfProfile.isLowEnd = false;
+        perfProfile.dpr = Math.min(window.devicePixelRatio || 1, 1.35);
+        perfProfile.maxFood = 360;
+        perfProfile.maxBots = 16;
+        perfProfile.maxSegments = 240;
+        perfProfile.segmentStep = 1;
+        perfProfile.enableShadows = false;
+      }
+      const badge = document.getElementById('hudQualityText');
+      if (badge) {
+        badge.textContent = perfProfile.mode === 'lite' || perfProfile.isLowEnd ? 'FPS: Lite' : perfProfile.mode === 'high' ? 'FPS: High' : 'FPS: Auto';
+      }
+    }
 
     const PLAYER_PERKS = [
       { id: 'titan', name: 'Titan Start', icon: '👑', desc: '240 Mass + Magnet' },
@@ -380,33 +449,46 @@
       { id: 'hyper', name: 'Hyper Turbo', icon: '🔥', desc: 'Free Boost + Speed' }
     ];
 
-    const SNAKE_FACES = [
-      { id: 'cute', name: 'Cute', icon: '🥺' },
-      { id: 'angry', name: 'Fierce', icon: '😠' },
-      { id: 'cool', name: 'Shades', icon: '😎' },
-      { id: 'derp', name: 'Goofy', icon: '🤪' },
-      { id: 'cyclops', name: 'Cyclops', icon: '👁️' },
-      { id: 'cyber', name: 'Cyber', icon: '🤖' }
+    const EYE_STYLES = [
+      { id: 'cute', name: 'Cute', icon: '🥺', price: 0 },
+      { id: 'angry', name: 'Fierce', icon: '😠', price: 0 },
+      { id: 'cool', name: 'Shades', icon: '😎', price: 80 },
+      { id: 'derp', name: 'Goofy', icon: '🤪', price: 120 },
+      { id: 'cyclops', name: 'Cyclops', icon: '👁️', price: 180 },
+      { id: 'cyber', name: 'Cyber Visor', icon: '🤖', price: 250 },
+      { id: 'star_eyes', name: 'Starry', icon: '🤩', price: 320 },
+      { id: 'heart_eyes', name: 'Lovely', icon: '😍', price: 400 }
+    ];
+
+    const HAIR_STYLES = [
+      { id: 'none', name: 'Bald / Clean', icon: '🥚', price: 0 },
+      { id: 'spiky', name: 'Super Spiky', icon: '⚡', price: 60 },
+      { id: 'mohawk', name: 'Punk Mohawk', icon: '🎸', price: 110 },
+      { id: 'bow', name: 'Candy Bow', icon: '🎀', price: 150 },
+      { id: 'crown', name: 'Royal Crown', icon: '👑', price: 240 },
+      { id: 'halo', name: 'Angel Halo', icon: '😇', price: 300 },
+      { id: 'horns', name: 'Devil Horns', icon: '😈', price: 380 },
+      { id: 'wizard', name: 'Wizard Hat', icon: '🧙', price: 450 }
     ];
 
     const SKINS = [
-      { id: 'berry', name: 'Berry Blast', category: 'sweet', pattern: 'stripe', colors: ['#ff4d8d', '#ff9ebb', '#ffd166'] },
-      { id: 'neon', name: 'Cyber Neon', category: 'sweet', pattern: 'glow', colors: ['#00f5d4', '#00bbf9', '#9b5de5'] },
-      { id: 'candy', name: 'Cotton Candy', category: 'sweet', pattern: 'stripe', colors: ['#ff70a6', '#70d6ff', '#ffd670'] },
-      { id: 'galaxy', name: 'Cosmic Galaxy', category: 'sweet', pattern: 'dots', colors: ['#3a0ca3', '#7209b7', '#f72585', '#4cc9f0'] },
-      { id: 'lime', name: 'Sour Apple', category: 'sweet', pattern: 'stripe', colors: ['#38b000', '#9ef01a', '#ccff33'] },
-      { id: 'lava', name: 'Magma Core', category: 'sweet', pattern: 'glow', colors: ['#ff4800', '#ff9e00', '#ffd000'] },
-      { id: 'camo', name: 'Jungle Camo', category: 'sweet', pattern: 'dots', colors: ['#2d6a4f', '#52b788', '#95d5b2', '#1b4332'] },
-      { id: 'rainbow', name: 'Prism Rainbow', category: 'sweet', pattern: 'rainbow', colors: ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'] },
+      { id: 'berry', name: 'Berry Blast', category: 'sweet', pattern: 'stripe', colors: ['#ff4d8d', '#ff9ebb', '#ffd166'], price: 0 },
+      { id: 'neon', name: 'Cyber Neon', category: 'sweet', pattern: 'glow', colors: ['#00f5d4', '#00bbf9', '#9b5de5'], price: 0 },
+      { id: 'candy', name: 'Cotton Candy', category: 'sweet', pattern: 'stripe', colors: ['#ff70a6', '#70d6ff', '#ffd670'], price: 75 },
+      { id: 'lime', name: 'Sour Apple', category: 'sweet', pattern: 'stripe', colors: ['#38b000', '#9ef01a', '#ccff33'], price: 100 },
+      { id: 'galaxy', name: 'Cosmic Galaxy', category: 'sweet', pattern: 'dots', colors: ['#3a0ca3', '#7209b7', '#f72585', '#4cc9f0'], price: 160 },
+      { id: 'lava', name: 'Magma Core', category: 'sweet', pattern: 'glow', colors: ['#ff4800', '#ff9e00', '#ffd000'], price: 220 },
+      { id: 'camo', name: 'Jungle Camo', category: 'sweet', pattern: 'dots', colors: ['#2d6a4f', '#52b788', '#95d5b2', '#1b4332'], price: 260 },
+      { id: 'rainbow', name: 'Prism Rainbow', category: 'sweet', pattern: 'rainbow', colors: ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'], price: 350 },
       // Country Flag Skins
-      { id: 'flag_bd', name: '🇧🇩 Bangladesh', category: 'flag', pattern: 'flag_bd', colors: ['#006a4e', '#f42a41', '#006a4e'] },
-      { id: 'flag_us', name: '🇺🇸 USA', category: 'flag', pattern: 'flag_us', colors: ['#b22234', '#ffffff', '#3c3b6e'] },
-      { id: 'flag_br', name: '🇧🇷 Brazil', category: 'flag', pattern: 'flag_br', colors: ['#009c3b', '#ffdf00', '#002776'] },
-      { id: 'flag_jp', name: '🇯🇵 Japan', category: 'flag', pattern: 'flag_jp', colors: ['#ffffff', '#bc002d', '#ffffff'] },
-      { id: 'flag_de', name: '🇩🇪 Germany', category: 'flag', pattern: 'flag_tricolor', colors: ['#111827', '#dd0000', '#ffce00'] },
-      { id: 'flag_fr', name: '🇫🇷 France', category: 'flag', pattern: 'flag_tricolor', colors: ['#002395', '#ffffff', '#ed2939'] },
-      { id: 'flag_in', name: '🇮🇳 India', category: 'flag', pattern: 'flag_in', colors: ['#ff9933', '#ffffff', '#138808', '#000080'] },
-      { id: 'flag_uk', name: '🇬🇧 United Kingdom', category: 'flag', pattern: 'flag_uk', colors: ['#012169', '#ffffff', '#c8102e'] }
+      { id: 'flag_bd', name: '🇧🇩 Bangladesh', category: 'flag', pattern: 'flag_bd', colors: ['#006a4e', '#f42a41', '#006a4e'], price: 0 },
+      { id: 'flag_us', name: '🇺🇸 USA', category: 'flag', pattern: 'flag_us', colors: ['#b22234', '#ffffff', '#3c3b6e'], price: 120 },
+      { id: 'flag_br', name: '🇧🇷 Brazil', category: 'flag', pattern: 'flag_br', colors: ['#009c3b', '#ffdf00', '#002776'], price: 140 },
+      { id: 'flag_jp', name: '🇯🇵 Japan', category: 'flag', pattern: 'flag_jp', colors: ['#ffffff', '#bc002d', '#ffffff'], price: 140 },
+      { id: 'flag_de', name: '🇩🇪 Germany', category: 'flag', pattern: 'flag_tricolor', colors: ['#111827', '#dd0000', '#ffce00'], price: 160 },
+      { id: 'flag_fr', name: '🇫🇷 France', category: 'flag', pattern: 'flag_tricolor', colors: ['#002395', '#ffffff', '#ed2939'], price: 160 },
+      { id: 'flag_in', name: '🇮🇳 India', category: 'flag', pattern: 'flag_in', colors: ['#ff9933', '#ffffff', '#138808', '#000080'], price: 180 },
+      { id: 'flag_uk', name: '🇬🇧 United Kingdom', category: 'flag', pattern: 'flag_uk', colors: ['#012169', '#ffffff', '#c8102e'], price: 200 }
     ];
 
     const BOT_NAMES = [
@@ -564,6 +646,19 @@
     let firebaseReady = false;
     let bestScore = 0;
 
+    // Player Wallet & Unlocked Cosmetics (Persisted via Firestore)
+    const playerWallet = {
+      wCoins: 100, // Starter welcome bonus of 100 W Coins
+      unlockedSkins: new Set(['berry', 'neon', 'flag_bd']),
+      unlockedEyes: new Set(['cute', 'angry']),
+      unlockedHairs: new Set(['none'])
+    };
+
+    function updateWalletUI() {
+      const coinEl = document.getElementById('wCoinAmountText');
+      if (coinEl) coinEl.textContent = `${Math.floor(playerWallet.wCoins)} W`;
+    }
+
     // Remote online players map: uid -> Worm entity
     const remotePlayers = new Map();
     let unsubscribePlayers = null;
@@ -611,12 +706,54 @@
       try {
         const statsRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'stats');
         const snap = await getDoc(statsRef);
-        if (snap.exists() && typeof snap.data().bestScore === 'number') {
-          bestScore = snap.data().bestScore;
-          document.getElementById('menuBestScore').textContent = `Best: ${Math.floor(bestScore)}`;
+        if (snap.exists()) {
+          const data = snap.data();
+          if (typeof data.bestScore === 'number') {
+            bestScore = data.bestScore;
+            document.getElementById('menuBestScore').textContent = `Best: ${Math.floor(bestScore)}`;
+          }
+          if (typeof data.wCoins === 'number') {
+            playerWallet.wCoins = data.wCoins;
+          }
+          if (Array.isArray(data.unlockedSkins)) {
+            data.unlockedSkins.forEach(id => playerWallet.unlockedSkins.add(id));
+          }
+          if (Array.isArray(data.unlockedEyes)) {
+            data.unlockedEyes.forEach(id => playerWallet.unlockedEyes.add(id));
+          }
+          if (Array.isArray(data.unlockedHairs)) {
+            data.unlockedHairs.forEach(id => playerWallet.unlockedHairs.add(id));
+          }
+          updateWalletUI();
+          setupSkinSelector();
+          setupFaceSelector();
+          setupHairSelector();
         }
       } catch (e) {
-        console.warn('Could not load best score:', e);
+        console.warn('Could not load user profile:', e);
+      }
+    }
+
+    async function saveUserProfile(newScore = 0) {
+      if (newScore > bestScore) {
+        bestScore = Math.floor(newScore);
+        document.getElementById('menuBestScore').textContent = `Best: ${bestScore}`;
+      }
+      updateWalletUI();
+
+      if (!firebaseReady || !currentUser || !db) return;
+      try {
+        const statsRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'stats');
+        await setDoc(statsRef, {
+          bestScore,
+          wCoins: Math.floor(playerWallet.wCoins),
+          unlockedSkins: Array.from(playerWallet.unlockedSkins),
+          unlockedEyes: Array.from(playerWallet.unlockedEyes),
+          unlockedHairs: Array.from(playerWallet.unlockedHairs),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        console.warn('Could not save user profile:', e);
       }
     }
 
@@ -668,6 +805,7 @@
                 name: data.name || 'Player',
                 skinId: data.skinId || 'berry',
                 faceId: data.faceId || 'cute',
+                hairId: data.hairId || 'none',
                 x: data.x || 0,
                 y: data.y || 0,
                 angle: data.angle || 0,
@@ -683,6 +821,7 @@
               remoteWorm.name = data.name || remoteWorm.name;
               remoteWorm.skinId = data.skinId || remoteWorm.skinId;
               remoteWorm.faceId = data.faceId || remoteWorm.faceId;
+              remoteWorm.hairId = data.hairId || remoteWorm.hairId;
               remoteWorm.skin = SKINS.find(s => s.id === remoteWorm.skinId) || SKINS[0];
               remoteWorm.targetX = data.x ?? remoteWorm.x;
               remoteWorm.targetY = data.y ?? remoteWorm.y;
@@ -786,6 +925,7 @@
           name: p.name,
           skinId: p.skinId,
           faceId: p.faceId || 'cute',
+          hairId: p.hairId || 'none',
           x: Math.round(p.x),
           y: Math.round(p.y),
           angle: Number(p.angle.toFixed(2)),
@@ -847,7 +987,9 @@
       nearbyPotionTimer: 0,
       selectedSkinId: 'berry',
       selectedFaceId: 'cute',
+      selectedHairId: 'none',
       selectedPerkId: 'titan',
+      wardrobeTab: 'skins', // 'skins' | 'eyes' | 'hair'
       skinFilter: 'all',
       joystickSide: 'left', // 'left' | 'right'
       joystick: {
@@ -860,14 +1002,14 @@
     };
 
     function getWormRadius(mass) {
-      return Math.min(58, 14 + Math.pow(mass, 0.38) * 2.35);
+      return Math.min(56, 14 + Math.pow(mass, 0.38) * 2.3);
     }
 
     function getTargetSegmentCount(mass) {
-      return Math.min(440, Math.floor(16 + mass * 0.44));
+      return Math.min(perfProfile.maxSegments, Math.floor(14 + mass * 0.36));
     }
 
-    function createWorm({ id, name, skinId, faceId = 'cute', x, y, angle = 0, mass = 120, isBot = false, isRemote = false, perkId = null }) {
+    function createWorm({ id, name, skinId, faceId = 'cute', hairId = 'none', x, y, angle = 0, mass = 120, isBot = false, isRemote = false, perkId = null }) {
       const skin = SKINS.find(s => s.id === skinId) || SKINS[0];
       const segments = [];
       const count = getTargetSegmentCount(mass);
@@ -882,6 +1024,7 @@
         name,
         skinId: skin.id,
         faceId,
+        hairId,
         skin,
         x,
         y,
@@ -1064,6 +1207,7 @@
         name: playerName,
         skinId: gameState.selectedSkinId,
         faceId: gameState.selectedFaceId,
+        hairId: gameState.selectedHairId,
         x: Math.cos(spawnAngle) * spawnDist,
         y: Math.sin(spawnAngle) * spawnDist,
         angle: Math.random() * Math.PI * 2,
@@ -1088,18 +1232,19 @@
       gameState.camera.y = gameState.player.y;
       gameState.camera.zoom = 0.92;
 
-      // Populate initial food & potions (including 2 guaranteed potions nearby!)
-      for (let i = 0; i < TARGET_FOOD_COUNT; i++) {
+      // Populate initial food & potions (scaled to device capability for smooth 60 FPS)
+      for (let i = 0; i < perfProfile.maxFood; i++) {
         gameState.foods.push(spawnFoodItem());
       }
-      for (let i = 0; i < TARGET_POTION_COUNT - 2; i++) {
+      const potionTarget = perfProfile.isLowEnd ? 16 : 22;
+      for (let i = 0; i < potionTarget - 2; i++) {
         gameState.potions.push(spawnPotionItem());
       }
       gameState.potions.push(spawnPotionItem(player.x, player.y));
       gameState.potions.push(spawnPotionItem(player.x, player.y));
 
       // Populate Large & Leviathan AI bots
-      const initialBotCount = mode === 'online' ? 14 : TARGET_TOTAL_WORMS - 1;
+      const initialBotCount = mode === 'online' ? Math.min(12, perfProfile.maxBots) : perfProfile.maxBots;
       for (let i = 0; i < initialBotCount; i++) {
         spawnBot(i);
       }
@@ -1141,7 +1286,8 @@
       const theta = Math.random() * Math.PI * 2;
       const name = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
       const skin = SKINS[Math.floor(Math.random() * SKINS.length)];
-      const face = SNAKE_FACES[Math.floor(Math.random() * SNAKE_FACES.length)];
+      const face = EYE_STYLES[Math.floor(Math.random() * EYE_STYLES.length)];
+      const hair = HAIR_STYLES[Math.floor(Math.random() * HAIR_STYLES.length)];
 
       // Spawn impressively large AI bots across tiers: Medium, Large, and Giant Leviathans
       const tierRoll = indexHint !== null ? (indexHint % 10) : Math.floor(Math.random() * 10);
@@ -1162,6 +1308,7 @@
         name,
         skinId: skin.id,
         faceId: face.id,
+        hairId: hair.id,
         x: Math.cos(theta) * r,
         y: Math.sin(theta) * r,
         angle: Math.random() * Math.PI * 2,
@@ -1243,10 +1390,11 @@
       handleCollisions(allWorms);
 
       // 6. Maintain World Population & Periodic Bonus Potions near Player
-      while (gameState.foods.length < TARGET_FOOD_COUNT) {
+      while (gameState.foods.length < perfProfile.maxFood) {
         gameState.foods.push(spawnFoodItem());
       }
-      while (gameState.potions.length < TARGET_POTION_COUNT) {
+      const potionTarget = perfProfile.isLowEnd ? 16 : 22;
+      while (gameState.potions.length < potionTarget) {
         gameState.potions.push(spawnPotionItem());
       }
 
@@ -1259,8 +1407,8 @@
       }
 
       const desiredBots = gameState.mode === 'online'
-        ? Math.max(5, 15 - remotePlayers.size)
-        : TARGET_TOTAL_WORMS - 1;
+        ? Math.max(5, Math.min(12, perfProfile.maxBots) - remotePlayers.size)
+        : perfProfile.maxBots;
       while (gameState.bots.length < desiredBots) {
         spawnBot();
       }
@@ -1653,9 +1801,15 @@
       const finalLen = Math.floor(p.mass);
       const survivedSec = Math.max(1, Math.floor((Date.now() - gameState.startTime) / 1000));
 
-      saveUserBestScore(finalLen);
+      // Calculate W Coins earned based on score + eliminations
+      const earnedWCoins = Math.max(10, Math.floor(finalLen / 5) + (p.kills * 15));
+      playerWallet.wCoins += earnedWCoins;
+
+      saveUserProfile(finalLen);
 
       document.getElementById('deathReasonText').textContent = reasonText;
+      document.getElementById('statWCoinEarned').textContent = `+${earnedWCoins} W Coins`;
+      document.getElementById('statWCoinTotal').textContent = `${Math.floor(playerWallet.wCoins)} W`;
       document.getElementById('statFinalLength').textContent = finalLen;
       document.getElementById('statKills').textContent = p.kills;
       document.getElementById('statTimeAlive').textContent = `${survivedSec}s`;
@@ -1666,21 +1820,32 @@
     }
 
     // =========================================================================
-    // 7. HIGH-FPS CANVAS RENDERER & HUD UPDATER
+    // 7. HIGH-FPS CANVAS RENDERER (VIEWPORT CULLED) & HUD UPDATER
     // =========================================================================
     function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
+      detectDevicePerformance();
+      canvas.width = Math.floor(window.innerWidth * perfProfile.dpr);
+      canvas.height = Math.floor(window.innerHeight * perfProfile.dpr);
       applyJoystickLayout();
     }
     window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
     resizeCanvas();
 
     function renderGame(timeSec) {
       const w = canvas.width;
       const h = canvas.height;
       const cam = gameState.camera;
+
+      // Compute visible world viewport bounds for fast frustum culling
+      const halfViewW = (w / 2) / cam.zoom + 140;
+      const halfViewH = (h / 2) / cam.zoom + 140;
+      const viewBounds = {
+        minX: cam.x - halfViewW,
+        maxX: cam.x + halfViewW,
+        minY: cam.y - halfViewH,
+        maxY: cam.y + halfViewH
+      };
 
       // Clear background
       ctx.fillStyle = '#090d16';
@@ -1691,22 +1856,22 @@
       ctx.scale(cam.zoom, cam.zoom);
       ctx.translate(-cam.x, -cam.y);
 
-      // 1. Draw Arena Floor & Subtle Hex/Grid Pattern
+      // 1. Draw Arena Floor & Subtle Grid Pattern
       drawArenaFloor(cam, w, h);
 
-      // 2. Draw Foods & Sweets
-      drawFoods(timeSec);
+      // 2. Draw Foods & Sweets (Viewport Culled for 60 FPS on old phones)
+      drawFoods(timeSec, viewBounds);
 
-      // 3. Draw Power-Up Potions
-      drawPotions(timeSec);
+      // 3. Draw Power-Up Potions (Viewport Culled)
+      drawPotions(timeSec, viewBounds);
 
-      // 4. Draw Worms (sorted by mass so larger worms render cleanly + leaderboard crown ranks)
+      // 4. Draw Worms (Viewport Culled + sorted by mass)
       const activeWorms = getAllActiveWorms().sort((a, b) => a.mass - b.mass);
       const rankMap = new Map();
       [...activeWorms].reverse().forEach((w, idx) => rankMap.set(w.id, idx + 1));
 
       for (const worm of activeWorms) {
-        drawWorm(ctx, worm, timeSec, rankMap.get(worm.id) || 99);
+        drawWorm(ctx, worm, timeSec, rankMap.get(worm.id) || 99, viewBounds);
       }
 
       // 5. Draw Particles, Shockwaves & Floating Texts
@@ -1717,9 +1882,11 @@
       ctx.beginPath();
       ctx.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
       ctx.lineWidth = 18;
-      ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
-      ctx.shadowColor = '#f43f5e';
-      ctx.shadowBlur = 35;
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.78)';
+      if (perfProfile.enableShadows) {
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 28;
+      }
       ctx.stroke();
       ctx.restore();
 
@@ -1785,26 +1952,33 @@
         ctx.beginPath();
         ctx.arc(0, 0, ringR, 0, Math.PI * 2);
         ctx.strokeStyle = idx === 0 ? 'rgba(244, 114, 182, 0.14)' : 'rgba(56, 189, 248, 0.06)';
-        ctx.lineWidth = idx === 0 ? 5 : 3;
+        ctx.lineWidth = idx === 0 ? 4 : 3;
         ctx.stroke();
       });
 
       ctx.restore();
     }
 
-    function drawFoods(timeSec) {
+    function drawFoods(timeSec, viewBounds) {
+      const useShadows = perfProfile.enableShadows;
       for (const f of gameState.foods) {
-        const pulseScale = 1 + Math.sin(timeSec * 4.5 + f.pulse) * 0.12;
+        // Frustum culling: skip drawing sweets outside the screen
+        if (viewBounds && (f.x < viewBounds.minX || f.x > viewBounds.maxX || f.y < viewBounds.minY || f.y > viewBounds.maxY)) {
+          continue;
+        }
+        const pulseScale = 1 + Math.sin(timeSec * 4.5 + f.pulse) * 0.1;
         const r = f.radius * pulseScale;
 
         ctx.save();
         ctx.translate(f.x, f.y);
 
-        // Soft drop shadow beneath sweet
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-        ctx.beginPath();
-        ctx.ellipse(2, r * 0.55, r * 0.85, r * 0.45, 0, 0, Math.PI * 2);
-        ctx.fill();
+        // Soft drop shadow beneath sweet (only on non-lite devices)
+        if (!perfProfile.isLowEnd) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+          ctx.beginPath();
+          ctx.ellipse(2, r * 0.55, r * 0.85, r * 0.45, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         if (f.type === 'donut') {
           // Frosted Donut with Rainbow Sprinkles
@@ -1849,8 +2023,10 @@
           ctx.stroke();
         } else if (f.type === 'star') {
           // Golden Star Treat
-          ctx.shadowColor = '#fde047';
-          ctx.shadowBlur = 16;
+          if (useShadows) {
+            ctx.shadowColor = '#fde047';
+            ctx.shadowBlur = 14;
+          }
           ctx.fillStyle = '#fde047';
           ctx.beginPath();
           for (let s = 0; s < 5; s++) {
@@ -1910,8 +2086,10 @@
           ctx.fill();
         } else {
           // Glowing Energy / Death Orb
-          ctx.shadowColor = f.color;
-          ctx.shadowBlur = f.type === 'glowOrb' ? 16 : 7;
+          if (useShadows && f.type === 'glowOrb') {
+            ctx.shadowColor = f.color;
+            ctx.shadowBlur = 14;
+          }
           ctx.fillStyle = f.color;
           ctx.beginPath();
           ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -1927,15 +2105,19 @@
       }
     }
 
-    function drawPotions(timeSec) {
+    function drawPotions(timeSec, viewBounds) {
       for (const p of gameState.potions) {
+        if (viewBounds && (p.x < viewBounds.minX || p.x > viewBounds.maxX || p.y < viewBounds.minY || p.y > viewBounds.maxY)) {
+          continue;
+        }
         const bob = Math.sin(timeSec * 4 + p.pulse) * 3.5;
         ctx.save();
         ctx.translate(p.x, p.y + bob);
 
-        // Glowing Aura
-        ctx.shadowColor = p.potion.color;
-        ctx.shadowBlur = 22;
+        if (perfProfile.enableShadows) {
+          ctx.shadowColor = p.potion.color;
+          ctx.shadowBlur = 18;
+        }
         ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
         ctx.beginPath();
         ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
@@ -1955,36 +2137,43 @@
       }
     }
 
-    function drawWorm(targetCtx, worm, timeSec, rank = 99) {
+    function drawWorm(targetCtx, worm, timeSec, rank = 99, viewBounds = null) {
       const segs = worm.segments;
       if (!segs || segs.length === 0) return;
 
       const baseRadius = getWormRadius(worm.mass);
       const colors = worm.skin.colors;
+      const step = targetCtx === ctx ? perfProfile.segmentStep : 1;
 
       targetCtx.save();
 
-      // 1. Soft Ground Drop Shadow Pass underneath entire worm
-      targetCtx.fillStyle = 'rgba(0, 0, 0, 0.34)';
-      for (let i = segs.length - 1; i >= 0; i -= 2) {
-        const seg = segs[i];
-        const tailRatio = i > segs.length - 8 ? 0.65 + 0.35 * ((segs.length - i) / 8) : 1;
-        targetCtx.beginPath();
-        targetCtx.arc(seg.x + 5, seg.y + 8, baseRadius * tailRatio, 0, Math.PI * 2);
-        targetCtx.fill();
+      // 1. Soft Ground Drop Shadow Pass underneath worm (skipped on Lite mode for massive FPS boost)
+      if (!perfProfile.isLowEnd && targetCtx === ctx) {
+        targetCtx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+        for (let i = segs.length - 1; i >= 0; i -= 3) {
+          const seg = segs[i];
+          if (viewBounds && (seg.x < viewBounds.minX || seg.x > viewBounds.maxX || seg.y < viewBounds.minY || seg.y > viewBounds.maxY)) continue;
+          const tailRatio = i > segs.length - 8 ? 0.65 + 0.35 * ((segs.length - i) / 8) : 1;
+          targetCtx.beginPath();
+          targetCtx.arc(seg.x + 5, seg.y + 8, baseRadius * tailRatio, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
       }
 
-      // Boost outer neon glow
-      if (worm.boosting || worm.dashBurstTimer > 0) {
+      // Boost outer neon glow (only when shadows enabled)
+      if (perfProfile.enableShadows && (worm.boosting || worm.dashBurstTimer > 0)) {
         targetCtx.shadowColor = worm.dashBurstTimer > 0 ? '#38bdf8' : colors[0];
-        targetCtx.shadowBlur = 26;
+        targetCtx.shadowBlur = 22;
       }
 
       // 2. Draw body segments from tail to head with 3D rim, country flag patterns & glossy highlights
-      for (let i = segs.length - 1; i >= 0; i--) {
+      for (let i = segs.length - 1; i >= 0; i -= step) {
         const seg = segs[i];
+        if (viewBounds && (seg.x < viewBounds.minX || seg.x > viewBounds.maxX || seg.y < viewBounds.minY || seg.y > viewBounds.maxY)) {
+          continue;
+        }
         const tailRatio = i > segs.length - 8 ? 0.65 + 0.35 * ((segs.length - i) / 8) : 1;
-        const r = baseRadius * tailRatio;
+        const r = baseRadius * tailRatio * (step > 1 ? 1.08 : 1);
         const progress = i / Math.max(1, segs.length - 1);
 
         let color = colors[0];
@@ -2032,10 +2221,12 @@
         }
 
         // Darker outer contour for depth separation
-        targetCtx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-        targetCtx.beginPath();
-        targetCtx.arc(seg.x, seg.y, r + 1.4, 0, Math.PI * 2);
-        targetCtx.fill();
+        if (!perfProfile.isLowEnd) {
+          targetCtx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+          targetCtx.beginPath();
+          targetCtx.arc(seg.x, seg.y, r + 1.4, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
 
         // Main body segment
         targetCtx.fillStyle = color;
@@ -2044,7 +2235,7 @@
         targetCtx.fill();
 
         // Glossy 3D specular highlight on upper-left
-        if (i % 2 === 0) {
+        if (i % 2 === 0 && !perfProfile.isLowEnd) {
           targetCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
           targetCtx.beginPath();
           targetCtx.arc(seg.x - r * 0.28, seg.y - r * 0.28, r * 0.44, 0, Math.PI * 2);
@@ -2054,9 +2245,10 @@
 
       targetCtx.shadowBlur = 0;
 
-      // 3. Draw Customizable Snake Face Expressions on Head
+      // 3. Draw Customizable Eye Style & Hair Style on Head
       const head = segs[0];
       drawWormFace(targetCtx, worm, head, baseRadius);
+      drawWormHair(targetCtx, worm, head, baseRadius);
 
       // 4. Active Aegis Shield Bubble Aura
       if (worm.powerups && worm.powerups.shield > 0) {
@@ -2064,8 +2256,6 @@
         targetCtx.strokeStyle = '#34d399';
         targetCtx.fillStyle = 'rgba(16, 185, 129, 0.16)';
         targetCtx.lineWidth = 3.5;
-        targetCtx.shadowColor = '#10b981';
-        targetCtx.shadowBlur = 18;
         targetCtx.beginPath();
         targetCtx.arc(head.x, head.y, baseRadius * 1.55, 0, Math.PI * 2);
         targetCtx.fill();
@@ -2259,7 +2449,130 @@
         targetCtx.beginPath();
         targetCtx.arc(mouthX, mouthY, baseRadius * 0.24, 0, Math.PI * 2);
         targetCtx.fill();
+      } else if (faceId === 'star_eyes' || faceId === 'heart_eyes') {
+        // Starry or Heart-shaped pupils over eyes
+        targetCtx.save();
+        targetCtx.font = `${Math.round(eyeRadius * 1.7)}px sans-serif`;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        const glyph = faceId === 'star_eyes' ? '⭐' : '❤️';
+        targetCtx.fillText(glyph, leftEyeX, leftEyeY);
+        targetCtx.fillText(glyph, rightEyeX, rightEyeY);
+        targetCtx.restore();
       }
+    }
+
+    function drawWormHair(targetCtx, worm, head, baseRadius) {
+      const hairId = worm.hairId || 'none';
+      if (hairId === 'none') return;
+
+      targetCtx.save();
+      // Place hair/hat behind the eyes on the back-top of the worm's head
+      const backX = head.x - Math.cos(worm.angle) * (baseRadius * 0.28);
+      const backY = head.y - Math.sin(worm.angle) * (baseRadius * 0.28);
+      targetCtx.translate(backX, backY);
+      targetCtx.rotate(worm.angle + Math.PI / 2);
+
+      const s = baseRadius;
+      if (hairId === 'spiky') {
+        targetCtx.fillStyle = '#facc15';
+        targetCtx.strokeStyle = '#0f172a';
+        targetCtx.lineWidth = 1.8;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-s * 0.75, 0);
+        targetCtx.lineTo(-s * 0.55, -s * 0.85);
+        targetCtx.lineTo(-s * 0.22, -s * 0.35);
+        targetCtx.lineTo(0, -s * 1.1);
+        targetCtx.lineTo(s * 0.22, -s * 0.35);
+        targetCtx.lineTo(s * 0.55, -s * 0.85);
+        targetCtx.lineTo(s * 0.75, 0);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (hairId === 'mohawk') {
+        targetCtx.fillStyle = '#f43f5e';
+        targetCtx.strokeStyle = '#0f172a';
+        targetCtx.lineWidth = 1.8;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-s * 0.24, s * 0.2);
+        targetCtx.lineTo(-s * 0.18, -s * 1.15);
+        targetCtx.lineTo(s * 0.18, -s * 1.15);
+        targetCtx.lineTo(s * 0.24, s * 0.2);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (hairId === 'bow') {
+        targetCtx.fillStyle = '#ec4899';
+        targetCtx.strokeStyle = '#ffffff';
+        targetCtx.lineWidth = 1.5;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, -s * 0.45);
+        targetCtx.lineTo(-s * 0.65, -s * 0.85);
+        targetCtx.lineTo(-s * 0.65, -s * 0.15);
+        targetCtx.closePath();
+        targetCtx.moveTo(0, -s * 0.45);
+        targetCtx.lineTo(s * 0.65, -s * 0.85);
+        targetCtx.lineTo(s * 0.65, -s * 0.15);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.arc(0, -s * 0.48, s * 0.18, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (hairId === 'crown') {
+        targetCtx.fillStyle = '#fbbf24';
+        targetCtx.strokeStyle = '#78350f';
+        targetCtx.lineWidth = 1.8;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-s * 0.6, -s * 0.2);
+        targetCtx.lineTo(-s * 0.7, -s * 0.95);
+        targetCtx.lineTo(-s * 0.25, -s * 0.55);
+        targetCtx.lineTo(0, -s * 1.1);
+        targetCtx.lineTo(s * 0.25, -s * 0.55);
+        targetCtx.lineTo(s * 0.7, -s * 0.95);
+        targetCtx.lineTo(s * 0.6, -s * 0.2);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (hairId === 'halo') {
+        targetCtx.strokeStyle = '#fde047';
+        targetCtx.lineWidth = 3.2;
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, -s * 0.85, s * 0.65, s * 0.22, 0, 0, Math.PI * 2);
+        targetCtx.stroke();
+      } else if (hairId === 'horns') {
+        targetCtx.fillStyle = '#dc2626';
+        targetCtx.strokeStyle = '#0f172a';
+        targetCtx.lineWidth = 1.6;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-s * 0.55, -s * 0.25);
+        targetCtx.quadraticCurveTo(-s * 0.95, -s * 0.95, -s * 0.35, -s * 1.05);
+        targetCtx.lineTo(-s * 0.25, -s * 0.35);
+        targetCtx.closePath();
+        targetCtx.moveTo(s * 0.55, -s * 0.25);
+        targetCtx.quadraticCurveTo(s * 0.95, -s * 0.95, s * 0.35, -s * 1.05);
+        targetCtx.lineTo(s * 0.25, -s * 0.35);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (hairId === 'wizard') {
+        targetCtx.fillStyle = '#6366f1';
+        targetCtx.strokeStyle = '#fde047';
+        targetCtx.lineWidth = 1.8;
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, -s * 0.35, s * 0.95, s * 0.25, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.moveTo(-s * 0.55, -s * 0.35);
+        targetCtx.lineTo(0, -s * 1.45);
+        targetCtx.lineTo(s * 0.55, -s * 0.35);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      }
+
+      targetCtx.restore();
     }
 
     function drawParticlesAndTexts() {
@@ -2349,14 +2662,15 @@
       document.getElementById('onlineCountLabel').textContent = `${sorted.length} Alive`;
 
       const lbList = document.getElementById('leaderboardList');
-      const maxEntries = canvas.height > canvas.width ? 5 : 10;
+      const isPortrait = canvas.height > canvas.width;
+      const maxEntries = isPortrait ? 5 : 8;
       lbList.innerHTML = sorted.slice(0, maxEntries).map((w, idx) => {
         const isMe = w.id === p.id;
-        const badge = w.isBot ? '🤖' : '👤';
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
         return `
-          <li class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 rounded-lg ${isMe ? 'bg-amber-400/20 text-amber-300 font-extrabold' : 'text-slate-200'}">
+          <li class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 rounded-lg ${isMe ? 'bg-amber-400/25 text-amber-300 font-extrabold border border-amber-400/40' : 'text-slate-200'}">
             <span class="truncate">
-              <span class="text-slate-400 mr-1">${idx + 1}.</span>${badge} ${escapeHtml(w.name)}
+              <span class="text-slate-300 mr-1">${medal}</span>${escapeHtml(w.name)}
             </span>
             <span class="font-mono text-[10px] sm:text-xs font-bold text-slate-300">${Math.floor(w.mass)}</span>
           </li>
@@ -2394,7 +2708,7 @@
     }
 
     // =========================================================================
-    // 8. MENU CUSTOMIZATION UI (SKINS, COUNTRY FLAGS, FACES, PERKS & PREVIEW)
+    // 8. MENU CUSTOMIZATION UI & W COIN UNLOCK SHOP (SKINS, EYES, HAIR, PERKS)
     // =========================================================================
     const skinPreviewCanvas = document.getElementById('skinPreviewCanvas');
     const previewCtx = skinPreviewCanvas.getContext('2d');
@@ -2406,12 +2720,35 @@
         name: 'Preview',
         skinId: gameState.selectedSkinId,
         faceId: gameState.selectedFaceId,
+        hairId: gameState.selectedHairId,
         x: 340,
         y: 48,
         angle: 0,
         mass: 95,
         isBot: false
       });
+    }
+
+    function tryUnlockOrSelect(category, item, unlockedSet, onSelect) {
+      if (unlockedSet.has(item.id) || item.price === 0) {
+        unlockedSet.add(item.id);
+        onSelect(item.id);
+        buildPreviewWorm();
+        return;
+      }
+
+      if (playerWallet.wCoins >= item.price) {
+        playerWallet.wCoins -= item.price;
+        unlockedSet.add(item.id);
+        onSelect(item.id);
+        sound.init();
+        sound.playPotion();
+        showToast(`🪙 Unlocked ${item.name} (-${item.price} W)!`);
+        saveUserProfile(0);
+        buildPreviewWorm();
+      } else {
+        showToast(`🔒 Need ${item.price} W Coins! Play matches to earn more.`);
+      }
     }
 
     function setupSkinSelector() {
@@ -2424,28 +2761,32 @@
         : SKINS;
 
       filteredSkins.forEach((skin) => {
+        const isUnlocked = playerWallet.unlockedSkins.has(skin.id) || skin.price === 0;
         const isSelected = skin.id === gameState.selectedSkinId;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.title = skin.name;
-        btn.className = `p-1.5 rounded-xl border-2 transition flex flex-col items-center justify-center gap-1 ${
+        btn.title = isUnlocked ? skin.name : `${skin.name} — ${skin.price} W Coins`;
+        btn.className = `relative p-1.5 rounded-xl border-2 transition flex flex-col items-center justify-center gap-0.5 ${
           isSelected
-            ? 'border-pink-400 bg-pink-500/25 shadow-lg shadow-pink-500/20 scale-105'
-            : 'border-white/10 bg-slate-900/75 hover:bg-white/10'
+            ? 'border-pink-400 bg-pink-500/25 shadow-md scale-105'
+            : isUnlocked
+              ? 'border-white/15 bg-slate-900/80 hover:bg-white/10'
+              : 'border-amber-500/30 bg-slate-950/85 opacity-85 hover:opacity-100'
         }`;
 
         const swatchGrad = `linear-gradient(135deg, ${skin.colors.join(', ')})`;
-        const shortLabel = skin.category === 'flag' ? skin.name.split(' ')[0] : skin.name.split(' ')[0];
+        const shortLabel = skin.name.split(' ')[0];
 
         btn.innerHTML = `
           <span class="w-6 h-6 rounded-full border border-white/40 shadow-sm block" style="background: ${swatchGrad};"></span>
           <span class="text-[10px] font-bold text-slate-200 truncate w-full text-center">${escapeHtml(shortLabel)}</span>
+          ${!isUnlocked ? `<span class="text-[9px] font-extrabold text-amber-300 bg-amber-500/20 px-1.5 rounded-full">🔒 ${skin.price}W</span>` : ''}
         `;
 
         btn.addEventListener('click', () => {
-          gameState.selectedSkinId = skin.id;
-          document.getElementById('selectedSkinName').textContent = skin.name;
-          buildPreviewWorm();
+          tryUnlockOrSelect('skin', skin, playerWallet.unlockedSkins, (id) => {
+            gameState.selectedSkinId = id;
+          });
           setupSkinSelector();
         });
 
@@ -2462,25 +2803,89 @@
       if (!grid) return;
       grid.innerHTML = '';
 
-      SNAKE_FACES.forEach((face) => {
+      EYE_STYLES.forEach((face) => {
+        const isUnlocked = playerWallet.unlockedEyes.has(face.id) || face.price === 0;
         const isSelected = face.id === gameState.selectedFaceId;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `py-1.5 px-2 rounded-xl border-2 transition flex items-center justify-center gap-1 text-xs font-bold ${
+        btn.className = `py-1.5 px-2 rounded-xl border-2 transition flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
           isSelected
-            ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200 shadow-lg shadow-cyan-500/20'
-            : 'border-white/10 bg-slate-900/75 text-slate-300 hover:bg-white/10'
+            ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200 shadow-md'
+            : isUnlocked
+              ? 'border-white/15 bg-slate-900/80 text-slate-200 hover:bg-white/10'
+              : 'border-amber-500/30 bg-slate-950/85 text-slate-400'
         }`;
-        btn.innerHTML = `<span>${face.icon}</span><span>${escapeHtml(face.name)}</span>`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-1"><span>${face.icon}</span><span>${escapeHtml(face.name)}</span></div>
+          ${!isUnlocked ? `<span class="text-[9px] font-extrabold text-amber-300">🔒 ${face.price} W</span>` : '<span class="text-[9px] text-emerald-400">Owned</span>'}
+        `;
 
         btn.addEventListener('click', () => {
-          gameState.selectedFaceId = face.id;
-          buildPreviewWorm();
+          tryUnlockOrSelect('eye', face, playerWallet.unlockedEyes, (id) => {
+            gameState.selectedFaceId = id;
+          });
           setupFaceSelector();
         });
 
         grid.appendChild(btn);
       });
+    }
+
+    function setupHairSelector() {
+      const grid = document.getElementById('hairGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      HAIR_STYLES.forEach((hair) => {
+        const isUnlocked = playerWallet.unlockedHairs.has(hair.id) || hair.price === 0;
+        const isSelected = hair.id === gameState.selectedHairId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-1.5 px-2 rounded-xl border-2 transition flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
+          isSelected
+            ? 'border-purple-400 bg-purple-500/25 text-purple-200 shadow-md'
+            : isUnlocked
+              ? 'border-white/15 bg-slate-900/80 text-slate-200 hover:bg-white/10'
+              : 'border-amber-500/30 bg-slate-950/85 text-slate-400'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-1"><span>${hair.icon}</span><span class="truncate">${escapeHtml(hair.name)}</span></div>
+          ${!isUnlocked ? `<span class="text-[9px] font-extrabold text-amber-300">🔒 ${hair.price} W</span>` : '<span class="text-[9px] text-emerald-400">Owned</span>'}
+        `;
+
+        btn.addEventListener('click', () => {
+          tryUnlockOrSelect('hair', hair, playerWallet.unlockedHairs, (id) => {
+            gameState.selectedHairId = id;
+          });
+          setupHairSelector();
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function switchWardrobeTab(tabName) {
+      gameState.wardrobeTab = tabName;
+      const skinGrid = document.getElementById('skinGrid');
+      const faceGrid = document.getElementById('faceGrid');
+      const hairGrid = document.getElementById('hairGrid');
+      const subFilter = document.getElementById('skinSubFilterRow');
+
+      const tabSkins = document.getElementById('wardrobeTabSkins');
+      const tabEyes = document.getElementById('wardrobeTabEyes');
+      const tabHair = document.getElementById('wardrobeTabHair');
+
+      const activeClass = 'px-2.5 py-1 rounded-xl bg-pink-500/30 border border-pink-400/60 text-xs font-bold text-pink-200';
+      const inactiveClass = 'px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-300';
+
+      tabSkins.className = tabName === 'skins' ? activeClass : inactiveClass;
+      tabEyes.className = tabName === 'eyes' ? activeClass : inactiveClass;
+      tabHair.className = tabName === 'hair' ? activeClass : inactiveClass;
+
+      skinGrid.classList.toggle('hidden', tabName !== 'skins');
+      faceGrid.classList.toggle('hidden', tabName !== 'eyes');
+      hairGrid.classList.toggle('hidden', tabName !== 'hair');
+      subFilter.classList.toggle('hidden', tabName !== 'skins');
     }
 
     function setupPerkSelector() {
@@ -2549,7 +2954,7 @@
     }
 
     // =========================================================================
-    // 9. SMOOTH VIRTUAL JOYSTICK, LAYOUT SWAP, PWA & PORTRAIT/LANDSCAPE ADAPTATION
+    // 9. SMOOTH VIRTUAL JOYSTICK (PORTRAIT & LANDSCAPE FIXED), LAYOUT SWAP & PWA
     // =========================================================================
     function applyJoystickLayout() {
       const side = gameState.joystickSide;
@@ -2558,30 +2963,55 @@
       const miniMap = document.getElementById('minimapContainer');
       const hudLabel = document.getElementById('hudJoystickSideText');
       const menuLabel = document.getElementById('menuJoystickSideLabel');
-      const isPortrait = window.innerHeight > window.innerWidth;
+      const isLandscape = window.innerWidth > window.innerHeight;
 
       if (!joyDock || !actDock || !miniMap) return;
 
       if (side === 'left') {
-        joyDock.style.left = '0.75rem';
+        joyDock.style.left = isLandscape ? '1.25rem' : '0.75rem';
         joyDock.style.right = 'auto';
-        actDock.style.right = isPortrait ? '0.75rem' : '7.5rem';
+        joyDock.style.bottom = isLandscape ? '1rem' : '1rem';
+
+        actDock.style.right = isLandscape ? '1.25rem' : '0.75rem';
         actDock.style.left = 'auto';
-        miniMap.style.right = '0.75rem';
-        miniMap.style.left = 'auto';
-        miniMap.style.bottom = isPortrait ? '6.75rem' : '1rem';
+        actDock.style.bottom = isLandscape ? '1rem' : '1rem';
+
+        // In Landscape, place Minimap cleanly at bottom-center so it never overlaps Top-Right Leaderboard or Boost buttons!
+        if (isLandscape) {
+          miniMap.style.left = '50%';
+          miniMap.style.right = 'auto';
+          miniMap.style.transform = 'translateX(-50%)';
+          miniMap.style.bottom = '0.75rem';
+        } else {
+          miniMap.style.right = '0.75rem';
+          miniMap.style.left = 'auto';
+          miniMap.style.transform = 'none';
+          miniMap.style.bottom = '6.75rem';
+        }
         if (hudLabel) hudLabel.textContent = 'Left';
-        if (menuLabel) menuLabel.textContent = 'Joystick: Left';
+        if (menuLabel) menuLabel.textContent = 'Stick: Left';
       } else {
-        joyDock.style.right = '0.75rem';
+        joyDock.style.right = isLandscape ? '1.25rem' : '0.75rem';
         joyDock.style.left = 'auto';
-        actDock.style.left = isPortrait ? '0.75rem' : '7.5rem';
+        joyDock.style.bottom = isLandscape ? '1rem' : '1rem';
+
+        actDock.style.left = isLandscape ? '1.25rem' : '0.75rem';
         actDock.style.right = 'auto';
-        miniMap.style.left = '0.75rem';
-        miniMap.style.right = 'auto';
-        miniMap.style.bottom = isPortrait ? '6.75rem' : '1rem';
+        actDock.style.bottom = isLandscape ? '1rem' : '1rem';
+
+        if (isLandscape) {
+          miniMap.style.left = '50%';
+          miniMap.style.right = 'auto';
+          miniMap.style.transform = 'translateX(-50%)';
+          miniMap.style.bottom = '0.75rem';
+        } else {
+          miniMap.style.left = '0.75rem';
+          miniMap.style.right = 'auto';
+          miniMap.style.transform = 'none';
+          miniMap.style.bottom = '6.75rem';
+        }
         if (hudLabel) hudLabel.textContent = 'Right';
-        if (menuLabel) menuLabel.textContent = 'Joystick: Right';
+        if (menuLabel) menuLabel.textContent = 'Stick: Right';
       }
     }
 
@@ -2592,14 +3022,15 @@
     }
 
     function setupVirtualJoystick() {
+      const joyDock = document.getElementById('joystickDock');
       const joyBase = document.getElementById('joystickBase');
       const joyThumb = document.getElementById('joystickThumb');
-      if (!joyBase || !joyThumb) return;
+      if (!joyDock || !joyBase || !joyThumb) return;
 
-      const maxRadius = 42;
-
-      function updateJoyFromTouch(clientX, clientY) {
+      function updateJoyFromCoords(clientX, clientY) {
         const rect = joyBase.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const maxRadius = rect.width * 0.42;
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
         let dx = clientX - centerX;
@@ -2626,13 +3057,15 @@
         joyThumb.style.transform = 'translate(0px, 0px)';
       }
 
-      joyBase.addEventListener('touchstart', (e) => {
+      // Attach to outer joyDock so thumbs never miss the hit area in Landscape or Portrait!
+      joyDock.addEventListener('touchstart', (e) => {
         e.preventDefault();
+        e.stopPropagation();
         if (e.changedTouches.length > 0) {
           const t = e.changedTouches[0];
           gameState.joystick.active = true;
           gameState.joystick.touchId = t.identifier;
-          updateJoyFromTouch(t.clientX, t.clientY);
+          updateJoyFromCoords(t.clientX, t.clientY);
         }
       }, { passive: false });
 
@@ -2641,11 +3074,12 @@
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
           if (t.identifier === gameState.joystick.touchId) {
-            updateJoyFromTouch(t.clientX, t.clientY);
+            e.preventDefault();
+            updateJoyFromCoords(t.clientX, t.clientY);
             break;
           }
         }
-      }, { passive: true });
+      }, { passive: false });
 
       window.addEventListener('touchend', (e) => {
         if (!gameState.joystick.active) return;
@@ -2658,6 +3092,10 @@
       });
 
       window.addEventListener('touchcancel', resetJoystick);
+
+      // Reset joystick cleanly if phone rotates between Portrait and Landscape
+      window.addEventListener('orientationchange', resetJoystick);
+      window.addEventListener('resize', resetJoystick);
     }
 
     async function toggleFullscreenMode() {
@@ -2724,7 +3162,7 @@
         start_url: startUrl,
         scope: './',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         background_color: '#0b0f19',
         theme_color: '#0b0f19',
         icons: [
@@ -2920,16 +3358,28 @@
     document.getElementById('menuJoystickToggleBtn').addEventListener('click', toggleJoystickSide);
     document.getElementById('hudFullscreenBtn').addEventListener('click', toggleFullscreenMode);
 
+    document.getElementById('hudQualityBtn').addEventListener('click', () => {
+      const order = ['auto', 'lite', 'high'];
+      const next = order[(order.indexOf(perfProfile.mode) + 1) % order.length];
+      perfProfile.mode = next;
+      resizeCanvas();
+      showToast(`⚡ Graphics Mode: ${next.toUpperCase()}`);
+    });
+
+    document.getElementById('wardrobeTabSkins').addEventListener('click', () => switchWardrobeTab('skins'));
+    document.getElementById('wardrobeTabEyes').addEventListener('click', () => switchWardrobeTab('eyes'));
+    document.getElementById('wardrobeTabHair').addEventListener('click', () => switchWardrobeTab('hair'));
+
     document.getElementById('tabAllSkins').addEventListener('click', () => {
       gameState.skinFilter = 'all';
-      document.getElementById('tabAllSkins').className = 'px-2 py-0.5 rounded-lg bg-pink-500/30 border border-pink-400/50 text-[11px] font-bold text-pink-200';
+      document.getElementById('tabAllSkins').className = 'px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[11px] font-bold text-amber-200';
       document.getElementById('tabFlagSkins').className = 'px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-300';
       setupSkinSelector();
     });
 
     document.getElementById('tabFlagSkins').addEventListener('click', () => {
       gameState.skinFilter = 'flag';
-      document.getElementById('tabFlagSkins').className = 'px-2 py-0.5 rounded-lg bg-pink-500/30 border border-pink-400/50 text-[11px] font-bold text-pink-200';
+      document.getElementById('tabFlagSkins').className = 'px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[11px] font-bold text-amber-200';
       document.getElementById('tabAllSkins').className = 'px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-300';
       setupSkinSelector();
     });
@@ -2940,11 +3390,23 @@
     });
 
     function mainLoop(now) {
-      const dt = Math.min(0.05, (now - gameState.lastFrameTime) / 1000 || 0.016);
+      const rawDt = (now - gameState.lastFrameTime) / 1000 || 0.016;
+      const dt = Math.min(0.05, rawDt);
       gameState.lastFrameTime = now;
       const timeSec = now / 1000;
 
       if (gameState.running) {
+        // Dynamic FPS Auto-Optimizer: if device drops below 35 FPS, automatically enable Lite performance mode!
+        if (perfProfile.mode === 'auto' && !perfProfile.isLowEnd && rawDt > 0.032) {
+          perfProfile.lowFpsStreak++;
+          if (perfProfile.lowFpsStreak > 45) {
+            perfProfile.mode = 'lite';
+            resizeCanvas();
+          }
+        } else {
+          perfProfile.lowFpsStreak = Math.max(0, perfProfile.lowFpsStreak - 1);
+        }
+
         updateSimulation(dt);
         renderGame(timeSec);
       } else {
@@ -2957,8 +3419,11 @@
 
     // Bootstrap
     window.addEventListener('load', () => {
+      detectDevicePerformance();
+      updateWalletUI();
       setupSkinSelector();
       setupFaceSelector();
+      setupHairSelector();
       setupPerkSelector();
       setupVirtualJoystick();
       applyJoystickLayout();
