@@ -112,88 +112,91 @@
 
   <!-- IN-GAME HUD -->
   <div id="hudLayer" class="fixed inset-0 z-10 pointer-events-none hidden">
-    <!-- Top Left: Score, Length, Kills & Mode Badge -->
-    <div class="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 flex flex-col gap-1.5 sm:gap-2 max-w-[55vw] sm:max-w-none">
-      <div class="glass-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center gap-2.5 sm:gap-4">
-        <div>
-          <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Length</div>
-          <div id="hudLength" class="font-display text-xl sm:text-3xl font-bold text-amber-300 leading-none">50</div>
-        </div>
-        <div class="h-7 w-px bg-white/10"></div>
-        <div>
-          <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Kills</div>
-          <div id="hudKills" class="font-display text-lg sm:text-2xl font-bold text-rose-400 leading-none">0</div>
-        </div>
-        <div class="h-7 w-px bg-white/10"></div>
-        <div>
-          <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Rank</div>
-          <div id="hudRank" class="font-display text-lg sm:text-2xl font-bold text-emerald-400 leading-none">#1</div>
-        </div>
+    <!-- Top Left: Compact Radar Minimap + Mini Score & Control Bars -->
+    <div id="topLeftCluster" class="fixed top-2 left-2 sm:top-3 sm:left-3 flex items-start gap-2 z-20 max-w-[66vw]">
+      <!-- Radar Minimap moved to Top Left Corner -->
+      <div id="minimapContainer" class="glass-panel rounded-full p-1 shrink-0">
+        <canvas id="minimapCanvas" width="112" height="112" class="w-14 h-14 sm:w-20 sm:h-20 rounded-full block"></canvas>
       </div>
 
-      <!-- Mode & Controls Mini Bar -->
-      <div class="flex flex-wrap items-center gap-1 sm:gap-2 pointer-events-auto">
-        <span id="hudModeBadge" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-wider bg-indigo-500/30 border border-indigo-400/40 text-indigo-200">
-          Single
-        </span>
-        <button id="hudSwapJoystickBtn" title="Swap Joystick Side (Left / Right)" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full glass-panel hover:bg-white/15 text-[10px] sm:text-xs font-bold text-cyan-200 transition flex items-center gap-1">
-          <span>🕹️</span>
-          <span id="hudJoystickSideText">Left</span>
-        </button>
-        <button id="hudQualityBtn" title="Toggle Graphics Quality (Auto / Lite / High)" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full glass-panel hover:bg-white/15 text-[10px] sm:text-xs font-bold text-amber-200 transition flex items-center gap-1">
-          <span>⚡</span>
-          <span id="hudQualityText">FPS: Auto</span>
-        </button>
-        <button id="hudFullscreenBtn" title="Toggle Fullscreen" class="p-1.5 sm:p-2 rounded-full glass-panel hover:bg-white/10 text-slate-200 transition">
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-        </button>
-        <button id="hudSoundBtn" title="Toggle Sound" class="p-1.5 sm:p-2 rounded-full glass-panel hover:bg-white/10 text-slate-200 transition">
-          <svg id="soundOnIcon" class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-          <svg id="soundOffIcon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
-        </button>
-        <button id="hudExitBtn" title="Leave Arena" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full glass-panel hover:bg-rose-500/25 border-rose-500/30 text-[10px] sm:text-xs font-bold text-rose-200 transition">
-          Exit
-        </button>
-      </div>
+      <!-- Compact Score Bar & Mini Action Controls -->
+      <div class="flex flex-col gap-1">
+        <div class="glass-panel rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-2 sm:gap-3">
+          <div>
+            <div class="text-[8px] sm:text-[9px] uppercase tracking-wider text-slate-400 font-bold leading-none">Length</div>
+            <div id="hudLength" class="font-display text-sm sm:text-lg font-bold text-amber-300 leading-tight">50</div>
+          </div>
+          <div class="h-5 w-px bg-white/10"></div>
+          <div>
+            <div class="text-[8px] sm:text-[9px] uppercase tracking-wider text-slate-400 font-bold leading-none">Kills</div>
+            <div id="hudKills" class="font-display text-xs sm:text-base font-bold text-rose-400 leading-tight">0</div>
+          </div>
+          <div class="h-5 w-px bg-white/10"></div>
+          <div>
+            <div class="text-[8px] sm:text-[9px] uppercase tracking-wider text-slate-400 font-bold leading-none">Rank</div>
+            <div id="hudRank" class="font-display text-xs sm:text-base font-bold text-emerald-400 leading-tight">#1</div>
+          </div>
+        </div>
 
-      <!-- Active Power-up Timers -->
-      <div id="activePowerupsContainer" class="flex flex-col gap-1 w-36 sm:w-40"></div>
+        <!-- Compact Controls Mini Bar -->
+        <div class="flex flex-wrap items-center gap-1 pointer-events-auto">
+          <span id="hudModeBadge" class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/30 border border-indigo-400/40 text-indigo-200">
+            Single
+          </span>
+          <button id="hudSwapJoystickBtn" title="Swap Joystick Side (Left / Right)" class="px-1.5 py-0.5 rounded-full glass-panel hover:bg-white/15 text-[9px] sm:text-[10px] font-bold text-cyan-200 transition flex items-center gap-0.5">
+            <span>🕹️</span>
+            <span id="hudJoystickSideText">Left</span>
+          </button>
+          <button id="hudQualityBtn" title="Toggle Graphics Quality (Auto / Lite / High)" class="px-1.5 py-0.5 rounded-full glass-panel hover:bg-white/15 text-[9px] sm:text-[10px] font-bold text-amber-200 transition flex items-center gap-0.5">
+            <span>⚡</span>
+            <span id="hudQualityText">Auto</span>
+          </button>
+          <button id="hudFullscreenBtn" title="Toggle Fullscreen & Landscape" class="p-1 rounded-full glass-panel hover:bg-white/10 text-slate-200 transition">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          </button>
+          <button id="hudSoundBtn" title="Toggle Sound" class="p-1 rounded-full glass-panel hover:bg-white/10 text-slate-200 transition">
+            <svg id="soundOnIcon" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            <svg id="soundOffIcon" class="w-3 h-3 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+          </button>
+          <button id="hudExitBtn" title="Leave Arena" class="px-1.5 py-0.5 rounded-full glass-panel hover:bg-rose-500/25 border-rose-500/30 text-[9px] sm:text-[10px] font-bold text-rose-200 transition">
+            Exit
+          </button>
+        </div>
+
+        <!-- Active Power-up Timers -->
+        <div id="activePowerupsContainer" class="flex flex-wrap gap-1 max-w-[220px]"></div>
+      </div>
     </div>
 
-    <!-- Top Right: Live Top Leaderboard (Always visible at Top Right in Portrait & Landscape) -->
-    <div id="leaderboardCard" class="fixed top-2.5 right-2.5 sm:top-4 sm:right-4 w-40 sm:w-56 glass-panel rounded-2xl p-2 sm:p-3 z-20">
-      <div class="flex items-center justify-between mb-1 px-1">
-        <span class="font-display text-[11px] sm:text-sm font-bold uppercase tracking-wider text-amber-300">🏆 Leaderboard</span>
-        <span id="onlineCountLabel" class="text-[10px] sm:text-[11px] font-bold text-slate-400">1 Alive</span>
+    <!-- Top Right: Smaller Compact Leaderboard -->
+    <div id="leaderboardCard" class="fixed top-2 right-2 sm:top-3 sm:right-3 w-32 sm:w-44 glass-panel rounded-xl p-1.5 sm:p-2 z-20">
+      <div class="flex items-center justify-between mb-0.5 px-1">
+        <span class="font-display text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-300">🏆 Top</span>
+        <span id="onlineCountLabel" class="text-[8px] sm:text-[9px] font-bold text-slate-400">1 Alive</span>
       </div>
-      <ol id="leaderboardList" class="space-y-0.5 sm:space-y-1 text-[10px] sm:text-xs"></ol>
-    </div>
-
-    <!-- Radar Minimap (Positioned dynamically opposite joystick & below leaderboard) -->
-    <div id="minimapContainer" class="fixed bottom-28 sm:bottom-4 right-3 sm:right-4 glass-panel rounded-full p-1 transition-all duration-200 z-10">
-      <canvas id="minimapCanvas" width="128" height="128" class="w-16 h-16 sm:w-28 sm:h-28 rounded-full block"></canvas>
+      <ol id="leaderboardList" class="space-y-0.5 text-[9px] sm:text-[10px] leading-tight"></ol>
     </div>
 
     <!-- Smooth Virtual Joystick Zone -->
-    <div id="joystickDock" class="fixed bottom-4 left-3 sm:left-4 w-32 h-32 sm:w-36 sm:h-36 pointer-events-auto flex items-center justify-center z-20">
-      <div id="joystickBase" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white/10 border-2 border-white/30 shadow-inner flex items-center justify-center">
-        <div class="w-12 h-12 rounded-full border border-white/15 pointer-events-none"></div>
-        <div id="joystickThumb" class="absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-cyan-400 border-2 border-white shadow-lg pointer-events-none" style="transform: translate(0px, 0px);"></div>
+    <div id="joystickDock" class="fixed bottom-3 left-3 w-28 h-28 sm:w-32 sm:h-32 pointer-events-auto flex items-center justify-center z-20">
+      <div id="joystickBase" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/10 border-2 border-white/30 shadow-inner flex items-center justify-center">
+        <div class="w-10 h-10 rounded-full border border-white/15 pointer-events-none"></div>
+        <div id="joystickThumb" class="absolute w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-cyan-400 border-2 border-white shadow-lg pointer-events-none" style="transform: translate(0px, 0px);"></div>
       </div>
     </div>
 
-    <!-- Action Buttons Cluster (Boost & Dash — Swaps automatically opposite Joystick) -->
-    <div id="actionButtonsDock" class="fixed bottom-4 right-3 sm:right-36 pointer-events-auto flex items-end gap-2.5 sm:gap-3 z-20">
+    <!-- Action Buttons Cluster (Compact Boost & Dash) -->
+    <div id="actionButtonsDock" class="fixed bottom-3 right-3 pointer-events-auto flex items-end gap-2 z-20">
       <!-- Active Special Power / Shockwave Dash Skill Button -->
-      <button id="specialSkillBtn" title="Trigger Shockwave Dash (Key: E or Right-Click)" class="btn-candy relative w-14 h-14 sm:w-18 sm:h-18 rounded-full bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 border-4 border-cyan-200/60 shadow-lg flex flex-col items-center justify-center overflow-hidden">
+      <button id="specialSkillBtn" title="Trigger Shockwave Dash (Key: E or Right-Click)" class="btn-candy relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 border-2 border-cyan-200/60 shadow-lg flex flex-col items-center justify-center overflow-hidden">
         <div id="skillCooldownOverlay" class="absolute inset-0 bg-slate-950/75 origin-bottom transition-transform duration-100" style="transform: scaleY(0);"></div>
-        <span class="relative z-10 text-lg sm:text-2xl">🌀</span>
-        <span id="skillLabelText" class="relative z-10 font-display text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-white">Dash</span>
+        <span class="relative z-10 text-base sm:text-lg leading-none">🌀</span>
+        <span id="skillLabelText" class="relative z-10 font-display text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-white">Dash</span>
       </button>
 
-      <button id="mobileBoostBtn" class="btn-candy w-18 h-18 sm:w-22 sm:h-22 rounded-full bg-gradient-to-tr from-amber-500 via-orange-500 to-pink-500 border-4 border-white/40 shadow-lg flex flex-col items-center justify-center active:scale-95 p-3">
-        <span class="text-xl sm:text-3xl">⚡</span>
-        <span class="font-display text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white">Boost</span>
+      <button id="mobileBoostBtn" class="btn-candy w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-amber-500 via-orange-500 to-pink-500 border-2 border-white/40 shadow-lg flex flex-col items-center justify-center active:scale-95">
+        <span class="text-lg sm:text-xl leading-none">⚡</span>
+        <span class="font-display text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white">Boost</span>
       </button>
     </div>
   </div>
@@ -310,57 +313,57 @@
             <span id="menuPerfBadge" class="text-emerald-300 font-bold">⚡ 60 FPS Turbo</span>
           </div>
         </div>
+  <!-- GAME OVER MODAL (Auto-fitted for Landscape & Portrait viewports) -->
+  <div id="gameOverOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 hidden overflow-y-auto">
+    <div class="glass-panel rounded-2xl sm:rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-3 sm:p-5 text-center relative my-auto">
+      <div class="flex items-center justify-center gap-2">
+        <span class="text-2xl sm:text-3xl">💥</span>
+        <div class="text-left">
+          <h2 class="font-display text-lg sm:text-2xl font-bold text-white leading-tight">Oh No! Squished!</h2>
+          <p id="deathReasonText" class="text-slate-300 text-[11px] sm:text-xs">You bumped into another worm!</p>
+        </div>
       </div>
-    </div>
-  </div>
-
-  <!-- GAME OVER MODAL -->
-  <div id="gameOverOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/80 hidden">
-    <div class="glass-panel rounded-3xl max-w-md w-full p-5 sm:p-7 text-center relative overflow-hidden">
-      <div class="text-4xl mb-1">💥</div>
-      <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Oh No! Squished!</h2>
-      <p id="deathReasonText" class="text-slate-300 text-xs sm:text-sm mt-1">You bumped into another worm!</p>
 
       <!-- W Coin Reward Banner -->
-      <div class="mt-3 bg-gradient-to-r from-amber-500/20 via-yellow-500/25 to-amber-500/20 border border-amber-400/50 rounded-2xl p-3 flex items-center justify-between">
+      <div class="mt-2 sm:mt-3 bg-gradient-to-r from-amber-500/20 via-yellow-500/25 to-amber-500/20 border border-amber-400/50 rounded-xl sm:rounded-2xl px-3 py-2 flex items-center justify-between">
         <div class="flex items-center gap-2 text-left">
-          <span class="text-2xl">🪙</span>
+          <span class="text-xl sm:text-2xl">🪙</span>
           <div>
-            <div class="text-[11px] uppercase font-extrabold text-amber-200">Match Reward Earned</div>
-            <div id="statWCoinEarned" class="font-display text-xl font-bold text-amber-300">+0 W Coins</div>
+            <div class="text-[9px] sm:text-[10px] uppercase font-extrabold text-amber-200">Match Reward</div>
+            <div id="statWCoinEarned" class="font-display text-base sm:text-lg font-bold text-amber-300 leading-tight">+0 W Coins</div>
           </div>
         </div>
         <div class="text-right">
-          <div class="text-[10px] uppercase font-bold text-slate-300">Total Balance</div>
-          <div id="statWCoinTotal" class="font-display text-base font-bold text-white">100 W</div>
+          <div class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-300">Balance</div>
+          <div id="statWCoinTotal" class="font-display text-sm sm:text-base font-bold text-white leading-tight">100 W</div>
         </div>
       </div>
 
-      <!-- Stats Grid -->
-      <div class="grid grid-cols-2 gap-2.5 my-4">
-        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-2.5">
-          <div class="text-[11px] uppercase font-bold text-slate-400">Final Length</div>
-          <div id="statFinalLength" class="font-display text-xl font-bold text-amber-300 mt-0.5">0</div>
+      <!-- Compact 4-Column Stats Grid on Landscape, 2-Column on Small Portrait -->
+      <div class="grid grid-cols-4 sm:grid-cols-2 gap-1.5 sm:gap-2 my-2.5 sm:my-3">
+        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5 sm:p-2">
+          <div class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400">Length</div>
+          <div id="statFinalLength" class="font-display text-sm sm:text-lg font-bold text-amber-300">0</div>
         </div>
-        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-2.5">
-          <div class="text-[11px] uppercase font-bold text-slate-400">Eliminations</div>
-          <div id="statKills" class="font-display text-xl font-bold text-rose-400 mt-0.5">0</div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5 sm:p-2">
+          <div class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400">Kills</div>
+          <div id="statKills" class="font-display text-sm sm:text-lg font-bold text-rose-400">0</div>
         </div>
-        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-2.5">
-          <div class="text-[11px] uppercase font-bold text-slate-400">Time Alive</div>
-          <div id="statTimeAlive" class="font-display text-xl font-bold text-cyan-300 mt-0.5">0s</div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5 sm:p-2">
+          <div class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400">Alive</div>
+          <div id="statTimeAlive" class="font-display text-sm sm:text-lg font-bold text-cyan-300">0s</div>
         </div>
-        <div class="bg-slate-900/80 border border-white/10 rounded-2xl p-2.5">
-          <div class="text-[11px] uppercase font-bold text-slate-400">Best Length</div>
-          <div id="statBestLength" class="font-display text-xl font-bold text-emerald-400 mt-0.5">0</div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5 sm:p-2">
+          <div class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400">Best</div>
+          <div id="statBestLength" class="font-display text-sm sm:text-lg font-bold text-emerald-400">0</div>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
-        <button id="menuBtn" class="btn-candy py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 font-display text-sm sm:text-base font-bold text-white">
+      <div class="grid grid-cols-2 gap-2">
+        <button id="menuBtn" class="btn-candy py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-display text-xs sm:text-sm font-bold text-white">
           Wardrobe & Menu
         </button>
-        <button id="playAgainBtn" class="btn-candy py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-500 font-display text-sm sm:text-base font-bold text-white shadow-lg">
+        <button id="playAgainBtn" class="btn-candy py-2 px-3 rounded-xl bg-gradient-to-r from-pink-500 to-amber-500 font-display text-xs sm:text-sm font-bold text-white shadow-lg">
           Play Again 🔄
         </button>
       </div>
@@ -438,7 +441,7 @@
       }
       const badge = document.getElementById('hudQualityText');
       if (badge) {
-        badge.textContent = perfProfile.mode === 'lite' || perfProfile.isLowEnd ? 'FPS: Lite' : perfProfile.mode === 'high' ? 'FPS: High' : 'FPS: Auto';
+        badge.textContent = perfProfile.mode === 'lite' || perfProfile.isLowEnd ? 'Lite' : perfProfile.mode === 'high' ? 'High' : 'Auto';
       }
     }
 
@@ -1176,8 +1179,22 @@
     // =========================================================================
     // 5. GAME INITIALIZATION & RESET
     // =========================================================================
+    async function lockLandscapeOrientation() {
+      try {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement && docEl.requestFullscreen) {
+          await docEl.requestFullscreen().catch(() => {});
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape').catch(() => {});
+        }
+      } catch (_) {}
+      setTimeout(resizeCanvas, 80);
+    }
+
     function startGame(mode) {
       sound.init();
+      lockLandscapeOrientation();
       gameState.mode = mode;
       gameState.foods = [];
       gameState.potions = [];
@@ -1824,11 +1841,18 @@
     // =========================================================================
     function resizeCanvas() {
       detectDevicePerformance();
-      canvas.width = Math.floor(window.innerWidth * perfProfile.dpr);
-      canvas.height = Math.floor(window.innerHeight * perfProfile.dpr);
+      const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      canvas.style.width = `${vw}px`;
+      canvas.style.height = `${vh}px`;
+      canvas.width = Math.floor(vw * perfProfile.dpr);
+      canvas.height = Math.floor(vh * perfProfile.dpr);
       applyJoystickLayout();
     }
     window.addEventListener('resize', resizeCanvas);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', resizeCanvas);
+    }
     window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
     resizeCanvas();
 
@@ -2681,10 +2705,10 @@
       const puContainer = document.getElementById('activePowerupsContainer');
       const activePUs = POTION_TYPES.filter(pt => p.powerups[pt.id] > 0);
       puContainer.innerHTML = activePUs.map(pt => `
-        <div class="glass-panel rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs font-bold" style="border-color: ${pt.color}">
+        <div class="glass-panel rounded-lg px-2 py-0.5 flex items-center gap-1 text-[10px] font-bold" style="border-color: ${pt.color}">
           <span>${pt.icon}</span>
           <span>${pt.label}</span>
-          <span class="text-amber-300 ml-auto">${p.powerups[pt.id].toFixed(1)}s</span>
+          <span class="text-amber-300">${p.powerups[pt.id].toFixed(1)}s</span>
         </div>
       `).join('');
 
@@ -2960,56 +2984,31 @@
       const side = gameState.joystickSide;
       const joyDock = document.getElementById('joystickDock');
       const actDock = document.getElementById('actionButtonsDock');
-      const miniMap = document.getElementById('minimapContainer');
       const hudLabel = document.getElementById('hudJoystickSideText');
       const menuLabel = document.getElementById('menuJoystickSideLabel');
-      const isLandscape = window.innerWidth > window.innerHeight;
 
-      if (!joyDock || !actDock || !miniMap) return;
+      if (!joyDock || !actDock) return;
 
       if (side === 'left') {
-        joyDock.style.left = isLandscape ? '1.25rem' : '0.75rem';
+        joyDock.style.left = '0.75rem';
         joyDock.style.right = 'auto';
-        joyDock.style.bottom = isLandscape ? '1rem' : '1rem';
+        joyDock.style.bottom = '0.75rem';
 
-        actDock.style.right = isLandscape ? '1.25rem' : '0.75rem';
+        actDock.style.right = '0.75rem';
         actDock.style.left = 'auto';
-        actDock.style.bottom = isLandscape ? '1rem' : '1rem';
+        actDock.style.bottom = '0.75rem';
 
-        // In Landscape, place Minimap cleanly at bottom-center so it never overlaps Top-Right Leaderboard or Boost buttons!
-        if (isLandscape) {
-          miniMap.style.left = '50%';
-          miniMap.style.right = 'auto';
-          miniMap.style.transform = 'translateX(-50%)';
-          miniMap.style.bottom = '0.75rem';
-        } else {
-          miniMap.style.right = '0.75rem';
-          miniMap.style.left = 'auto';
-          miniMap.style.transform = 'none';
-          miniMap.style.bottom = '6.75rem';
-        }
         if (hudLabel) hudLabel.textContent = 'Left';
         if (menuLabel) menuLabel.textContent = 'Stick: Left';
       } else {
-        joyDock.style.right = isLandscape ? '1.25rem' : '0.75rem';
+        joyDock.style.right = '0.75rem';
         joyDock.style.left = 'auto';
-        joyDock.style.bottom = isLandscape ? '1rem' : '1rem';
+        joyDock.style.bottom = '0.75rem';
 
-        actDock.style.left = isLandscape ? '1.25rem' : '0.75rem';
+        actDock.style.left = '0.75rem';
         actDock.style.right = 'auto';
-        actDock.style.bottom = isLandscape ? '1rem' : '1rem';
+        actDock.style.bottom = '0.75rem';
 
-        if (isLandscape) {
-          miniMap.style.left = '50%';
-          miniMap.style.right = 'auto';
-          miniMap.style.transform = 'translateX(-50%)';
-          miniMap.style.bottom = '0.75rem';
-        } else {
-          miniMap.style.left = '0.75rem';
-          miniMap.style.right = 'auto';
-          miniMap.style.transform = 'none';
-          miniMap.style.bottom = '6.75rem';
-        }
         if (hudLabel) hudLabel.textContent = 'Right';
         if (menuLabel) menuLabel.textContent = 'Stick: Right';
       }
@@ -3103,10 +3102,14 @@
         const docEl = document.documentElement;
         if (!document.fullscreenElement && docEl.requestFullscreen) {
           await docEl.requestFullscreen().catch(() => {});
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock('landscape').catch(() => {});
+          }
         } else if (document.fullscreenElement && document.exitFullscreen) {
           await document.exitFullscreen().catch(() => {});
         }
       } catch (_) {}
+      setTimeout(resizeCanvas, 100);
     }
 
     function renderPngIconDataUrl(size) {
@@ -3138,60 +3141,75 @@
 
       g.fillStyle = '#0f172a';
       g.beginPath();
-      g.arc(size * 0.415, size * 0.43, size * 0.042, 0, Math.PI * 2);
-      g.arc(size * 0.615, size * 0.43, size * 0.042, 0, Math.PI * 2);
+      g.arc(size * 0.41, size * 0.43, size * 0.04, 0, Math.PI * 2);
+      g.arc(size * 0.61, size * 0.43, size * 0.04, 0, Math.PI * 2);
       g.fill();
 
       return c.toDataURL('image/png');
     }
 
     function setupPWA() {
-      // Generate real 192x192 & 512x512 PNG icons so Android/Chrome recognizes full PWA installability
       const icon192 = renderPngIconDataUrl(192);
       const icon512 = renderPngIconDataUrl(512);
-
       const appleIcon = document.getElementById('appleTouchIcon');
       if (appleIcon) appleIcon.href = icon192;
 
-      const startUrl = window.location.href.split('#')[0];
+      const startUrl = window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin + window.location.pathname
+        : window.location.href.split('#')[0];
+
       const manifestObj = {
-        id: 'little-worm-pwa',
+        id: '/little-worm-arena',
         name: 'Little Worm — Sweet Arena',
         short_name: 'Little Worm',
         description: 'Multiplayer & Single Player Sweet Worm Arena Game',
         start_url: startUrl,
-        scope: './',
+        scope: '/',
         display: 'standalone',
-        orientation: 'any',
+        display_override: ['fullscreen', 'standalone'],
+        orientation: 'landscape',
         background_color: '#0b0f19',
         theme_color: '#0b0f19',
+        categories: ['games', 'entertainment'],
         icons: [
           { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       };
 
       try {
         const manifestStr = JSON.stringify(manifestObj);
-        const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(manifestStr);
+        const manifestBlob = new Blob([manifestStr], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
         const link = document.getElementById('pwaManifestLink');
-        if (link) link.href = manifestDataUrl;
+        if (link) link.href = manifestUrl;
       } catch (_) {}
 
-      // Register offline-capable Service Worker if served over HTTPS/localhost
+      // Register offline-capable Service Worker (required by Chrome Android to compile a full WebAPK instead of a shortcut)
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         try {
           const swCode = `
-            const CACHE_NAME = 'little-worm-v1';
+            const CACHE_NAME = 'little-worm-webapk-v2';
             self.addEventListener('install', (e) => {
+              e.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+              );
               self.skipWaiting();
             });
             self.addEventListener('activate', (e) => {
               e.waitUntil(self.clients.claim());
             });
             self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
               e.respondWith(
-                fetch(e.request).catch(() => caches.match(e.request))
+                fetch(e.request)
+                  .then((res) => {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+                    return res;
+                  })
+                  .catch(() => caches.match(e.request))
               );
             });
           `;
@@ -3430,6 +3448,15 @@
       setupPWA();
       buildPreviewWorm();
       initFirebase();
+      // Attempt landscape lock on load & first user tap on mobile browsers
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+      document.body.addEventListener('touchstart', () => {
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      }, { once: true, passive: true });
       gameState.lastFrameTime = performance.now();
       requestAnimationFrame(mainLoop);
     });
