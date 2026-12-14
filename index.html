@@ -59,42 +59,53 @@
     .btn-candy:active {
       transform: translateY(1px) scale(0.97);
     }
+    /* Enable vertical scrolling inside menus & dialogs while keeping game canvas locked */
+    .scrollable-menu {
+      touch-action: pan-y !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .scrollable-menu * {
+      touch-action: pan-y;
+    }
     /* Custom scrollbar for skin selector */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
     }
     ::-webkit-scrollbar-track {
       background: rgba(255, 255, 255, 0.05);
       border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.28);
       border-radius: 999px;
     }
   </style>
 </head>
 <body class="text-white antialiased">
 
-  <!-- PWA Manual Install Help Modal (for iOS Safari & browsers without native prompt) -->
-  <div id="pwaInstallHelpModal" class="fixed inset-0 z-[100] bg-slate-950/85 backdrop-blur-lg hidden items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center relative">
-      <div class="text-5xl mb-3">📲</div>
-      <h2 class="font-display text-2xl font-bold text-cyan-300">Install Little Worm App</h2>
-      <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
-        Add <strong>Little Worm</strong> to your phone's Home Screen for fullscreen mobile play:
+  <!-- PWA Manual Install Help Modal (Fitted & Scrollable in Landscape) -->
+  <div id="pwaInstallHelpModal" class="fixed inset-0 z-[100] bg-slate-950/85 backdrop-blur-lg hidden items-center justify-center p-2 sm:p-4">
+    <div class="glass-panel scrollable-menu rounded-2xl sm:rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-5 text-center relative my-auto">
+      <div class="flex items-center justify-center gap-2 mb-1.5">
+        <span class="text-2xl sm:text-3xl">📲</span>
+        <h2 class="font-display text-lg sm:text-2xl font-bold text-cyan-300">Install Little Worm App</h2>
+      </div>
+      <p class="text-slate-300 text-xs leading-snug">
+        Add <strong>Little Worm</strong> to your Home Screen for fullscreen landscape play:
       </p>
-      <div class="mt-4 space-y-2.5 text-left bg-slate-900/80 border border-white/10 rounded-2xl p-3.5 text-xs text-slate-200">
+      <div class="mt-3 space-y-2 text-left bg-slate-900/80 border border-white/10 rounded-xl p-3 text-xs text-slate-200">
         <div class="flex items-start gap-2">
-          <span class="font-bold text-amber-300">Android (Chrome):</span>
-          <span>Tap the <strong>⋮ Menu</strong> at top-right → tap <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</span>
+          <span class="font-bold text-amber-300 shrink-0">Android:</span>
+          <span>Tap <strong>⋮ Menu</strong> at top-right → tap <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</span>
         </div>
         <div class="border-t border-white/10 pt-2 flex items-start gap-2">
-          <span class="font-bold text-pink-300">iPhone (Safari):</span>
-          <span>Tap the <strong>Share ⍗</strong> icon at the bottom → scroll down and tap <strong>"Add to Home Screen"</strong>.</span>
+          <span class="font-bold text-pink-300 shrink-0">iPhone:</span>
+          <span>Tap <strong>Share ⍗</strong> → scroll down and tap <strong>"Add to Home Screen"</strong>.</span>
         </div>
       </div>
-      <button id="closePwaHelpBtn" type="button" class="btn-candy mt-5 w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 font-display font-bold text-white shadow-lg">
+      <button id="closePwaHelpBtn" type="button" class="btn-candy mt-3.5 w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 font-display text-sm font-bold text-white shadow-lg">
         Got It! 👍
       </button>
     </div>
@@ -201,62 +212,62 @@
     </div>
   </div>
 
-  <!-- START / MAIN MENU OVERLAY (Portrait & Landscape Adaptive Layout + W Coin Wardrobe) -->
-  <div id="menuOverlay" class="fixed inset-0 z-20 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-slate-950/80 overflow-y-auto">
-    <div class="glass-panel rounded-3xl max-w-5xl w-full p-3.5 sm:p-5 relative overflow-hidden my-auto">
+  <!-- START / MAIN MENU OVERLAY (Landscape-Fitted & Scrollable within Display) -->
+  <div id="menuOverlay" class="fixed inset-0 z-20 flex items-center justify-center p-1.5 sm:p-3 bg-slate-950/80 overflow-hidden">
+    <div class="glass-panel scrollable-menu rounded-2xl sm:rounded-3xl max-w-5xl w-full max-h-[96dvh] flex flex-col p-2.5 sm:p-4 relative overflow-y-auto my-auto">
       <!-- Compact Header, W Coin Balance & Controls -->
-      <div class="flex flex-wrap items-center justify-between gap-2 relative z-10 border-b border-white/10 pb-2.5">
-        <div class="flex items-center gap-2">
-          <h1 class="font-display text-xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-pink-400 via-amber-300 to-cyan-400 bg-clip-text text-transparent">
+      <div class="flex flex-wrap items-center justify-between gap-1.5 relative z-10 border-b border-white/10 pb-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <h1 class="font-display text-lg sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-pink-400 via-amber-300 to-cyan-400 bg-clip-text text-transparent">
             Little Worm
           </h1>
-          <span id="menuWCoinBalance" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-xs font-extrabold text-amber-300 flex items-center gap-1">
+          <span id="menuWCoinBalance" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[11px] sm:text-xs font-extrabold text-amber-300 flex items-center gap-1">
             <span>🪙</span>
             <span id="wCoinAmountText">100 W</span>
           </span>
-          <span id="menuBestScore" class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-slate-200">
+          <span id="menuBestScore" class="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] sm:text-xs font-bold text-slate-200">
             Best: 0
           </span>
         </div>
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <button id="installPwaBtn" type="button" class="btn-candy px-2.5 py-1.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/50 text-xs font-bold text-cyan-200 flex items-center gap-1">
+        <div class="flex items-center gap-1.5">
+          <button id="installPwaBtn" type="button" class="btn-candy px-2 py-1 rounded-lg bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/50 text-[11px] sm:text-xs font-bold text-cyan-200 flex items-center gap-1">
             <span>📲</span>
             <span>Install</span>
           </button>
-          <button id="menuJoystickToggleBtn" type="button" class="btn-candy px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-slate-200 flex items-center gap-1">
+          <button id="menuJoystickToggleBtn" type="button" class="btn-candy px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-bold text-slate-200 flex items-center gap-1">
             <span>🕹️</span>
             <span id="menuJoystickSideLabel">Stick: Left</span>
           </button>
         </div>
       </div>
 
-      <!-- Responsive Grid: Adapts smoothly between Portrait & Landscape -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 mt-2.5 relative z-10">
-        <!-- Left Column (7 cols): Live Preview + Wardrobe Tabs (Skins, Eye Style, Hair Style) -->
-        <div class="md:col-span-7 flex flex-col gap-2.5">
+      <!-- Landscape Side-by-Side 12-Column Grid (Fits cleanly inside short landscape screens) -->
+      <div class="grid grid-cols-12 gap-2.5 sm:gap-3.5 mt-2 relative z-10 flex-1 min-h-0">
+        <!-- Left Column (7 cols): Live Preview + Scrollable Wardrobe Tabs (Skins, Eye Style, Hair Style) -->
+        <div class="col-span-12 sm:col-span-7 flex flex-col gap-2 min-h-0">
           <!-- Live Skin, Eye & Hair Preview Canvas -->
-          <div class="relative w-full h-20 sm:h-24 rounded-2xl bg-slate-900/90 border border-white/10 overflow-hidden flex items-center justify-center">
-            <canvas id="skinPreviewCanvas" width="460" height="96" class="w-full h-full"></canvas>
-            <span id="selectedSkinName" class="absolute bottom-1.5 right-3 text-[11px] font-bold uppercase tracking-wider text-slate-300 bg-slate-950/70 px-2 py-0.5 rounded-full">
+          <div class="relative w-full h-14 sm:h-20 rounded-xl bg-slate-900/90 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+            <canvas id="skinPreviewCanvas" width="460" height="84" class="w-full h-full"></canvas>
+            <span id="selectedSkinName" class="absolute bottom-1 right-2 text-[10px] font-bold uppercase tracking-wider text-slate-300 bg-slate-950/75 px-2 py-0.5 rounded-full">
               Berry Blast
             </span>
           </div>
 
           <!-- Wardrobe Category Tabs -->
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1 shrink-0">
             <div class="flex gap-1">
-              <button type="button" id="wardrobeTabSkins" class="px-2.5 py-1 rounded-xl bg-pink-500/30 border border-pink-400/60 text-xs font-bold text-pink-200">🎨 Skins</button>
-              <button type="button" id="wardrobeTabEyes" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-300">👀 Eye Style</button>
-              <button type="button" id="wardrobeTabHair" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-300">💇 Hair Style</button>
+              <button type="button" id="wardrobeTabSkins" class="px-2 py-0.5 sm:py-1 rounded-lg bg-pink-500/30 border border-pink-400/60 text-[11px] sm:text-xs font-bold text-pink-200">🎨 Skins</button>
+              <button type="button" id="wardrobeTabEyes" class="px-2 py-0.5 sm:py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-bold text-slate-300">👀 Eyes</button>
+              <button type="button" id="wardrobeTabHair" class="px-2 py-0.5 sm:py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-bold text-slate-300">💇 Hair</button>
             </div>
             <div id="skinSubFilterRow" class="flex gap-1">
-              <button type="button" id="tabAllSkins" class="px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[11px] font-bold text-amber-200">All</button>
-              <button type="button" id="tabFlagSkins" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-300">🏳️ Flags</button>
+              <button type="button" id="tabAllSkins" class="px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[10px] sm:text-[11px] font-bold text-amber-200">All</button>
+              <button type="button" id="tabFlagSkins" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] sm:text-[11px] font-bold text-slate-300">🏳️ Flags</button>
             </div>
           </div>
 
-          <!-- Dynamic Wardrobe Grid (Skins / Eye Styles / Hair Styles with W Coin Unlocking) -->
-          <div id="wardrobeContentPanel" class="bg-slate-950/45 border border-white/10 rounded-2xl p-2 min-h-[126px] max-h-36 overflow-y-auto">
+          <!-- Scrollable Dynamic Wardrobe Grid (Skins / Eye Styles / Hair Styles) -->
+          <div id="wardrobeContentPanel" class="scrollable-menu bg-slate-950/45 border border-white/10 rounded-xl p-1.5 flex-1 min-h-[96px] max-h-[38dvh] sm:max-h-[42dvh] overflow-y-auto">
             <div id="skinGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
             <div id="faceGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 hidden"></div>
             <div id="hairGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 hidden"></div>
@@ -264,18 +275,18 @@
         </div>
 
         <!-- Right Column (5 cols): Starting Superpower, Nickname & Play Buttons -->
-        <div class="md:col-span-5 flex flex-col justify-between gap-2.5">
-          <!-- Starting Superpower Perk Selector -->
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">
+        <div class="col-span-12 sm:col-span-5 flex flex-col justify-between gap-2 min-h-0">
+          <!-- Scrollable Starting Superpower Perk Selector -->
+          <div class="min-h-0">
+            <label class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">
               ⚡ Starting Superpower
             </label>
-            <div id="perkGrid" class="grid grid-cols-2 gap-1.5"></div>
+            <div id="perkGrid" class="scrollable-menu grid grid-cols-2 gap-1.5 max-h-[24dvh] overflow-y-auto pr-0.5"></div>
           </div>
 
           <!-- Nickname Input -->
-          <div>
-            <label for="nicknameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+          <div class="shrink-0">
+            <label for="nicknameInput" class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">
               Your Worm Nickname
             </label>
             <div class="relative">
@@ -284,78 +295,82 @@
                 type="text"
                 maxlength="16"
                 placeholder="Enter a cute name..."
-                class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border-2 border-white/15 focus:border-pink-400 focus:outline-none text-white font-bold text-sm placeholder-slate-500 transition"
+                class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 focus:border-pink-400 focus:outline-none text-white font-bold text-xs sm:text-sm placeholder-slate-500 transition"
               />
-              <button id="randomNameBtn" type="button" title="Random Name" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition">
+              <button id="randomNameBtn" type="button" title="Random Name" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition">
                 🎲
               </button>
             </div>
           </div>
 
           <!-- Play Mode Buttons -->
-          <div class="grid grid-cols-2 gap-2">
-            <button id="playSingleBtn" class="btn-candy py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 font-display text-sm sm:text-base font-bold text-white shadow-lg flex items-center justify-center gap-1.5">
+          <div class="grid grid-cols-2 gap-2 shrink-0">
+            <button id="playSingleBtn" class="btn-candy py-2 sm:py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 font-display text-xs sm:text-sm font-bold text-white shadow-lg flex items-center justify-center gap-1">
               <span>🤖</span>
               <span>Single Play</span>
             </button>
-            <button id="playOnlineBtn" class="btn-candy py-3 px-3 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 font-display text-sm sm:text-base font-bold text-white shadow-lg flex items-center justify-center gap-1.5">
+            <button id="playOnlineBtn" class="btn-candy py-2 sm:py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 font-display text-xs sm:text-sm font-bold text-white shadow-lg flex items-center justify-center gap-1">
               <span>🌐</span>
               <span>Online Live</span>
             </button>
           </div>
 
           <!-- Online & Performance Status -->
-          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-white/10">
-            <div class="flex items-center gap-1.5">
-              <span id="firebaseStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-              <span id="firebaseStatusText">Connecting...</span>
+          <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-400 pt-1 border-t border-white/10 shrink-0">
+            <div class="flex items-center gap-1.5 truncate">
+              <span id="firebaseStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+              <span id="firebaseStatusText" class="truncate">Connecting...</span>
             </div>
-            <span id="menuPerfBadge" class="text-emerald-300 font-bold">⚡ 60 FPS Turbo</span>
+            <span id="menuPerfBadge" class="text-emerald-300 font-bold shrink-0">⚡ 60 FPS</span>
           </div>
         </div>
-  <!-- GAME OVER MODAL (Auto-fitted for Landscape & Portrait viewports) -->
-  <div id="gameOverOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 hidden overflow-y-auto">
-    <div class="glass-panel rounded-2xl sm:rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-3 sm:p-5 text-center relative my-auto">
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL (Auto-fitted & Scrollable for Landscape viewports) -->
+  <div id="gameOverOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 hidden overflow-hidden">
+    <div class="glass-panel scrollable-menu rounded-2xl sm:rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-3 sm:p-4 text-center relative my-auto">
       <div class="flex items-center justify-center gap-2">
         <span class="text-2xl sm:text-3xl">💥</span>
         <div class="text-left">
-          <h2 class="font-display text-lg sm:text-2xl font-bold text-white leading-tight">Oh No! Squished!</h2>
+          <h2 class="font-display text-base sm:text-xl font-bold text-white leading-tight">Oh No! Squished!</h2>
           <p id="deathReasonText" class="text-slate-300 text-[11px] sm:text-xs">You bumped into another worm!</p>
         </div>
       </div>
 
       <!-- W Coin Reward Banner -->
-      <div class="mt-2 sm:mt-3 bg-gradient-to-r from-amber-500/20 via-yellow-500/25 to-amber-500/20 border border-amber-400/50 rounded-xl sm:rounded-2xl px-3 py-2 flex items-center justify-between">
+      <div class="mt-2 bg-gradient-to-r from-amber-500/20 via-yellow-500/25 to-amber-500/20 border border-amber-400/50 rounded-xl px-3 py-1.5 flex items-center justify-between">
         <div class="flex items-center gap-2 text-left">
-          <span class="text-xl sm:text-2xl">🪙</span>
+          <span class="text-lg sm:text-xl">🪙</span>
           <div>
-            <div class="text-[9px] sm:text-[10px] uppercase font-extrabold text-amber-200">Match Reward</div>
-            <div id="statWCoinEarned" class="font-display text-base sm:text-lg font-bold text-amber-300 leading-tight">+0 W Coins</div>
+            <div class="text-[9px] uppercase font-extrabold text-amber-200">Match Reward</div>
+            <div id="statWCoinEarned" class="font-display text-sm sm:text-base font-bold text-amber-300 leading-tight">+0 W Coins</div>
           </div>
         </div>
         <div class="text-right">
-          <div class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-300">Balance</div>
-          <div id="statWCoinTotal" class="font-display text-sm sm:text-base font-bold text-white leading-tight">100 W</div>
+          <div class="text-[9px] uppercase font-bold text-slate-300">Balance</div>
+          <div id="statWCoinTotal" class="font-display text-xs sm:text-sm font-bold text-white leading-tight">100 W</div>
         </div>
       </div>
 
-      <!-- Compact 4-Column Stats Grid on Landscape, 2-Column on Small Portrait -->
-      <div class="grid grid-cols-4 sm:grid-cols-2 gap-1.5 sm:gap-2 my-2.5 sm:my-3">
-        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5 sm:p-2">
-          <div class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400">Length</div>
-          <div id="statFinalLength" class="font-display text-sm sm:text-lg font-bold text-amber-300">0</div>
+      <!-- Compact 4-Column Stats Grid for Landscape Display -->
+      <div class="grid grid-cols-4 gap-1.5 my-2">
+        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5">
+          <div class="text-[9px] uppercase font-bold text-slate-400">Length</div>
+          <div id="statFinalLength" class="font-display text-sm sm:text-base font-bold text-amber-300">0</div>
         </div>
-        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5 sm:p-2">
-          <div class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400">Kills</div>
-          <div id="statKills" class="font-display text-sm sm:text-lg font-bold text-rose-400">0</div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5">
+          <div class="text-[9px] uppercase font-bold text-slate-400">Kills</div>
+          <div id="statKills" class="font-display text-sm sm:text-base font-bold text-rose-400">0</div>
         </div>
-        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5 sm:p-2">
-          <div class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400">Alive</div>
-          <div id="statTimeAlive" class="font-display text-sm sm:text-lg font-bold text-cyan-300">0s</div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5">
+          <div class="text-[9px] uppercase font-bold text-slate-400">Alive</div>
+          <div id="statTimeAlive" class="font-display text-sm sm:text-base font-bold text-cyan-300">0s</div>
         </div>
-        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5 sm:p-2">
-          <div class="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400">Best</div>
-          <div id="statBestLength" class="font-display text-sm sm:text-lg font-bold text-emerald-400">0</div>
+        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-1.5">
+          <div class="text-[9px] uppercase font-bold text-slate-400">Best</div>
+          <div id="statBestLength" class="font-display text-sm sm:text-base font-bold text-emerald-400">0</div>
         </div>
       </div>
 
