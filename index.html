@@ -111,6 +111,91 @@
     </div>
   </div>
 
+  <!-- SETTINGS MODAL (Sound, Vibration, Joystick & Action Button Size & Custom Position) -->
+  <div id="settingsModal" class="fixed inset-0 z-[95] bg-slate-950/85 backdrop-blur-lg hidden items-center justify-center p-2 sm:p-4">
+    <div class="glass-panel scrollable-menu rounded-2xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-5 relative my-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl sm:text-2xl">⚙️</span>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-white">Game & Control Settings</h2>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">
+          ✕ Close
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <!-- Audio & Vibration Toggles -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="settingSoundToggle" type="button" class="p-2.5 rounded-xl bg-slate-900/90 border border-emerald-400/50 flex items-center justify-between font-bold text-slate-100">
+            <span>🔊 Sound Effects</span>
+            <span id="settingSoundState" class="px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 text-[11px]">ON</span>
+          </button>
+          <button id="settingVibrateToggle" type="button" class="p-2.5 rounded-xl bg-slate-900/90 border border-emerald-400/50 flex items-center justify-between font-bold text-slate-100">
+            <span>📳 Vibration</span>
+            <span id="settingVibrateState" class="px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 text-[11px]">ON</span>
+          </button>
+        </div>
+
+        <!-- Joystick Side & Custom Drag Position -->
+        <div class="bg-slate-900/80 border border-white/10 rounded-xl p-2.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-200">🕹️ Joystick Anchor Side</span>
+            <div class="flex gap-1.5">
+              <button id="settingJoyLeftBtn" type="button" class="px-2.5 py-1 rounded-lg bg-pink-500/30 border border-pink-400 text-xs font-bold text-pink-200">Left</button>
+              <button id="settingJoyRightBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-slate-300">Right</button>
+            </div>
+          </div>
+
+          <!-- Joystick Size Slider -->
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-300 mb-1">
+              <span>Joystick Size</span>
+              <span id="joySizeValueLabel" class="text-cyan-300">100%</span>
+            </div>
+            <input id="joySizeSlider" type="range" min="65" max="155" value="100" class="w-full accent-cyan-400 cursor-pointer" />
+          </div>
+
+          <!-- Boost & Dash Button Size Slider -->
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-300 mb-1">
+              <span>Boost & Dash Button Size</span>
+              <span id="btnSizeValueLabel" class="text-amber-300">100%</span>
+            </div>
+            <input id="btnSizeSlider" type="range" min="65" max="155" value="100" class="w-full accent-amber-400 cursor-pointer" />
+          </div>
+
+          <!-- Custom Drag Reposition & Reset -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="customizeLayoutBtn" type="button" class="btn-candy py-2 px-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 font-bold text-xs text-white shadow">
+              ✋ Drag & Position Controls
+            </button>
+            <button id="resetControlsBtn" type="button" class="btn-candy py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-xs text-slate-200">
+              ↺ Reset Default Layout
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button id="saveSettingsDoneBtn" type="button" class="btn-candy mt-3.5 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 font-display text-sm font-bold text-white shadow-lg">
+        Save & Done ✔
+      </button>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE CONTROL POSITION EDITOR OVERLAY -->
+  <div id="layoutEditorOverlay" class="fixed inset-0 z-[98] bg-slate-950/75 backdrop-blur-sm hidden">
+    <div class="fixed top-3 left-1/2 -translate-x-1/2 glass-panel rounded-2xl px-4 py-2 text-center z-30 flex items-center gap-3">
+      <div class="text-left">
+        <div class="font-display text-xs sm:text-sm font-bold text-amber-300">✋ Drag Controls Anywhere on Screen</div>
+        <div class="text-[10px] sm:text-xs text-slate-300">Drag the Joystick or Boost/Dash cluster to your preferred thumb spot</div>
+      </div>
+      <button id="finishLayoutEditBtn" type="button" class="btn-candy px-3 py-1.5 rounded-xl bg-emerald-500 font-display text-xs font-bold text-white shadow">
+        Done ✔
+      </button>
+    </div>
+  </div>
+
   <!-- Main Game Canvas -->
   <canvas id="gameCanvas"></canvas>
 
@@ -157,6 +242,10 @@
           <button id="hudSwapJoystickBtn" title="Swap Joystick Side (Left / Right)" class="px-1.5 py-0.5 rounded-full glass-panel hover:bg-white/15 text-[9px] sm:text-[10px] font-bold text-cyan-200 transition flex items-center gap-0.5">
             <span>🕹️</span>
             <span id="hudJoystickSideText">Left</span>
+          </button>
+          <button id="hudSettingsBtn" title="Open Settings (Sound, Vibration, Controls)" class="px-1.5 py-0.5 rounded-full glass-panel hover:bg-white/15 text-[9px] sm:text-[10px] font-bold text-slate-200 transition flex items-center gap-0.5">
+            <span>⚙️</span>
+            <span>Set</span>
           </button>
           <button id="hudQualityBtn" title="Toggle Graphics Quality (Auto / Lite / High)" class="px-1.5 py-0.5 rounded-full glass-panel hover:bg-white/15 text-[9px] sm:text-[10px] font-bold text-amber-200 transition flex items-center gap-0.5">
             <span>⚡</span>
@@ -233,6 +322,10 @@
           <button id="installPwaBtn" type="button" class="btn-candy px-2 py-1 rounded-lg bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/50 text-[11px] sm:text-xs font-bold text-cyan-200 flex items-center gap-1">
             <span>📲</span>
             <span>Install</span>
+          </button>
+          <button id="menuSettingsBtn" type="button" class="btn-candy px-2 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/50 text-[11px] sm:text-xs font-bold text-amber-200 flex items-center gap-1">
+            <span>⚙️</span>
+            <span>Settings</span>
           </button>
           <button id="menuJoystickToggleBtn" type="button" class="btn-candy px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-bold text-slate-200 flex items-center gap-1">
             <span>🕹️</span>
@@ -403,19 +496,37 @@
     // =========================================================================
     // 1. CONSTANTS, PERKS, EYE STYLES, HAIR STYLES & WORM SKINS (W COIN ECONOMY)
     // =========================================================================
-    const ARENA_RADIUS = 2700;
+    const ARENA_RADIUS = 5400; // 4x Arena Area (2x Radius = 4x Surface Area for 100 Players)
+    const MAX_ARENA_PLAYERS = 100;
     const BASE_SPEED = 235;
     const BOOST_SPEED = 410;
     const SEGMENT_SPACING = 7.2;
 
-    // Adaptive Performance Tier (Auto-scales for old & new phones)
+    // User-Configurable Control, Sound & Vibration Settings
+    const userSettings = {
+      soundEnabled: true,
+      vibrationEnabled: true,
+      joystickScale: 1.0,
+      buttonScale: 1.0,
+      customJoystickPos: null, // { leftPct, topPct } or null for default corner
+      customActionPos: null    // { leftPct, topPct } or null for default corner
+    };
+
+    function triggerHaptic(pattern = 18) {
+      if (!userSettings.vibrationEnabled) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch (_) {}
+    }
+
+    // Adaptive Performance Tier (Auto-scales for old & new phones with 100-player arena)
     const perfProfile = {
       mode: 'auto', // 'auto' | 'lite' | 'high'
       isLowEnd: false,
       dpr: 1,
-      maxFood: 380,
-      maxBots: 18,
-      maxSegments: 260,
+      maxFood: 1100,
+      maxBots: 99,
+      maxSegments: 220,
       segmentStep: 1,
       enableShadows: false,
       avgFps: 60,
@@ -431,26 +542,26 @@
       if (perfProfile.mode === 'lite' || (perfProfile.mode === 'auto' && isOldPhone)) {
         perfProfile.isLowEnd = true;
         perfProfile.dpr = 1;
-        perfProfile.maxFood = 260;
-        perfProfile.maxBots = 13;
-        perfProfile.maxSegments = 180;
+        perfProfile.maxFood = 780;
+        perfProfile.maxBots = 99;
+        perfProfile.maxSegments = 160;
         perfProfile.segmentStep = 2;
         perfProfile.enableShadows = false;
       } else if (perfProfile.mode === 'high') {
         perfProfile.isLowEnd = false;
         perfProfile.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-        perfProfile.maxFood = 460;
-        perfProfile.maxBots = 20;
-        perfProfile.maxSegments = 300;
+        perfProfile.maxFood = 1350;
+        perfProfile.maxBots = 99;
+        perfProfile.maxSegments = 260;
         perfProfile.segmentStep = 1;
         perfProfile.enableShadows = true;
       } else {
-        // Balanced Auto mode for modern devices
+        // Balanced Auto mode for modern devices (100-player arena)
         perfProfile.isLowEnd = false;
         perfProfile.dpr = Math.min(window.devicePixelRatio || 1, 1.35);
-        perfProfile.maxFood = 360;
-        perfProfile.maxBots = 16;
-        perfProfile.maxSegments = 240;
+        perfProfile.maxFood = 1100;
+        perfProfile.maxBots = 99;
+        perfProfile.maxSegments = 220;
         perfProfile.segmentStep = 1;
         perfProfile.enableShadows = false;
       }
@@ -513,7 +624,9 @@
       'Leviathan', 'ChompZilla', 'KingNoodle', 'SugarTitan', 'DonutEmperor', 'MegaWiggles',
       'BobaLord', 'SprinkleBoss', 'GigaMochi', 'GummyTitan', 'Colossus', 'TwisterMax',
       'CupcakeQueen', 'JellyGiant', 'PuddingKing', 'Nibbles', 'SlinkyPro', 'Caramel',
-      'CookieTitan', 'WaffleBoss', 'Marshmallow', 'Peaches', 'Vortex', 'Coco'
+      'CookieTitan', 'WaffleBoss', 'Marshmallow', 'Peaches', 'Vortex', 'Coco',
+      'ApexViper', 'NeonDragon', 'FrostBite', 'CandyCrush', 'TurboSnek', 'GummyBear',
+      'StarChaser', 'ShadowCoil', 'HoneyDrop', 'BerryBlitz', 'MochiKing', 'ZebraWorm'
     ];
 
     const FOOD_TYPES = [
@@ -1144,6 +1257,7 @@
 
       sound.init();
       sound.playShockwave();
+      triggerHaptic([25, 30, 45]);
 
       p.skillCooldown = p.skillMaxCooldown;
       p.dashBurstTimer = 1.6;
@@ -1160,23 +1274,26 @@
         color: '#38bdf8'
       });
 
-      addParticles(p.x, p.y, '#38bdf8', 24, 260);
-      addFloatingText(p.x, p.y - 20, '🌀 SHOCKWAVE DASH!', '#38bdf8');
+      addParticles(p.x, p.y, '#38bdf8', 22, 260);
+      addFloatingText(p.x, p.y - 24, '🌀 SHOCKWAVE DASH!', '#38bdf8');
     }
 
-    function addParticles(x, y, color, count = 10, speed = 150) {
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = (0.3 + Math.random() * 0.7) * speed;
+    function addParticles(x, y, color, count = 10, maxSpeed = 160) {
+      if (perfProfile.isLowEnd && gameState.particles.length > 70) return;
+      const actualCount = perfProfile.isLowEnd ? Math.max(2, Math.floor(count * 0.5)) : count;
+      for (let i = 0; i < actualCount; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 30 + Math.random() * maxSpeed;
+        const life = 0.28 + Math.random() * 0.35;
         gameState.particles.push({
           x,
           y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
           radius: 2.5 + Math.random() * 4,
           color,
-          life: 0.4 + Math.random() * 0.35,
-          maxLife: 0.75
+          life,
+          maxLife: life
         });
       }
     }
@@ -1275,8 +1392,11 @@
       gameState.potions.push(spawnPotionItem(player.x, player.y));
       gameState.potions.push(spawnPotionItem(player.x, player.y));
 
-      // Populate Large & Leviathan AI bots
-      const initialBotCount = mode === 'online' ? Math.min(12, perfProfile.maxBots) : perfProfile.maxBots;
+      // Populate 100-Player Arena (Player + up to 99 AI / Live Online Players)
+      const desiredTotal = MAX_ARENA_PLAYERS;
+      const initialBotCount = mode === 'online'
+        ? Math.max(20, Math.min(perfProfile.maxBots, desiredTotal - 1 - remotePlayers.size))
+        : Math.min(perfProfile.maxBots, desiredTotal - 1);
       for (let i = 0; i < initialBotCount; i++) {
         spawnBot(i);
       }
@@ -1285,13 +1405,13 @@
         if (firebaseReady) {
           startMultiplayerListeners();
           syncLocalPlayerState(true);
-          showToast('🌐 Joined Live Online Arena!');
+          showToast('🌐 Joined 100-Player Mega Arena!');
         } else {
-          showToast('⚠️ Offline fallback: Playing with Giant AI');
+          showToast('⚠️ Offline fallback: 100-Worm Mega Arena');
         }
       } else {
         stopMultiplayerListeners();
-        showToast('⚡ Power Activated! Crush the Giant Worms!');
+        showToast('⚡ 100-Worm Mega Arena Ready! Crush the Giants!');
       }
 
       // Toggle UI screens
@@ -1437,10 +1557,10 @@
           gameState.potions.push(spawnPotionItem(gameState.player.x, gameState.player.y));
         }
       }
-
+      const desiredTotal = MAX_ARENA_PLAYERS;
       const desiredBots = gameState.mode === 'online'
-        ? Math.max(5, Math.min(12, perfProfile.maxBots) - remotePlayers.size)
-        : perfProfile.maxBots;
+        ? Math.max(15, Math.min(perfProfile.maxBots, desiredTotal - 1 - remotePlayers.size))
+        : Math.min(perfProfile.maxBots, desiredTotal - 1);
       while (gameState.bots.length < desiredBots) {
         spawnBot();
       }
@@ -1541,12 +1661,12 @@
         dangerDetected = true;
       }
 
-      // 2. Avoid Nearby Worm Bodies
+      // 2. Avoid Nearby Worm Bodies (Distance-culled for 100-worm performance)
       const lookAheadDist = 145 + headRadius * 2.5;
       for (const other of allWorms) {
         if (other.id === bot.id || !other.alive) continue;
         // Quick bounding check
-        if (Math.abs(other.x - bot.x) > 650 && Math.abs(other.y - bot.y) > 650) continue;
+        if (Math.abs(other.x - bot.x) > 550 || Math.abs(other.y - bot.y) > 550) continue;
 
         for (let i = 0; i < other.segments.length; i += 3) {
           const seg = other.segments[i];
@@ -1569,16 +1689,19 @@
         return;
       }
 
-      // 3. Seek Best Nearby Food or Potion
+      // 3. Seek Best Nearby Food or Potion (Strided scan for 100 bots at 60 FPS)
       let bestTarget = null;
       let bestScore = -Infinity;
+      const foodStride = gameState.foods.length > 700 ? 4 : 2;
 
-      for (let i = 0; i < gameState.foods.length; i += 2) {
+      for (let i = 0; i < gameState.foods.length; i += foodStride) {
         const f = gameState.foods[i];
         const dx = f.x - bot.x;
+        if (Math.abs(dx) > 460) continue;
         const dy = f.y - bot.y;
+        if (Math.abs(dy) > 460) continue;
         const d2 = dx * dx + dy * dy;
-        if (d2 < 480 * 480) {
+        if (d2 < 460 * 460) {
           const score = (f.value * 45) / (Math.sqrt(d2) + 30);
           if (score > bestScore) {
             bestScore = score;
@@ -1704,6 +1827,7 @@
             if (worm === gameState.player) {
               sound.playEat(f.value >= 4.5);
               if (f.value >= 7) {
+                triggerHaptic(12);
                 addFloatingText(f.x, f.y, `+${Math.round(gain)}`, '#ffd166');
               }
             }
@@ -1728,6 +1852,7 @@
           addParticles(p.x, p.y, p.potion.color, 16, 180);
           if (worm === gameState.player) {
             sound.playPotion();
+            triggerHaptic([20, 25, 30]);
             addFloatingText(p.x, p.y, `${p.potion.icon} ${p.potion.label}!`, p.potion.color);
           }
           gameState.potions.splice(i, 1);
@@ -1759,10 +1884,13 @@
         // Skip body-crash check if worm has active Aegis Shield!
         if (worm.powerups.shield > 0) continue;
 
-        // 2. Collision against OTHER worms' bodies (Self-collision is safe!)
+        // 2. Collision against OTHER worms' bodies (Bounding-box culled for 100 worms)
         for (const other of allWorms) {
           if (other.id === worm.id || !other.alive) continue;
           const otherRadius = getWormRadius(other.mass);
+          const maxBodySpan = other.segments.length * SEGMENT_SPACING + otherRadius + headRadius + 40;
+          if (Math.abs(worm.x - other.x) > maxBodySpan || Math.abs(worm.y - other.y) > maxBodySpan) continue;
+
           const hitThreshold = headRadius * 0.70 + otherRadius * 0.76;
           const hitThresholdSq = hitThreshold * hitThreshold;
 
@@ -1788,6 +1916,7 @@
       if (killer && killer.alive) {
         killer.kills = (killer.kills || 0) + 1;
         if (killer === gameState.player) {
+          triggerHaptic([35, 30, 50]);
           addFloatingText(victim.x, victim.y, `Eliminated ${victim.name}! 🔥`, '#fb7185');
         }
       }
@@ -1816,6 +1945,7 @@
 
       if (victim === gameState.player) {
         sound.playExplosion();
+        triggerHaptic([90, 50, 140]);
         if (gameState.mode === 'online') {
           broadcastDeathOrbs(droppedOrbs);
           syncLocalPlayerState(true);
@@ -1910,6 +2040,14 @@
       [...activeWorms].reverse().forEach((w, idx) => rankMap.set(w.id, idx + 1));
 
       for (const worm of activeWorms) {
+        const head = worm.segments[0];
+        if (head) {
+          const wormSpan = worm.segments.length * SEGMENT_SPACING + 90;
+          if (head.x + wormSpan < viewBounds.minX || head.x - wormSpan > viewBounds.maxX ||
+              head.y + wormSpan < viewBounds.minY || head.y - wormSpan > viewBounds.maxY) {
+            continue;
+          }
+        }
         drawWorm(ctx, worm, timeSec, rankMap.get(worm.id) || 99, viewBounds);
       }
 
@@ -1986,8 +2124,8 @@
       }
       ctx.stroke();
 
-      // Decorative concentric arena rings
-      [260, 900, 1750].forEach((ringR, idx) => {
+      // Decorative concentric arena rings across 4x arena
+      [350, 1300, 2600, 4000].forEach((ringR, idx) => {
         ctx.beginPath();
         ctx.arc(0, 0, ringR, 0, Math.PI * 2);
         ctx.strokeStyle = idx === 0 ? 'rgba(244, 114, 182, 0.14)' : 'rgba(56, 189, 248, 0.06)';
@@ -2747,10 +2885,10 @@
     }
 
     // =========================================================================
-    // 8. MENU CUSTOMIZATION UI & W COIN UNLOCK SHOP (SKINS, EYES, HAIR, PERKS)
+    // 8. WARDROBE SHOP (SKINS, EYE STYLES, HAIR STYLES) & LIVE PREVIEW
     // =========================================================================
-    const skinPreviewCanvas = document.getElementById('skinPreviewCanvas');
-    const previewCtx = skinPreviewCanvas.getContext('2d');
+    const previewCanvas = document.getElementById('skinPreviewCanvas');
+    const previewCtx = previewCanvas.getContext('2d');
     let previewWorm = null;
 
     function buildPreviewWorm() {
@@ -2760,38 +2898,80 @@
         skinId: gameState.selectedSkinId,
         faceId: gameState.selectedFaceId,
         hairId: gameState.selectedHairId,
-        x: 340,
-        y: 48,
+        x: 330,
+        y: 42,
         angle: 0,
-        mass: 95,
-        isBot: false
+        mass: 95
       });
     }
 
-    function tryUnlockOrSelect(category, item, unlockedSet, onSelect) {
-      if (unlockedSet.has(item.id) || item.price === 0) {
-        unlockedSet.add(item.id);
-        onSelect(item.id);
-        buildPreviewWorm();
-        return;
+    function renderSkinPreview(timeSec) {
+      if (!previewWorm) buildPreviewWorm();
+      previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+
+      const segCount = 24;
+      previewWorm.segments = [];
+      for (let i = 0; i < segCount; i++) {
+        const px = 345 - i * 11.5;
+        const py = 42 + Math.sin(timeSec * 3.8 - i * 0.36) * 11;
+        previewWorm.segments.push({ x: px, y: py });
+      }
+      if (previewWorm.segments.length > 1) {
+        const h = previewWorm.segments[0];
+        const n = previewWorm.segments[1];
+        previewWorm.angle = Math.atan2(h.y - n.y, h.x - n.x);
       }
 
-      if (playerWallet.wCoins >= item.price) {
-        playerWallet.wCoins -= item.price;
+      drawWorm(previewCtx, previewWorm, timeSec);
+    }
+
+    function switchWardrobeTab(tab) {
+      gameState.wardrobeTab = tab;
+      const tabs = {
+        skins: document.getElementById('wardrobeTabSkins'),
+        eyes: document.getElementById('wardrobeTabEyes'),
+        hair: document.getElementById('wardrobeTabHair')
+      };
+      const grids = {
+        skins: document.getElementById('skinGrid'),
+        eyes: document.getElementById('faceGrid'),
+        hair: document.getElementById('hairGrid')
+      };
+      const subFilter = document.getElementById('skinSubFilterRow');
+
+      Object.keys(tabs).forEach((key) => {
+        const active = key === tab;
+        tabs[key].className = active
+          ? 'px-2 py-0.5 sm:py-1 rounded-lg bg-pink-500/30 border border-pink-400/60 text-[11px] sm:text-xs font-bold text-pink-200'
+          : 'px-2 py-0.5 sm:py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-bold text-slate-300';
+        grids[key].classList.toggle('hidden', !active);
+      });
+      if (subFilter) subFilter.classList.toggle('hidden', tab !== 'skins');
+    }
+
+    function tryUnlockItem(category, item, unlockedSet, onEquip) {
+      if (unlockedSet.has(item.id) || item.price === 0) {
         unlockedSet.add(item.id);
-        onSelect(item.id);
-        sound.init();
-        sound.playPotion();
-        showToast(`🪙 Unlocked ${item.name} (-${item.price} W)!`);
-        saveUserProfile(0);
-        buildPreviewWorm();
-      } else {
-        showToast(`🔒 Need ${item.price} W Coins! Play matches to earn more.`);
+        onEquip();
+        return;
       }
+      if (playerWallet.wCoins < item.price) {
+        showToast(`🪙 Need ${item.price} W Coins! Play matches to earn more!`);
+        return;
+      }
+      playerWallet.wCoins -= item.price;
+      unlockedSet.add(item.id);
+      sound.init();
+      sound.playPotion();
+      triggerHaptic([25, 30, 40]);
+      showToast(`🎉 Unlocked ${item.name} for ${item.price} W!`);
+      onEquip();
+      saveUserProfile(0);
     }
 
     function setupSkinSelector() {
       const grid = document.getElementById('skinGrid');
+      const label = document.getElementById('selectedSkinName');
       if (!grid) return;
       grid.innerHTML = '';
 
@@ -2800,41 +2980,40 @@
         : SKINS;
 
       filteredSkins.forEach((skin) => {
-        const isUnlocked = playerWallet.unlockedSkins.has(skin.id) || skin.price === 0;
         const isSelected = skin.id === gameState.selectedSkinId;
+        const isUnlocked = skin.price === 0 || playerWallet.unlockedSkins.has(skin.id);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.title = isUnlocked ? skin.name : `${skin.name} — ${skin.price} W Coins`;
-        btn.className = `relative p-1.5 rounded-xl border-2 transition flex flex-col items-center justify-center gap-0.5 ${
+        btn.className = `p-1.5 rounded-xl border transition flex flex-col items-center gap-0.5 relative ${
           isSelected
-            ? 'border-pink-400 bg-pink-500/25 shadow-md scale-105'
+            ? 'bg-white/20 border-amber-300 scale-105 shadow-md'
             : isUnlocked
-              ? 'border-white/15 bg-slate-900/80 hover:bg-white/10'
-              : 'border-amber-500/30 bg-slate-950/85 opacity-85 hover:opacity-100'
+              ? 'bg-slate-900/75 border-white/10 hover:border-white/30'
+              : 'bg-slate-950/85 border-white/10 opacity-90 hover:border-amber-400/50'
         }`;
 
-        const swatchGrad = `linear-gradient(135deg, ${skin.colors.join(', ')})`;
-        const shortLabel = skin.name.split(' ')[0];
+        const grad = `linear-gradient(135deg, ${skin.colors.join(', ')})`;
+        const priceBadge = isUnlocked
+          ? `<span class="text-[8px] font-bold text-emerald-300">Owned</span>`
+          : `<span class="text-[8px] font-extrabold text-amber-300">🔒 ${skin.price} W</span>`;
 
         btn.innerHTML = `
-          <span class="w-6 h-6 rounded-full border border-white/40 shadow-sm block" style="background: ${swatchGrad};"></span>
-          <span class="text-[10px] font-bold text-slate-200 truncate w-full text-center">${escapeHtml(shortLabel)}</span>
-          ${!isUnlocked ? `<span class="text-[9px] font-extrabold text-amber-300 bg-amber-500/20 px-1.5 rounded-full">🔒 ${skin.price}W</span>` : ''}
+          <span class="w-6 h-6 rounded-full border border-white/40 shadow-inner block" style="background: ${grad}"></span>
+          <span class="text-[9px] font-bold text-slate-200 truncate w-full text-center leading-tight">${skin.name}</span>
+          ${priceBadge}
         `;
 
         btn.addEventListener('click', () => {
-          tryUnlockOrSelect('skin', skin, playerWallet.unlockedSkins, (id) => {
-            gameState.selectedSkinId = id;
+          tryUnlockItem('skin', skin, playerWallet.unlockedSkins, () => {
+            gameState.selectedSkinId = skin.id;
+            if (label) label.textContent = skin.name;
+            buildPreviewWorm();
+            setupSkinSelector();
           });
-          setupSkinSelector();
         });
 
         grid.appendChild(btn);
       });
-
-      const currentSkin = SKINS.find(s => s.id === gameState.selectedSkinId) || SKINS[0];
-      const nameBadge = document.getElementById('selectedSkinName');
-      if (nameBadge) nameBadge.textContent = currentSkin.name;
     }
 
     function setupFaceSelector() {
@@ -2843,29 +3022,31 @@
       grid.innerHTML = '';
 
       EYE_STYLES.forEach((face) => {
-        const isUnlocked = playerWallet.unlockedEyes.has(face.id) || face.price === 0;
         const isSelected = face.id === gameState.selectedFaceId;
+        const isUnlocked = face.price === 0 || playerWallet.unlockedEyes.has(face.id);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `py-1.5 px-2 rounded-xl border-2 transition flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
+        btn.className = `p-1.5 rounded-xl border transition flex flex-col items-center justify-center gap-0.5 ${
           isSelected
-            ? 'border-cyan-400 bg-cyan-500/25 text-cyan-200 shadow-md'
-            : isUnlocked
-              ? 'border-white/15 bg-slate-900/80 text-slate-200 hover:bg-white/10'
-              : 'border-amber-500/30 bg-slate-950/85 text-slate-400'
+            ? 'bg-cyan-500/25 border-cyan-300 text-white shadow-md'
+            : 'bg-slate-900/80 border-white/10 text-slate-300 hover:border-white/30'
         }`;
+        const priceBadge = isUnlocked
+          ? `<span class="text-[8px] font-bold text-emerald-300">Owned</span>`
+          : `<span class="text-[8px] font-extrabold text-amber-300">🔒 ${face.price} W</span>`;
+
         btn.innerHTML = `
-          <div class="flex items-center gap-1"><span>${face.icon}</span><span>${escapeHtml(face.name)}</span></div>
-          ${!isUnlocked ? `<span class="text-[9px] font-extrabold text-amber-300">🔒 ${face.price} W</span>` : '<span class="text-[9px] text-emerald-400">Owned</span>'}
+          <span class="text-base leading-none">${face.icon}</span>
+          <span class="text-[9px] font-bold truncate">${face.name}</span>
+          ${priceBadge}
         `;
-
         btn.addEventListener('click', () => {
-          tryUnlockOrSelect('eye', face, playerWallet.unlockedEyes, (id) => {
-            gameState.selectedFaceId = id;
+          tryUnlockItem('eye', face, playerWallet.unlockedEyes, () => {
+            gameState.selectedFaceId = face.id;
+            buildPreviewWorm();
+            setupFaceSelector();
           });
-          setupFaceSelector();
         });
-
         grid.appendChild(btn);
       });
     }
@@ -2876,55 +3057,33 @@
       grid.innerHTML = '';
 
       HAIR_STYLES.forEach((hair) => {
-        const isUnlocked = playerWallet.unlockedHairs.has(hair.id) || hair.price === 0;
         const isSelected = hair.id === gameState.selectedHairId;
+        const isUnlocked = hair.price === 0 || playerWallet.unlockedHairs.has(hair.id);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `py-1.5 px-2 rounded-xl border-2 transition flex flex-col items-center justify-center gap-0.5 text-xs font-bold ${
+        btn.className = `p-1.5 rounded-xl border transition flex flex-col items-center justify-center gap-0.5 ${
           isSelected
-            ? 'border-purple-400 bg-purple-500/25 text-purple-200 shadow-md'
-            : isUnlocked
-              ? 'border-white/15 bg-slate-900/80 text-slate-200 hover:bg-white/10'
-              : 'border-amber-500/30 bg-slate-950/85 text-slate-400'
+            ? 'bg-pink-500/25 border-pink-300 text-white shadow-md'
+            : 'bg-slate-900/80 border-white/10 text-slate-300 hover:border-white/30'
         }`;
+        const priceBadge = isUnlocked
+          ? `<span class="text-[8px] font-bold text-emerald-300">Owned</span>`
+          : `<span class="text-[8px] font-extrabold text-amber-300">🔒 ${hair.price} W</span>`;
+
         btn.innerHTML = `
-          <div class="flex items-center gap-1"><span>${hair.icon}</span><span class="truncate">${escapeHtml(hair.name)}</span></div>
-          ${!isUnlocked ? `<span class="text-[9px] font-extrabold text-amber-300">🔒 ${hair.price} W</span>` : '<span class="text-[9px] text-emerald-400">Owned</span>'}
+          <span class="text-base leading-none">${hair.icon}</span>
+          <span class="text-[9px] font-bold truncate">${hair.name}</span>
+          ${priceBadge}
         `;
-
         btn.addEventListener('click', () => {
-          tryUnlockOrSelect('hair', hair, playerWallet.unlockedHairs, (id) => {
-            gameState.selectedHairId = id;
+          tryUnlockItem('hair', hair, playerWallet.unlockedHairs, () => {
+            gameState.selectedHairId = hair.id;
+            buildPreviewWorm();
+            setupHairSelector();
           });
-          setupHairSelector();
         });
-
         grid.appendChild(btn);
       });
-    }
-
-    function switchWardrobeTab(tabName) {
-      gameState.wardrobeTab = tabName;
-      const skinGrid = document.getElementById('skinGrid');
-      const faceGrid = document.getElementById('faceGrid');
-      const hairGrid = document.getElementById('hairGrid');
-      const subFilter = document.getElementById('skinSubFilterRow');
-
-      const tabSkins = document.getElementById('wardrobeTabSkins');
-      const tabEyes = document.getElementById('wardrobeTabEyes');
-      const tabHair = document.getElementById('wardrobeTabHair');
-
-      const activeClass = 'px-2.5 py-1 rounded-xl bg-pink-500/30 border border-pink-400/60 text-xs font-bold text-pink-200';
-      const inactiveClass = 'px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-300';
-
-      tabSkins.className = tabName === 'skins' ? activeClass : inactiveClass;
-      tabEyes.className = tabName === 'eyes' ? activeClass : inactiveClass;
-      tabHair.className = tabName === 'hair' ? activeClass : inactiveClass;
-
-      skinGrid.classList.toggle('hidden', tabName !== 'skins');
-      faceGrid.classList.toggle('hidden', tabName !== 'eyes');
-      hairGrid.classList.toggle('hidden', tabName !== 'hair');
-      subFilter.classList.toggle('hidden', tabName !== 'skins');
     }
 
     function setupPerkSelector() {
@@ -2936,64 +3095,28 @@
         const isSelected = perk.id === gameState.selectedPerkId;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `p-2 rounded-xl border-2 text-left transition flex flex-col gap-0.5 ${
+        btn.className = `p-1.5 rounded-xl border text-left transition flex items-center gap-1.5 ${
           isSelected
-            ? 'border-amber-400 bg-amber-500/20 shadow-lg shadow-amber-500/20'
-            : 'border-white/10 bg-slate-900/75 hover:bg-white/10'
+            ? 'bg-amber-500/20 border-amber-300 shadow-md'
+            : 'bg-slate-900/75 border-white/10 hover:border-white/30'
         }`;
         btn.innerHTML = `
-          <div class="flex items-center gap-1.5 text-xs font-extrabold text-white">
-            <span>${perk.icon}</span>
-            <span class="truncate">${escapeHtml(perk.name)}</span>
+          <span class="text-base leading-none shrink-0">${perk.icon}</span>
+          <div class="min-w-0">
+            <div class="font-display text-[10px] sm:text-xs font-bold text-white leading-tight truncate">${perk.name}</div>
+            <div class="text-[8px] sm:text-[9px] font-semibold text-slate-300 leading-tight truncate">${perk.desc}</div>
           </div>
-          <div class="text-[10px] font-semibold text-slate-300 truncate">${escapeHtml(perk.desc)}</div>
         `;
-
         btn.addEventListener('click', () => {
           gameState.selectedPerkId = perk.id;
           setupPerkSelector();
         });
-
         grid.appendChild(btn);
       });
     }
 
-    function renderSkinPreview(timeSec) {
-      if (!previewCtx || !skinPreviewCanvas) return;
-      const pw = skinPreviewCanvas.width;
-      const ph = skinPreviewCanvas.height;
-
-      previewCtx.clearRect(0, 0, pw, ph);
-
-      // Subtle decorative grid inside preview box
-      previewCtx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-      previewCtx.lineWidth = 1;
-      for (let x = 0; x < pw; x += 24) {
-        previewCtx.beginPath();
-        previewCtx.moveTo(x, 0);
-        previewCtx.lineTo(x, ph);
-        previewCtx.stroke();
-      }
-
-      if (!previewWorm) buildPreviewWorm();
-
-      // Animate gentle slithering wave across the preview canvas
-      const count = 28;
-      previewWorm.segments = [];
-      for (let i = 0; i < count; i++) {
-        const sx = 350 - i * 9;
-        const sy = ph / 2 + Math.sin(timeSec * 4.2 - i * 0.35) * 14;
-        previewWorm.segments.push({ x: sx, y: sy });
-      }
-      previewWorm.x = previewWorm.segments[0].x;
-      previewWorm.y = previewWorm.segments[0].y;
-      previewWorm.angle = Math.cos(timeSec * 4.2) * 0.25;
-
-      drawWorm(previewCtx, previewWorm, timeSec, 99);
-    }
-
     // =========================================================================
-    // 9. SMOOTH VIRTUAL JOYSTICK (PORTRAIT & LANDSCAPE FIXED), LAYOUT SWAP & PWA
+    // 9. SMOOTH VIRTUAL JOYSTICK, CUSTOM SIZE/POSITION & SETTINGS MANAGER
     // =========================================================================
     function applyJoystickLayout() {
       const side = gameState.joystickSide;
@@ -3004,33 +3127,221 @@
 
       if (!joyDock || !actDock) return;
 
-      if (side === 'left') {
+      // Apply user-configured scale transforms
+      joyDock.style.transform = `scale(${userSettings.joystickScale})`;
+      actDock.style.transform = `scale(${userSettings.buttonScale})`;
+
+      if (userSettings.customJoystickPos) {
+        joyDock.style.left = `${userSettings.customJoystickPos.leftPct}%`;
+        joyDock.style.top = `${userSettings.customJoystickPos.topPct}%`;
+        joyDock.style.right = 'auto';
+        joyDock.style.bottom = 'auto';
+        joyDock.style.transformOrigin = 'center center';
+      } else if (side === 'left') {
         joyDock.style.left = '0.75rem';
         joyDock.style.right = 'auto';
+        joyDock.style.top = 'auto';
         joyDock.style.bottom = '0.75rem';
-
-        actDock.style.right = '0.75rem';
-        actDock.style.left = 'auto';
-        actDock.style.bottom = '0.75rem';
-
-        if (hudLabel) hudLabel.textContent = 'Left';
-        if (menuLabel) menuLabel.textContent = 'Stick: Left';
+        joyDock.style.transformOrigin = 'bottom left';
       } else {
         joyDock.style.right = '0.75rem';
         joyDock.style.left = 'auto';
+        joyDock.style.top = 'auto';
         joyDock.style.bottom = '0.75rem';
+        joyDock.style.transformOrigin = 'bottom right';
+      }
 
+      if (userSettings.customActionPos) {
+        actDock.style.left = `${userSettings.customActionPos.leftPct}%`;
+        actDock.style.top = `${userSettings.customActionPos.topPct}%`;
+        actDock.style.right = 'auto';
+        actDock.style.bottom = 'auto';
+        actDock.style.transformOrigin = 'center center';
+      } else if (side === 'left') {
+        actDock.style.right = '0.75rem';
+        actDock.style.left = 'auto';
+        actDock.style.top = 'auto';
+        actDock.style.bottom = '0.75rem';
+        actDock.style.transformOrigin = 'bottom right';
+      } else {
         actDock.style.left = '0.75rem';
         actDock.style.right = 'auto';
+        actDock.style.top = 'auto';
         actDock.style.bottom = '0.75rem';
-
-        if (hudLabel) hudLabel.textContent = 'Right';
-        if (menuLabel) menuLabel.textContent = 'Stick: Right';
+        actDock.style.transformOrigin = 'bottom left';
       }
+
+      if (hudLabel) hudLabel.textContent = side === 'left' ? 'Left' : 'Right';
+      if (menuLabel) menuLabel.textContent = side === 'left' ? 'Stick: Left' : 'Stick: Right';
+      syncSettingsModalUI();
+    }
+
+    function syncSettingsModalUI() {
+      const soundBtn = document.getElementById('settingSoundToggle');
+      const soundState = document.getElementById('settingSoundState');
+      const vibBtn = document.getElementById('settingVibrateToggle');
+      const vibState = document.getElementById('settingVibrateState');
+      const joyLeft = document.getElementById('settingJoyLeftBtn');
+      const joyRight = document.getElementById('settingJoyRightBtn');
+      const joySlider = document.getElementById('joySizeSlider');
+      const btnSlider = document.getElementById('btnSizeSlider');
+      const joyVal = document.getElementById('joySizeValueLabel');
+      const btnVal = document.getElementById('btnSizeValueLabel');
+
+      if (soundState && soundBtn) {
+        soundState.textContent = userSettings.soundEnabled ? 'ON' : 'OFF';
+        soundState.className = userSettings.soundEnabled
+          ? 'px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 text-[11px]'
+          : 'px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300 text-[11px]';
+        soundBtn.style.borderColor = userSettings.soundEnabled ? 'rgba(52, 211, 153, 0.5)' : 'rgba(244, 63, 94, 0.4)';
+      }
+
+      if (vibState && vibBtn) {
+        vibState.textContent = userSettings.vibrationEnabled ? 'ON' : 'OFF';
+        vibState.className = userSettings.vibrationEnabled
+          ? 'px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 text-[11px]'
+          : 'px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-300 text-[11px]';
+        vibBtn.style.borderColor = userSettings.vibrationEnabled ? 'rgba(52, 211, 153, 0.5)' : 'rgba(244, 63, 94, 0.4)';
+      }
+
+      if (joyLeft && joyRight) {
+        const isLeft = gameState.joystickSide === 'left';
+        joyLeft.className = isLeft
+          ? 'px-2.5 py-1 rounded-lg bg-pink-500/30 border border-pink-400 text-xs font-bold text-pink-200'
+          : 'px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-slate-300';
+        joyRight.className = !isLeft
+          ? 'px-2.5 py-1 rounded-lg bg-pink-500/30 border border-pink-400 text-xs font-bold text-pink-200'
+          : 'px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-slate-300';
+      }
+
+      if (joySlider && joyVal) {
+        const pct = Math.round(userSettings.joystickScale * 100);
+        joySlider.value = pct;
+        joyVal.textContent = `${pct}%`;
+      }
+      if (btnSlider && btnVal) {
+        const pct = Math.round(userSettings.buttonScale * 100);
+        btnSlider.value = pct;
+        btnVal.textContent = `${pct}%`;
+      }
+    }
+
+    let isEditingLayout = false;
+    let wasHudHiddenBeforeEdit = false;
+
+    function openSettingsModal() {
+      syncSettingsModalUI();
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function enterLayoutCustomizer() {
+      closeSettingsModal();
+      isEditingLayout = true;
+      const hud = document.getElementById('hudLayer');
+      wasHudHiddenBeforeEdit = hud.classList.contains('hidden');
+      hud.classList.remove('hidden');
+
+      const joyDock = document.getElementById('joystickDock');
+      const actDock = document.getElementById('actionButtonsDock');
+      joyDock.style.zIndex = '99';
+      actDock.style.zIndex = '99';
+      joyDock.classList.add('ring-2', 'ring-cyan-400', 'rounded-full', 'bg-cyan-500/15');
+      actDock.classList.add('ring-2', 'ring-amber-400', 'rounded-2xl', 'p-1.5', 'bg-amber-500/15');
+
+      document.getElementById('layoutEditorOverlay').classList.remove('hidden');
+    }
+
+    function exitLayoutCustomizer() {
+      isEditingLayout = false;
+      const joyDock = document.getElementById('joystickDock');
+      const actDock = document.getElementById('actionButtonsDock');
+      joyDock.style.zIndex = '20';
+      actDock.style.zIndex = '20';
+      joyDock.classList.remove('ring-2', 'ring-cyan-400', 'rounded-full', 'bg-cyan-500/15');
+      actDock.classList.remove('ring-2', 'ring-amber-400', 'rounded-2xl', 'p-1.5', 'bg-amber-500/15');
+
+      document.getElementById('layoutEditorOverlay').classList.add('hidden');
+      if (wasHudHiddenBeforeEdit && !gameState.running) {
+        document.getElementById('hudLayer').classList.add('hidden');
+      }
+      showToast('✔ Control Positions Saved!');
+    }
+
+    function setupDraggableControlDock(dockEl, storageKey) {
+      let dragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      const onStart = (clientX, clientY) => {
+        if (!isEditingLayout) return false;
+        const rect = dockEl.getBoundingClientRect();
+        dragging = true;
+        offsetX = clientX - rect.left;
+        offsetY = clientY - rect.top;
+        return true;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!dragging || !isEditingLayout) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const rect = dockEl.getBoundingClientRect();
+        const clampedLeft = Math.max(4, Math.min(vw - rect.width - 4, clientX - offsetX));
+        const clampedTop = Math.max(4, Math.min(vh - rect.height - 4, clientY - offsetY));
+        const leftPct = Number(((clampedLeft / vw) * 100).toFixed(2));
+        const topPct = Number(((clampedTop / vh) * 100).toFixed(2));
+        userSettings[storageKey] = { leftPct, topPct };
+        applyJoystickLayout();
+      };
+
+      const onEnd = () => {
+        dragging = false;
+      };
+
+      dockEl.addEventListener('touchstart', (e) => {
+        if (isEditingLayout && e.touches.length > 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false, capture: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (dragging && isEditingLayout && e.touches.length > 0) {
+          e.preventDefault();
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchend', onEnd);
+
+      dockEl.addEventListener('mousedown', (e) => {
+        if (isEditingLayout) {
+          e.preventDefault();
+          e.stopPropagation();
+          onStart(e.clientX, e.clientY);
+        }
+      }, { capture: true });
+
+      window.addEventListener('mousemove', (e) => {
+        if (dragging && isEditingLayout) onMove(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mouseup', onEnd);
     }
 
     function toggleJoystickSide() {
       gameState.joystickSide = gameState.joystickSide === 'left' ? 'right' : 'left';
+      userSettings.customJoystickPos = null;
+      userSettings.customActionPos = null;
       applyJoystickLayout();
       showToast(`🕹️ Joystick moved to ${gameState.joystickSide.toUpperCase()} side`);
     }
@@ -3073,6 +3384,7 @@
 
       // Attach to outer joyDock so thumbs never miss the hit area in Landscape or Portrait!
       joyDock.addEventListener('touchstart', (e) => {
+        if (isEditingLayout) return;
         e.preventDefault();
         e.stopPropagation();
         if (e.changedTouches.length > 0) {
@@ -3321,14 +3633,18 @@
 
     const mobileBoostBtn = document.getElementById('mobileBoostBtn');
     mobileBoostBtn.addEventListener('touchstart', (e) => {
+      if (isEditingLayout) return;
       e.preventDefault();
       gameState.boostingInput = true;
+      triggerHaptic(15);
     });
     mobileBoostBtn.addEventListener('touchend', (e) => {
+      if (isEditingLayout) return;
       e.preventDefault();
       gameState.boostingInput = false;
     });
     mobileBoostBtn.addEventListener('mousedown', () => {
+      if (isEditingLayout) return;
       gameState.boostingInput = true;
     });
     mobileBoostBtn.addEventListener('mouseup', () => {
@@ -3337,7 +3653,12 @@
 
     const specialSkillBtn = document.getElementById('specialSkillBtn');
     specialSkillBtn.addEventListener('touchstart', (e) => {
+      if (isEditingLayout) return;
       e.preventDefault();
+      triggerPlayerShockwaveDash();
+    });
+    specialSkillBtn.addEventListener('click', () => {
+      if (isEditingLayout) return;
       triggerPlayerShockwaveDash();
     });
     specialSkillBtn.addEventListener('click', () => {
@@ -3383,12 +3704,70 @@
     document.getElementById('hudSoundBtn').addEventListener('click', () => {
       sound.init();
       const isOn = sound.toggle();
+      userSettings.soundEnabled = isOn;
       document.getElementById('soundOnIcon').classList.toggle('hidden', !isOn);
       document.getElementById('soundOffIcon').classList.toggle('hidden', isOn);
+      syncSettingsModalUI();
     });
 
     document.getElementById('hudSwapJoystickBtn').addEventListener('click', toggleJoystickSide);
     document.getElementById('menuJoystickToggleBtn').addEventListener('click', toggleJoystickSide);
+    document.getElementById('hudSettingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('menuSettingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
+    document.getElementById('saveSettingsDoneBtn').addEventListener('click', closeSettingsModal);
+
+    document.getElementById('settingSoundToggle').addEventListener('click', () => {
+      sound.init();
+      const isOn = sound.toggle();
+      userSettings.soundEnabled = isOn;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !isOn);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', isOn);
+      syncSettingsModalUI();
+    });
+
+    document.getElementById('settingVibrateToggle').addEventListener('click', () => {
+      userSettings.vibrationEnabled = !userSettings.vibrationEnabled;
+      if (userSettings.vibrationEnabled) triggerHaptic(35);
+      syncSettingsModalUI();
+    });
+
+    document.getElementById('settingJoyLeftBtn').addEventListener('click', () => {
+      gameState.joystickSide = 'left';
+      userSettings.customJoystickPos = null;
+      userSettings.customActionPos = null;
+      applyJoystickLayout();
+    });
+
+    document.getElementById('settingJoyRightBtn').addEventListener('click', () => {
+      gameState.joystickSide = 'right';
+      userSettings.customJoystickPos = null;
+      userSettings.customActionPos = null;
+      applyJoystickLayout();
+    });
+
+    document.getElementById('joySizeSlider').addEventListener('input', (e) => {
+      userSettings.joystickScale = Number(e.target.value) / 100;
+      applyJoystickLayout();
+    });
+
+    document.getElementById('btnSizeSlider').addEventListener('input', (e) => {
+      userSettings.buttonScale = Number(e.target.value) / 100;
+      applyJoystickLayout();
+    });
+
+    document.getElementById('customizeLayoutBtn').addEventListener('click', enterLayoutCustomizer);
+    document.getElementById('finishLayoutEditBtn').addEventListener('click', exitLayoutCustomizer);
+    document.getElementById('resetControlsBtn').addEventListener('click', () => {
+      gameState.joystickSide = 'left';
+      userSettings.joystickScale = 1.0;
+      userSettings.buttonScale = 1.0;
+      userSettings.customJoystickPos = null;
+      userSettings.customActionPos = null;
+      applyJoystickLayout();
+      showToast('↺ Controls Reset to Default');
+    });
+
     document.getElementById('hudFullscreenBtn').addEventListener('click', toggleFullscreenMode);
 
     document.getElementById('hudQualityBtn').addEventListener('click', () => {
@@ -3459,6 +3838,8 @@
       setupHairSelector();
       setupPerkSelector();
       setupVirtualJoystick();
+      setupDraggableControlDock(document.getElementById('joystickDock'), 'customJoystickPos');
+      setupDraggableControlDock(document.getElementById('actionButtonsDock'), 'customActionPos');
       applyJoystickLayout();
       setupPWA();
       buildPreviewWorm();
