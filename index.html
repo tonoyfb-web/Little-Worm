@@ -188,10 +188,10 @@
     </div>
 
     <!-- Fixed Virtual Joystick Dock -->
-    <div id="joystickDock" class="fixed bottom-3 left-3 w-28 h-28 sm:w-32 sm:h-32 pointer-events-auto flex items-center justify-center z-20" style="opacity: 0.85;">
-      <div id="joystickBase" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/10 border-2 border-white/30 shadow-inner flex items-center justify-center">
+    <div id="joystickDock" class="fixed bottom-3 left-3 w-32 h-32 sm:w-36 sm:h-36 pointer-events-auto flex items-center justify-center z-20" style="opacity: 0.85; touch-action: none;">
+      <div id="joystickBase" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white/10 border-2 border-white/30 shadow-inner flex items-center justify-center" style="touch-action: none;">
         <div class="w-10 h-10 rounded-full border border-white/15 pointer-events-none"></div>
-        <div id="joystickThumb" class="absolute w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-cyan-400 border-2 border-white shadow-lg pointer-events-none" style="transform: translate(0px, 0px);"></div>
+        <div id="joystickThumb" class="absolute w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-cyan-400 border-2 border-white shadow-lg pointer-events-none" style="transform: translate(0px, 0px);"></div>
       </div>
     </div>
 
@@ -789,15 +789,16 @@
 
     function setupControls() {
       const dock = document.getElementById('joystickDock');
+      const base = document.getElementById('joystickBase');
       const thumb = document.getElementById('joystickThumb');
       const dynVisual = document.getElementById('dynamicJoystickVisual');
       const dynThumb = document.getElementById('dynamicJoystickThumb');
 
-      let steerTouchId = null;
-      let boostTouchId = null;
+      let steerPointerId = null;
+      let boostPointerId = null;
       let originX = 0;
       let originY = 0;
-      const maxRadius = 42;
+      const maxRadius = 46;
 
       function updateStick(clientX, clientY) {
         const dx = clientX - originX;
@@ -811,140 +812,109 @@
         thumb.style.transform = `translate(${tx}px, ${ty}px)`;
         dynThumb.style.transform = `translate(${tx}px, ${ty}px)`;
 
-        if (dist > 6) {
+        if (dist > 4) {
           gameState.input.targetAngle = angle;
           gameState.input.active = true;
           gameState.input.mouseSteering = false;
+          if (gameState.player) {
+            gameState.player.targetAngle = angle;
+          }
         }
       }
 
       function resetStick() {
-        steerTouchId = null;
+        steerPointerId = null;
         gameState.input.active = false;
         dynVisual.classList.add('hidden');
         thumb.style.transform = 'translate(0px, 0px)';
         dynThumb.style.transform = 'translate(0px, 0px)';
       }
 
-      // First finger touch anywhere on screen creates the joystick; second finger touch activates Boost
-      canvas.addEventListener('touchstart', (e) => {
-        if (!gameState.running || isRepositioningLayout) return;
-        e.preventDefault();
-        for (let i = 0; i < e.changedTouches.length; i++) {
-          const t = e.changedTouches[i];
-          if (steerTouchId === null) {
-            steerTouchId = t.identifier;
-            if (userProfile.settings.joystickMode === 'fixed') {
-              const rect = dock.getBoundingClientRect();
-              originX = rect.left + rect.width / 2;
-              originY = rect.top + rect.height / 2;
-            } else {
-              originX = t.clientX;
-              originY = t.clientY;
-              dynVisual.style.left = originX + 'px';
-              dynVisual.style.top = originY + 'px';
-              dynVisual.classList.remove('hidden');
-            }
-            updateStick(t.clientX, t.clientY);
-          } else if (boostTouchId === null && t.identifier !== steerTouchId) {
-            boostTouchId = t.identifier;
-            gameState.input.boosting = true;
-          }
-        }
-      }, { passive: false });
-
-      window.addEventListener('touchmove', (e) => {
-        if (steerTouchId === null) return;
-        for (let i = 0; i < e.changedTouches.length; i++) {
-          const t = e.changedTouches[i];
-          if (t.identifier === steerTouchId) {
-            updateStick(t.clientX, t.clientY);
-            break;
-          }
-        }
-      }, { passive: true });
-
-      window.addEventListener('touchend', (e) => {
-        for (let i = 0; i < e.changedTouches.length; i++) {
-          const t = e.changedTouches[i];
-          if (t.identifier === steerTouchId) {
-            resetStick();
-          } else if (t.identifier === boostTouchId) {
-            boostTouchId = null;
-            gameState.input.boosting = false;
-          }
-        }
-      });
-
-      window.addEventListener('touchcancel', (e) => {
-        for (let i = 0; i < e.changedTouches.length; i++) {
-          const t = e.changedTouches[i];
-          if (t.identifier === steerTouchId) {
-            resetStick();
-          } else if (t.identifier === boostTouchId) {
-            boostTouchId = null;
-            gameState.input.boosting = false;
-          }
-        }
-      });
-
-      // Fixed joystick dock touch & mouse steering
-      dock.addEventListener('touchstart', (e) => {
+      // Unified Pointer Events on Fixed Joystick Dock (works for both Touch & Desktop Mouse)
+      dock.addEventListener('pointerdown', (e) => {
         if (!gameState.running || isRepositioningLayout) return;
         e.preventDefault();
         e.stopPropagation();
-        const t = e.changedTouches[0];
-        if (!t) return;
-        const rect = dock.getBoundingClientRect();
-        originX = rect.left + rect.width / 2;
-        originY = rect.top + rect.height / 2;
-        steerTouchId = t.identifier;
-        updateStick(t.clientX, t.clientY);
-      }, { passive: false });
+        if (steerPointerId !== null) return;
 
-      dock.addEventListener('mousedown', (e) => {
-        if (!gameState.running || isRepositioningLayout) return;
-        e.stopPropagation();
-        const rect = dock.getBoundingClientRect();
+        steerPointerId = e.pointerId;
+        try { dock.setPointerCapture(e.pointerId); } catch (_) {}
+
+        const rect = base.getBoundingClientRect();
         originX = rect.left + rect.width / 2;
         originY = rect.top + rect.height / 2;
-        steerTouchId = 'mouse';
         updateStick(e.clientX, e.clientY);
       });
 
-      window.addEventListener('mousemove', (e) => {
-        if (steerTouchId === 'mouse') {
+      // Unified Pointer Events on Canvas (Dynamic Floating Joystick + 2nd Finger Boost on Mobile, or Click-Drag Joystick on Desktop)
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!gameState.running || isRepositioningLayout) return;
+        e.preventDefault();
+
+        if (e.pointerType === 'mouse' && e.button === 2) {
+          triggerShockwaveDash();
+          return;
+        }
+
+        if (steerPointerId === null) {
+          steerPointerId = e.pointerId;
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+          if (userProfile.settings.joystickMode === 'fixed' && e.pointerType !== 'mouse') {
+            const rect = base.getBoundingClientRect();
+            originX = rect.left + rect.width / 2;
+            originY = rect.top + rect.height / 2;
+          } else {
+            originX = e.clientX;
+            originY = e.clientY;
+            dynVisual.style.left = originX + 'px';
+            dynVisual.style.top = originY + 'px';
+            dynVisual.classList.remove('hidden');
+          }
+          updateStick(e.clientX, e.clientY);
+        } else if (boostPointerId === null && e.pointerId !== steerPointerId) {
+          boostPointerId = e.pointerId;
+          gameState.input.boosting = true;
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (steerPointerId !== null && e.pointerId === steerPointerId) {
           updateStick(e.clientX, e.clientY);
         }
       });
 
-      window.addEventListener('mouseup', () => {
-        if (steerTouchId === 'mouse') {
+      function handlePointerEnd(e) {
+        if (e.pointerId === steerPointerId) {
           resetStick();
+        } else if (e.pointerId === boostPointerId) {
+          boostPointerId = null;
+          gameState.input.boosting = false;
         }
-      });
+      }
 
-      // Desktop Mouse & Keyboard Steering
-      canvas.addEventListener('mousemove', (e) => {
-        if (!gameState.running || steerTouchId !== null) return;
-        gameState.input.pointerX = e.clientX;
-        gameState.input.pointerY = e.clientY;
-        gameState.input.mouseSteering = true;
-      });
-      canvas.addEventListener('mousedown', (e) => {
-        if (!gameState.running) return;
-        if (e.button === 0) gameState.input.boosting = true;
-        if (e.button === 2) triggerShockwaveDash();
-      });
-      window.addEventListener('mouseup', () => {
-        gameState.input.boosting = false;
-      });
+      window.addEventListener('pointerup', handlePointerEnd);
+      window.addEventListener('pointercancel', handlePointerEnd);
       canvas.addEventListener('contextmenu', e => e.preventDefault());
 
+      // Keyboard Steering & Boost Alternatives (Arrow Keys / WASD + Space / E)
       window.addEventListener('keydown', (e) => {
-        if (!gameState.running) return;
+        if (!gameState.running || !gameState.player) return;
         if (e.code === 'Space' || e.code === 'ShiftLeft') gameState.input.boosting = true;
         if (e.code === 'KeyE') triggerShockwaveDash();
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+          gameState.input.targetAngle = -Math.PI / 2;
+          gameState.player.targetAngle = -Math.PI / 2;
+        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+          gameState.input.targetAngle = Math.PI / 2;
+          gameState.player.targetAngle = Math.PI / 2;
+        } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+          gameState.input.targetAngle = Math.PI;
+          gameState.player.targetAngle = Math.PI;
+        } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+          gameState.input.targetAngle = 0;
+          gameState.player.targetAngle = 0;
+        }
       });
       window.addEventListener('keyup', (e) => {
         if (e.code === 'Space' || e.code === 'ShiftLeft') gameState.input.boosting = false;
@@ -952,14 +922,12 @@
 
       // On-Screen Boost & Dash Buttons
       const boostBtn = document.getElementById('boostBtn');
-      boostBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); gameState.input.boosting = true; }, { passive: false });
-      boostBtn.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); gameState.input.boosting = false; }, { passive: false });
-      boostBtn.addEventListener('mousedown', () => { gameState.input.boosting = true; });
-      boostBtn.addEventListener('mouseup', () => { gameState.input.boosting = false; });
+      boostBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); gameState.input.boosting = true; });
+      boostBtn.addEventListener('pointerup', (e) => { e.preventDefault(); e.stopPropagation(); gameState.input.boosting = false; });
+      boostBtn.addEventListener('pointercancel', () => { gameState.input.boosting = false; });
 
       const dashBtn = document.getElementById('dashBtn');
-      dashBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); triggerShockwaveDash(); }, { passive: false });
-      dashBtn.addEventListener('click', () => triggerShockwaveDash());
+      dashBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); triggerShockwaveDash(); });
     }
 
     // =========================================================================
@@ -1651,10 +1619,8 @@
       if (w.timers.double > 0) w.timers.double = Math.max(0, w.timers.double - dt);
       if (w.timers.turbo > 0) w.timers.turbo = Math.max(0, w.timers.turbo - dt);
 
-      if (w.isPlayer && gameState.input.mouseSteering && !gameState.input.active) {
-        const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-        const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-        w.targetAngle = Math.atan2(gameState.input.pointerY - vh * 0.5, gameState.input.pointerX - vw * 0.5);
+      if (w.isPlayer) {
+        w.targetAngle = gameState.input.targetAngle;
       }
 
       let diff = w.targetAngle - w.angle;
