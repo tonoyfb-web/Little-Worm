@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Little Worm" />
   <title>Little Worm - Candy Arena & Team Play</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐛</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -22,16 +23,23 @@
       margin: 0;
       padding: 0;
       width: 100%;
+      height: 100vh;
       height: 100dvh;
       overflow: hidden;
       background: #13092b;
-      font-family: 'Nunito', sans-serif;
+      color: #ffffff;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
       touch-action: none;
+    }
+    .hidden {
+      display: none !important;
     }
     h1, h2, h3, .game-font {
       font-family: 'Fredoka', cursive, sans-serif;
     }
     canvas#gameCanvas {
+      position: fixed;
+      inset: 0;
       display: block;
       width: 100%;
       height: 100%;
@@ -114,7 +122,12 @@
 
       <!-- Score & Quick Buttons -->
       <div class="flex flex-col gap-1">
-          <!-- Score & Quick Buttons -->
+        <div class="glass-hud rounded-xl px-2.5 py-1 flex items-center gap-2.5">
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-amber-300 font-bold leading-none">Score</div>
+            <div id="hudScore" class="game-font text-xs sm:text-sm font-bold text-white leading-tight">200</div>
+          </div>
+          <div class="h-5 w-px bg-white/15"></div>
           <div>
             <div class="text-[9px] uppercase tracking-wider text-cyan-300 font-bold leading-none">Rank</div>
             <div id="hudRank" class="game-font text-xs sm:text-sm font-bold text-white leading-tight">#1</div>
@@ -587,19 +600,23 @@
       }
     };
 
+    function cloneDefaultProfile() {
+      return JSON.parse(JSON.stringify(defaultProfile));
+    }
+
     function loadUserProfile() {
       try {
         const raw = localStorage.getItem('littleWormProfile_v2');
-        if (!raw) return structuredClone(defaultProfile);
+        if (!raw) return cloneDefaultProfile();
         const parsed = JSON.parse(raw);
         return {
-          ...structuredClone(defaultProfile),
+          ...cloneDefaultProfile(),
           ...parsed,
           unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : [...defaultProfile.unlocked],
           settings: { ...defaultProfile.settings, ...(parsed.settings || {}) }
         };
       } catch (e) {
-        return structuredClone(defaultProfile);
+        return cloneDefaultProfile();
       }
     }
 
@@ -738,13 +755,9 @@
       // Balanced Red / Blue team assignment in Team Play
       let team = null;
       if (gameState.mode === 'team') {
-        let redCount = 0;
-        let blueCount = 0;
-        for (const w of [gameState.player, ...gameState.bots]) {
-          if (!w || !w.alive) continue;
-          if (w.team === 'red') redCount++;
-          else if (w.team === 'blue') blueCount++;
-        }
+        const allActive = [gameState.player, ...gameState.bots].filter(w => w && w.alive);
+        const redCount = allActive.filter(w => w.team === 'red').length;
+        const blueCount = allActive.filter(w => w.team === 'blue').length;
         team = redCount <= blueCount ? 'red' : 'blue';
       }
 
@@ -754,7 +767,7 @@
       if (roll > 0.88) startPts = 850 + Math.floor(Math.random() * 950);
       else if (roll > 0.55) startPts = 360 + Math.floor(Math.random() * 420);
 
-      const bot = createWorm({
+      return createWorm({
         id: 'bot_' + index + '_' + Math.random().toString(36).slice(2, 6),
         name: BOT_NAMES[index % BOT_NAMES.length] + (index >= BOT_NAMES.length ? ' ' + (index + 1) : ''),
         isPlayer: false,
@@ -766,1365 +779,6 @@
         points: startPts,
         aggressiveHunt: (index % 10) === 0, // ~10% of bots actively hunt for kills
         huntTargetId: null
-      });
-      return bot;
-    }
-
-    let audioCtx = null;
-    function playTone(freq, type = 'sine', duration = 0.08, vol = 0.06) {
-      if (!userProfile.settings.sound) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {}
-    }
-
-    function triggerHaptic(ms = 20) {
-      if (!userProfile.settings.vibration) return;
-      try {
-        if (navigator.vibrate) navigator.vibrate(ms);
-      } catch (e) {}
-    }
-
-    let toastTimeout = null;
-    function showToast(msg) {
-      const el = document.getElementById('toastBanner');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        el.classList.add('hidden');
-      }, 2400);
-    }
-
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const minimapCanvas = document.getElementById('minimapCanvas');
-    const minimapCtx = minimapCanvas.getContext('2d');
-    const previewCanvas = document.getElementById('skinPreviewCanvas');
-    const previewCtx = previewCanvas.getContext('2d');
-    const wardrobePreviewCanvas = document.getElementById('wardrobePreviewCanvas');
-    const wardrobePreviewCtx = wardrobePreviewCanvas.getContext('2d');
-
-    const perfProfile = {
-      mode: 'auto',
-      isLowEnd: false,
-      lowFpsStreak: 0
-    };
-
-    function detectDevicePerformance() {
-      const cores = navigator.hardwareConcurrency || 4;
-      const mem = navigator.deviceMemory || 4;
-      perfProfile.isLowEnd = cores <= 4 || mem <= 2;
-    }
-
-    function resizeCanvas() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const useLite = perfProfile.mode === 'lite' || (perfProfile.mode === 'auto' && perfProfile.isLowEnd);
-      const dpr = Math.min(window.devicePixelRatio || 1, useLite ? 1.25 : 2);
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
-
-    // =========================================================================
-    // 5. SWEETS, POTIONS & DEATH ORBS
-    // =========================================================================
-    const FOOD_TYPES = [
-      { emoji: '🍩', value: 7, radius: 11, glow: '#f472b6' },
-      { emoji: '🧁', value: 8, radius: 11, glow: '#c084fc' },
-      { emoji: '🍓', value: 6, radius: 10, glow: '#fb7185' },
-      { emoji: '🍬', value: 5, radius: 9, glow: '#38bdf8' },
-      { emoji: '🍭', value: 9, radius: 12, glow: '#fbbf24' },
-      { emoji: '🍪', value: 7, radius: 10, glow: '#f59e0b' }
-    ];
-    const ORB_COLORS = ['#ff4d8d', '#00f5d4', '#fee440', '#9b5de5', '#00bbf9', '#fb5607', '#4ade80'];
-
-    function spawnFoodItem(x = null, y = null, customVal = null, customColor = null) {
-      if (x === null || y === null) {
-        const a = Math.random() * Math.PI * 2;
-        const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - 120);
-        x = Math.cos(a) * r;
-        y = Math.sin(a) * r;
-      }
-      const isCandy = customVal !== null || Math.random() < 0.34;
-      if (isCandy && customVal === null) {
-        const t = FOOD_TYPES[Math.floor(Math.random() * FOOD_TYPES.length)];
-        return {
-          x, y,
-          isEmoji: true,
-          emoji: t.emoji,
-          value: t.value,
-          radius: t.radius,
-          color: t.glow,
-          phase: Math.random() * Math.PI * 2
-        };
-      }
-      const val = customVal || (3 + Math.floor(Math.random() * 4));
-      return {
-        x, y,
-        isEmoji: false,
-        value: val,
-        radius: Math.min(16, 6 + val * 0.45),
-        color: customColor || ORB_COLORS[Math.floor(Math.random() * ORB_COLORS.length)],
-        phase: Math.random() * Math.PI * 2
-      };
-    }
-
-    const POTION_TYPES = [
-      { type: 'magnet', icon: '🧲', color: '#ec4899', label: 'Magnet' },
-      { type: 'double', icon: '✨', color: '#f59e0b', label: '2x Growth' },
-      { type: 'turbo',  icon: '⚡', color: '#06b6d4', label: 'Turbo Speed' }
-    ];
-
-    function spawnPotionItem() {
-      const a = Math.random() * Math.PI * 2;
-      const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - 250);
-      const p = POTION_TYPES[Math.floor(Math.random() * POTION_TYPES.length)];
-      return {
-        x: Math.cos(a) * r,
-        y: Math.sin(a) * r,
-        ...p,
-        radius: 17,
-        phase: Math.random() * Math.PI * 2
-      };
-    }
-
-    // =========================================================================
-    // 6. START MATCH, SHOCKWAVE DASH & GAME OVER FLOW
-    // =========================================================================
-    function startGame() {
-      const enteredName = document.getElementById('playerNameInput').value.trim();
-      userProfile.name = enteredName || (userProfile.googleUser ? userProfile.googleUser.name : 'Little Worm');
-      saveUserProfile();
-
-      gameState.mode = userProfile.gameMode;
-      gameState.bots = [];
-      gameState.foods = [];
-      gameState.potions = [];
-      gameState.particles = [];
-      gameState.floatingTexts = [];
-      gameState.bestRank = 100;
-
-      // Spawn Player at 200 Points in safe open space
-      const playerTeam = gameState.mode === 'team' ? 'blue' : null;
-      gameState.player = createWorm({
-        id: 'player_local',
-        name: userProfile.name,
-        isPlayer: true,
-        team: playerTeam,
-        skinId: userProfile.equippedSkin,
-        eyeId: userProfile.equippedEye,
-        maskId: userProfile.equippedMask,
-        hatId: userProfile.equippedHat,
-        points: INITIAL_WORM_POINTS
-      });
-
-      // Apply Starting Superpower Perk (No invincibility power)
-      const perk = userProfile.selectedPerk;
-      if (perk === 'perk_magnet') gameState.player.timers.magnet = 18;
-      else if (perk === 'perk_double') gameState.player.timers.double = 16;
-      else if (perk === 'perk_turbo') gameState.player.timers.turbo = 18;
-      else if (perk === 'perk_dashboost') gameState.player.dashCooldown = 0;
-      else if (perk === 'perk_turbo') gameState.player.timers.turbo = 18;
-
-      // Populate up to 100 total worms in the expanded 4x arena
-      const botCount = MAX_ARENA_PLAYERS - 1;
-      for (let i = 0; i < botCount; i++) {
-        gameState.bots.push(spawnBot(i));
-      }
-
-      // Populate rich candy field
-      for (let i = 0; i < 950; i++) {
-        gameState.foods.push(spawnFoodItem());
-      }
-      for (let i = 0; i < 24; i++) {
-        gameState.potions.push(spawnPotionItem());
-      }
-
-      gameState.camera.x = gameState.player.x;
-      gameState.camera.y = gameState.player.y;
-      gameState.camera.zoom = 0.9;
-      gameState.running = true;
-
-      document.getElementById('menuOverlay').classList.add('hidden');
-      document.getElementById('gameOverModal').classList.add('hidden');
-      document.getElementById('hudLayer').classList.remove('hidden');
-
-      const teamBanner = document.getElementById('teamScoreBanner');
-      if (gameState.mode === 'team') {
-        teamBanner.classList.remove('hidden');
-        showToast('⚔️ Joined BLUE TEAM! Avoid Red Team worms!');
-      } else {
-        teamBanner.classList.add('hidden');
-      }
-
-      applyJoystickLayout();
-      playTone(520, 'triangle', 0.14, 0.1);
-      triggerHaptic(25);
-    }
-
-    function triggerShockwaveDash() {
-      const p = gameState.player;
-      if (!p || !p.alive || p.dashCooldown > 0) return;
-      p.dashCooldown = userProfile.selectedPerk === 'perk_dashboost' ? 4.2 : 7.0;
-      p.timers.turbo = Math.max(p.timers.turbo, 1.8);
-      p.timers.magnet = Math.max(p.timers.magnet, 3.0);
-
-      // Forward surge (no invincibility)
-      p.x += Math.cos(p.angle) * 55;
-      p.y += Math.sin(p.angle) * 55;
-
-      for (let i = 0; i < 18; i++) {
-        const a = (Math.PI * 2 * i) / 18;
-        gameState.particles.push({
-          x: p.x,
-          y: p.y,
-          vx: Math.cos(a) * 260,
-          vy: Math.sin(a) * 260,
-          color: '#38bdf8',
-          life: 0.45
-        });
-      }
-      playTone(680, 'sawtooth', 0.16, 0.09);
-      triggerHaptic(35);
-    }
-
-    function handlePlayerDeath(reason) {
-      const p = gameState.player;
-      if (!p || !p.alive) return;
-      p.alive = false;
-      gameState.running = false;
-
-      dropWormLoot(p);
-      playTone(160, 'sawtooth', 0.35, 0.14);
-      triggerHaptic(80);
-
-      const finalPts = Math.floor(p.points);
-      const earnedWcoins = Math.max(5, Math.floor(finalPts / 8) + p.kills * 20);
-      const earnedXp = Math.max(20, Math.floor(finalPts / 6) + p.kills * 35);
-      userProfile.wcoins += earnedWcoins;
-      const leveledUp = grantPlayerXP(earnedXp);
-      saveUserProfile();
-      updateWalletUI();
-
-      document.getElementById('deathReasonText').textContent = reason + (leveledUp ? ` • Level Up! Lv.${userProfile.level} (+50 Wcoin)` : '');
-      document.getElementById('finalScoreStat').textContent = finalPts;
-      document.getElementById('finalRankStat').textContent = '#' + Math.min(gameState.bestRank, 100);
-      document.getElementById('finalXpStat').textContent = '+' + earnedXp;
-      document.getElementById('earnedCoinsStat').textContent = '+' + earnedWcoins;
-
-      document.getElementById('hudLayer').classList.add('hidden');
-      document.getElementById('gameOverModal').classList.remove('hidden');
-    }
-
-    function getXpForNextLevel(level) {
-      return 100 + (level - 1) * 45;
-    }
-
-    function grantPlayerXP(amount) {
-      userProfile.xp += amount;
-      let leveled = false;
-      while (userProfile.xp >= getXpForNextLevel(userProfile.level)) {
-        userProfile.xp -= getXpForNextLevel(userProfile.level);
-        userProfile.level += 1;
-        userProfile.wcoins += 50; // Level-up bonus Wcoins
-        leveled = true;
-      }
-      return leveled;
-    }
-
-    function dropWormLoot(worm) {
-      const skin = getSkinById(worm.skinId);
-      const totalLootPts = Math.max(40, worm.points * 0.55);
-      const dropStep = Math.max(1, Math.floor(worm.segments.length / 26));
-      const perOrb = Math.max(5, Math.round(totalLootPts / Math.max(1, Math.ceil(worm.segments.length / dropStep))));
-
-      for (let i = 0; i < worm.segments.length; i += dropStep) {
-        const seg = worm.segments[i];
-        const orb = spawnFoodItem(
-          seg.x + (Math.random() - 0.5) * 18,
-          seg.y + (Math.random() - 0.5) * 18,
-          perOrb,
-          skin.colors[i % skin.colors.length]
-        );
-        orb.ttl = 5 + Math.random() * 2; // Expiring death loot orbs (5-7s fade out)
-        gameState.foods.push(orb);
-      }
-
-      for (let i = 0; i < 14; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const spd = 80 + Math.random() * 190;
-        gameState.particles.push({
-          x: worm.x,
-          y: worm.y,
-          vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd,
-          color: skin.colors[i % skin.colors.length],
-          life: 0.55
-        });
-      }
-    }
-
-    function updateSimulation(dt) {
-      const p = gameState.player;
-      if (p && p.alive) {
-        if (p.dashCooldown > 0) p.dashCooldown = Math.max(0, p.dashCooldown - dt);
-
-        if (gameState.input.active) {
-          p.targetAngle = gameState.input.targetAngle;
-        } else if (gameState.input.mouseSteering) {
-          const dx = gameState.input.pointerX - window.innerWidth / 2;
-          const dy = gameState.input.pointerY - window.innerHeight / 2;
-          if (dx * dx + dy * dy > 36) {
-            p.targetAngle = Math.atan2(dy, dx);
-          }
-        }
-        p.boosting = Boolean(gameState.input.boosting);
-        updateWormMovement(p, dt);
-        consumeNearbyTreats(p);
-      }
-
-      // Maintain 100 total worms in arena
-      while (gameState.bots.length < MAX_ARENA_PLAYERS - 1) {
-        gameState.bots.push(spawnBot(nextBotIndex++));
-      }
-
-      const allWorms = [p, ...gameState.bots].filter(w => w && w.alive);
-      for (const bot of gameState.bots) {
-        if (!bot.alive) continue;
-        updateBotAI(bot, allWorms, dt);
-        updateWormMovement(bot, dt);
-        consumeNearbyTreats(bot);
-      }
-
-      handleCollisions(allWorms);
-
-      // Update expiring death loot TTLs & replenish ambient sweets
-      for (let i = gameState.foods.length - 1; i >= 0; i--) {
-        const f = gameState.foods[i];
-        if (typeof f.ttl === 'number') {
-          f.ttl -= dt;
-          if (f.ttl <= 0) {
-            gameState.foods.splice(i, 1);
-          }
-        }
-      }
-      while (gameState.foods.length < 950) {
-        gameState.foods.push(spawnFoodItem());
-      }
-      while (gameState.potions.length < 24) {
-        gameState.potions.push(spawnPotionItem());
-      }
-
-      // Update particles & floating texts
-      for (let i = gameState.particles.length - 1; i >= 0; i--) {
-        const pt = gameState.particles[i];
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.life -= dt;
-        if (pt.life <= 0) gameState.particles.splice(i, 1);
-      }
-      for (let i = gameState.floatingTexts.length - 1; i >= 0; i--) {
-        const ft = gameState.floatingTexts[i];
-        ft.y -= 36 * dt;
-        ft.life -= dt;
-        if (ft.life <= 0) gameState.floatingTexts.splice(i, 1);
-      }
-
-      // Rank worms, assign #1 King status & compute Team totals
-      const aliveWorms = [p, ...gameState.bots].filter(w => w && w.alive);
-      aliveWorms.sort((a, b) => b.points - a.points);
-      let redTotal = 0;
-      let blueTotal = 0;
-      aliveWorms.forEach((w, idx) => {
-        w.isKing = idx === 0;
-        if (w.team === 'red') redTotal += Math.floor(w.points);
-        else if (w.team === 'blue') blueTotal += Math.floor(w.points);
-        if (w.isPlayer) {
-          gameState.bestRank = Math.min(gameState.bestRank, idx + 1);
-        }
-      });
-
-      // Smooth camera follow & dynamic zoom
-      if (p && p.alive) {
-        const lerpRate = 1 - Math.exp(-11 * dt);
-        gameState.camera.x += (p.x - gameState.camera.x) * lerpRate;
-        gameState.camera.y += (p.y - gameState.camera.y) * lerpRate;
-        const targetZoom = Math.max(0.46, Math.min(0.95, 0.95 - Math.sqrt(Math.max(0, p.points - 200)) * 0.008));
-        gameState.camera.zoom += (targetZoom - gameState.camera.zoom) * (1 - Math.exp(-4 * dt));
-      }
-
-      syncHUD(aliveWorms, redTotal, blueTotal);
-    }
-
-    // =========================================================================
-    // 7. BOT AI, MOVEMENT, FOOD CONSUMPTION & COLLISIONS
-    // =========================================================================
-    function updateBotAI(bot, allWorms, dt) {
-      bot.aiTimer -= dt;
-      if (bot.aiTimer > 0) return;
-      bot.aiTimer = 0.14 + Math.random() * 0.14;
-
-      // Avoid arena outer boundary
-      const distFromCenter = Math.hypot(bot.x, bot.y);
-      if (distFromCenter > ARENA_RADIUS - 420) {
-        bot.targetAngle = Math.atan2(-bot.y, -bot.x);
-        bot.boosting = false;
-        return;
-      }
-
-      // Check nearby threats (10% aggressive bots take riskier cut-off angles)
-      let dangerAngle = null;
-      let closestDanger = bot.aggressiveHunt ? 140 : 230;
-
-      for (const other of allWorms) {
-        if (other === bot || !other.alive) continue;
-        if (gameState.mode === 'team' && bot.team && bot.team === other.team) continue;
-        if (Math.abs(other.x - bot.x) > 360 || Math.abs(other.y - bot.y) > 360) continue;
-
-        for (let i = 0; i < other.segments.length; i += 4) {
-          const seg = other.segments[i];
-          const dx = seg.x - bot.x;
-          const dy = seg.y - bot.y;
-          const d = Math.hypot(dx, dy);
-          if (d < closestDanger) {
-            closestDanger = d;
-            dangerAngle = Math.atan2(dy, dx);
-          }
-        }
-      }
-
-      if (dangerAngle !== null) {
-        bot.targetAngle = dangerAngle + Math.PI * 0.78;
-        bot.boosting = !bot.aggressiveHunt && bot.points > 240 && Math.random() < 0.35;
-        return;
-      }
-
-      // 10% aggressive bots actively hunt nearby rival heads to cut them off
-      if (bot.aggressiveHunt && bot.points > 220) {
-        let targetWorm = null;
-        let bestDist = 680;
-        for (const other of allWorms) {
-          if (other === bot || !other.alive) continue;
-          if (gameState.mode === 'team' && bot.team && bot.team === other.team) continue;
-          const d = Math.hypot(other.x - bot.x, other.y - bot.y);
-          if (d < bestDist) {
-            bestDist = d;
-            targetWorm = other;
-          }
-        }
-        if (targetWorm) {
-          const leadX = targetWorm.x + Math.cos(targetWorm.angle) * 140;
-          const leadY = targetWorm.y + Math.sin(targetWorm.angle) * 140;
-          bot.targetAngle = Math.atan2(leadY - bot.y, leadX - bot.x);
-          bot.boosting = bot.points > 250 && bestDist < 420;
-          return;
-        }
-      }
-
-      // Otherwise seek nearest food or potion
-      let bestFood = null;
-      let bestFoodDist = 520;
-      for (let i = 0; i < gameState.foods.length; i += 2) {
-        const f = gameState.foods[i];
-        const d = Math.hypot(f.x - bot.x, f.y - bot.y);
-        if (d < bestFoodDist) {
-          bestFoodDist = d;
-          bestFood = f;
-        }
-      }
-
-      if (bestFood) {
-        bot.targetAngle = Math.atan2(bestFood.y - bot.y, bestFood.x - bot.x);
-        bot.boosting = false;
-      } else if (Math.random() < 0.35) {
-        bot.targetAngle += (Math.random() - 0.5) * 1.1;
-        bot.boosting = false;
-      }
-    }
-
-    function updateWormMovement(w, dt) {
-      let diff = w.targetAngle - w.angle;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-
-      const turnSpeed = 5.4 * dt;
-      if (Math.abs(diff) <= turnSpeed) {
-        w.angle = w.targetAngle;
-      } else {
-        w.angle += Math.sign(diff) * turnSpeed;
-      }
-
-      const canBoost = w.boosting && w.points > 210;
-      if (w.isPlayer) {
-        w.boosting = canBoost;
-      }
-      if (canBoost) {
-        w.points = Math.max(200, w.points - 18 * dt);
-      }
-
-      const perkTurbo = w.timers.turbo > 0 ? 1.25 : 1.0;
-      const baseSpeed = 205 * perkTurbo;
-      const speed = canBoost ? baseSpeed * 1.58 : baseSpeed;
-
-      w.x += Math.cos(w.angle) * speed * dt;
-      w.y += Math.sin(w.angle) * speed * dt;
-
-      // Decrement active powerup timers
-      for (const key of Object.keys(w.timers)) {
-        if (w.timers[key] > 0) {
-          w.timers[key] = Math.max(0, w.timers[key] - dt);
-        }
-      }
-
-      const targetLen = getTargetSegmentCount(w.points);
-      while (w.segments.length < targetLen) {
-        const last = w.segments[w.segments.length - 1] || { x: w.x, y: w.y };
-        w.segments.push({ x: last.x, y: last.y });
-      }
-      while (w.segments.length > targetLen) {
-        w.segments.pop();
-      }
-
-      let prevX = w.x;
-      let prevY = w.y;
-      for (let i = 0; i < w.segments.length; i++) {
-        const seg = w.segments[i];
-        const dx = prevX - seg.x;
-        const dy = prevY - seg.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > SEGMENT_SPACING) {
-          const a = Math.atan2(dy, dx);
-          seg.x = prevX - Math.cos(a) * SEGMENT_SPACING;
-          seg.y = prevY - Math.sin(a) * SEGMENT_SPACING;
-        }
-        prevX = seg.x;
-        prevY = seg.y;
-      }
-    }
-
-    function consumeNearbyTreats(w) {
-      const headRadius = getWormThickness(w.points, w.isKing);
-      const magnetRange = w.timers.magnet > 0 ? headRadius + 185 : headRadius + 28;
-      const eatRange = headRadius + 14;
-      const mult = w.timers.double > 0 ? 2.4 : 1.35; // Generous growth multiplier
-
-      for (let i = gameState.foods.length - 1; i >= 0; i--) {
-        const f = gameState.foods[i];
-        const dx = w.x - f.x;
-        const dy = w.y - f.y;
-        if (Math.abs(dx) > magnetRange || Math.abs(dy) > magnetRange) continue;
-
-        const dist = Math.hypot(dx, dy);
-        if (dist < eatRange) {
-          const gained = f.value * mult;
-          w.points += gained;
-          gameState.foods.splice(i, 1);
-          if (w.isPlayer) {
-            playTone(440 + Math.min(350, w.points * 0.1), 'sine', 0.05, 0.04);
-          }
-        } else if (dist < magnetRange) {
-          f.x += (dx / dist) * 14;
-          f.y += (dy / dist) * 14;
-        }
-      }
-
-      // Potions
-      for (let i = gameState.potions.length - 1; i >= 0; i--) {
-        const pot = gameState.potions[i];
-        const dist = Math.hypot(w.x - pot.x, w.y - pot.y);
-        if (dist < eatRange + pot.radius) {
-          w.timers[pot.type] = 15;
-          w.points += 25;
-          gameState.potions.splice(i, 1);
-          if (w.isPlayer) {
-            playTone(720, 'triangle', 0.15, 0.1);
-            triggerHaptic(25);
-            gameState.floatingTexts.push({
-              x: w.x, y: w.y - 25,
-              text: pot.icon + ' ' + pot.label + '!',
-              color: pot.color,
-              life: 1.1
-            });
-          }
-        }
-      }
-    }
-
-    function handleCollisions(allWorms) {
-      for (const w of allWorms) {
-        if (!w.alive) continue;
-
-        // Arena outer wall check
-        if (Math.hypot(w.x, w.y) > ARENA_RADIUS - 14) {
-          if (w.isPlayer) {
-            handlePlayerDeath('You touched the Candy Arena laser border!');
-            return;
-          } else {
-            w.alive = false;
-            dropWormLoot(w);
-            continue;
-          }
-        }
-
-        const headR = getWormThickness(w.points, w.isKing) * 0.78;
-
-        for (const other of allWorms) {
-          if (other === w || !other.alive) continue;
-          // In Team Play, friendly teammates pass safely through each other!
-          if (gameState.mode === 'team' && w.team && w.team === other.team) continue;
-
-          // Quick bounding box filter
-          if (Math.abs(other.x - w.x) > 1600 || Math.abs(other.y - w.y) > 1600) continue;
-
-          const otherR = getWormThickness(other.points, other.isKing) * 0.8;
-          const hitDist = headR + otherR;
-          const hitDistSq = hitDist * hitDist;
-
-          for (let i = 2; i < other.segments.length; i += 2) {
-            const seg = other.segments[i];
-            const dx = w.x - seg.x;
-            const dy = w.y - seg.y;
-            if (dx * dx + dy * dy < hitDistSq) {
-              other.kills++;
-              other.points += Math.min(180, w.points * 0.2);
-              if (other.isPlayer) {
-                playTone(620, 'triangle', 0.16, 0.11);
-                triggerHaptic(35);
-                gameState.floatingTexts.push({
-                  x: other.x, y: other.y - 30,
-                  text: '💥 KO ' + w.name + '!',
-                  color: '#fbbf24',
-                  life: 1.2
-                });
-              }
-              if (w.isPlayer) {
-                handlePlayerDeath('You bumped into ' + other.name + '!');
-                return;
-              } else {
-                w.alive = false;
-                dropWormLoot(w);
-              }
-              break;
-            }
-          }
-          if (!w.alive) break;
-        }
-      }
-
-      // Remove dead bots
-      gameState.bots = gameState.bots.filter(b => b.alive);
-    }
-
-    // =========================================================================
-    // 8. RENDERING: ARENA, SWEETS, WORMS (FLAGS, TEAM BORDERS, MASKS, HATS)
-    // =========================================================================
-    function renderGame(timeSec) {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const cam = gameState.camera;
-
-      ctx.fillStyle = '#13092b';
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.save();
-      ctx.translate(w / 2, h / 2);
-      ctx.scale(cam.zoom, cam.zoom);
-      ctx.translate(-cam.x, -cam.y);
-
-      const halfW = (w / 2) / cam.zoom + 180;
-      const halfH = (h / 2) / cam.zoom + 180;
-      const minX = cam.x - halfW;
-      const maxX = cam.x + halfW;
-      const minY = cam.y - halfH;
-      const maxY = cam.y + halfH;
-
-      drawArenaFloor(minX, maxX, minY, maxY);
-      drawTreatsAndPotions(minX, maxX, minY, maxY, timeSec);
-
-      // Draw bots then player on top
-      for (const b of gameState.bots) {
-        if (!b.alive) continue;
-        if (Math.abs(b.x - cam.x) > halfW + 1400 || Math.abs(b.y - cam.y) > halfH + 1400) continue;
-        drawWorm(ctx, b, timeSec);
-      }
-      if (gameState.player && gameState.player.alive) {
-        drawWorm(ctx, gameState.player, timeSec);
-      }
-
-      drawParticlesAndTexts();
-      ctx.restore();
-    }
-
-    function drawArenaFloor(minX, maxX, minY, maxY) {
-      // Subtle candy hex/grid tiles inside visible viewport
-      const tileSize = 110;
-      const startX = Math.floor(Math.max(-ARENA_RADIUS, minX) / tileSize) * tileSize;
-      const endX = Math.min(ARENA_RADIUS, maxX);
-      const startY = Math.floor(Math.max(-ARENA_RADIUS, minY) / tileSize) * tileSize;
-      const endY = Math.min(ARENA_RADIUS, maxY);
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let x = startX; x <= endX; x += tileSize) {
-        ctx.moveTo(x, startY);
-        ctx.lineTo(x, endY);
-      }
-      for (let y = startY; y <= endY; y += tileSize) {
-        ctx.moveTo(startX, y);
-        ctx.lineTo(endX, y);
-      }
-      ctx.stroke();
-
-      // Glowing Candy Arena Border Ring
-      ctx.save();
-      ctx.strokeStyle = '#f43f5e';
-      ctx.lineWidth = 22;
-      ctx.beginPath();
-      ctx.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawTreatsAndPotions(minX, maxX, minY, maxY, timeSec) {
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      for (const f of gameState.foods) {
-        if (f.x < minX || f.x > maxX || f.y < minY || f.y > maxY) continue;
-        const pulse = 1 + Math.sin(timeSec * 4 + f.phase) * 0.1;
-        let alpha = 1;
-        if (typeof f.ttl === 'number') {
-          alpha = Math.max(0, Math.min(1, f.ttl / 1.5));
-        }
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        if (f.isEmoji) {
-          ctx.font = `${Math.round(f.radius * 2 * pulse)}px sans-serif`;
-          ctx.fillText(f.emoji, f.x, f.y);
-        } else {
-          ctx.fillStyle = f.color;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.radius * pulse, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,0.55)';
-          ctx.beginPath();
-          ctx.arc(f.x - f.radius * 0.28, f.y - f.radius * 0.28, f.radius * 0.32, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      for (const pot of gameState.potions) {
-        if (pot.x < minX || pot.x > maxX || pot.y < minY || pot.y > maxY) continue;
-        const bob = Math.sin(timeSec * 3.5 + pot.phase) * 4;
-        ctx.fillStyle = pot.color + '44';
-        ctx.beginPath();
-        ctx.arc(pot.x, pot.y + bob, pot.radius + 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.font = '24px sans-serif';
-        ctx.fillText(pot.icon, pot.x, pot.y + bob);
-      }
-    }
-
-    function drawWorm(targetCtx, w, timeSec) {
-      const skin = getSkinById(w.skinId);
-      const radius = getWormThickness(w.points, w.isKing);
-      const useLite = perfProfile.mode === 'lite' || (perfProfile.mode === 'auto' && perfProfile.isLowEnd);
-      const step = useLite ? 2 : 1;
-
-      // Team Play Glowing Outer Border (Red or Blue)
-      if (w.team === 'red' || w.team === 'blue') {
-        targetCtx.save();
-        targetCtx.strokeStyle = w.team === 'red' ? 'rgba(244, 63, 94, 0.72)' : 'rgba(14, 165, 233, 0.78)';
-        targetCtx.lineWidth = radius * 2.38;
-        targetCtx.lineCap = 'round';
-        targetCtx.lineJoin = 'round';
-        targetCtx.beginPath();
-        targetCtx.moveTo(w.x, w.y);
-        for (let i = 0; i < w.segments.length; i += 3) {
-          targetCtx.lineTo(w.segments[i].x, w.segments[i].y);
-        }
-        targetCtx.stroke();
-        targetCtx.restore();
-      }
-
-      // Draw Body Segments from tail to head
-      for (let i = w.segments.length - 1; i >= 0; i -= step) {
-        const seg = w.segments[i];
-        const taper = i > w.segments.length - 10 ? 0.65 + ((w.segments.length - i) / 10) * 0.35 : 1;
-        const r = radius * taper;
-        const colorIdx = Math.floor(i / 4) % skin.colors.length;
-        targetCtx.fillStyle = skin.colors[colorIdx];
-        targetCtx.beginPath();
-        targetCtx.arc(seg.x, seg.y, r, 0, Math.PI * 2);
-        targetCtx.fill();
-
-        // Country Flag Center Emblem on Bangladesh/Japan/Brazil/Argentina
-        if (skin.id === 'flag_bd' && i % 14 === 5) {
-          targetCtx.fillStyle = '#f42a41';
-          targetCtx.beginPath();
-          targetCtx.arc(seg.x, seg.y, r * 0.55, 0, Math.PI * 2);
-          targetCtx.fill();
-        } else if (skin.id === 'flag_jp' && i % 14 === 5) {
-          targetCtx.fillStyle = '#bc002d';
-          targetCtx.beginPath();
-          targetCtx.arc(seg.x, seg.y, r * 0.52, 0, Math.PI * 2);
-          targetCtx.fill();
-        }
-
-        // Specular 3D Highlight
-        if (!useLite && i % 2 === 0) {
-          targetCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-          targetCtx.beginPath();
-          targetCtx.arc(seg.x - r * 0.28, seg.y - r * 0.3, r * 0.36, 0, Math.PI * 2);
-          targetCtx.fill();
-        }
-      }
-
-      // Draw Head
-      targetCtx.fillStyle = skin.colors[0];
-      targetCtx.beginPath();
-      targetCtx.arc(w.x, w.y, radius * 1.06, 0, Math.PI * 2);
-      targetCtx.fill();
-
-      // Draw Eyes, Mask & Hat
-      drawWormFaceAndCosmetics(targetCtx, w, radius);
-
-      // Nameplate & #1 King Crown Tag
-      if (w.name) {
-        targetCtx.save();
-        targetCtx.font = '800 13px Nunito, sans-serif';
-        targetCtx.textAlign = 'center';
-        const label = (w.isKing ? '👑 ' : '') + w.name;
-        targetCtx.fillStyle = 'rgba(0,0,0,0.55)';
-        targetCtx.fillText(label, w.x + 1, w.y - radius - 15);
-        targetCtx.fillStyle = w.isKing ? '#fde047' : (w.team === 'red' ? '#fda4af' : (w.team === 'blue' ? '#7dd3fc' : '#ffffff'));
-        targetCtx.fillText(label, w.x, w.y - radius - 16);
-        targetCtx.restore();
-      }
-    }
-
-    function drawWormFaceAndCosmetics(targetCtx, w, radius) {
-      targetCtx.save();
-      targetCtx.translate(w.x, w.y);
-      targetCtx.rotate(w.angle);
-
-      const eyeOffsetX = radius * 0.44;
-      const eyeOffsetY = radius * 0.42;
-      const eyeR = radius * 0.32;
-
-      // 1. Eyes
-      if (w.eyeId === 'eye_cyclops') {
-        targetCtx.fillStyle = '#ffffff';
-        targetCtx.beginPath();
-        targetCtx.arc(eyeOffsetX + 2, 0, eyeR * 1.45, 0, Math.PI * 2);
-        targetCtx.fill();
-        targetCtx.fillStyle = '#0f172a';
-        targetCtx.beginPath();
-        targetCtx.arc(eyeOffsetX + 5, 0, eyeR * 0.72, 0, Math.PI * 2);
-        targetCtx.fill();
-      } else {
-        for (const side of [-1, 1]) {
-          const ey = side * eyeOffsetY;
-          targetCtx.fillStyle = '#ffffff';
-          targetCtx.beginPath();
-          targetCtx.arc(eyeOffsetX, ey, eyeR, 0, Math.PI * 2);
-          targetCtx.fill();
-
-          if (w.eyeId === 'eye_heart') {
-            targetCtx.fillStyle = '#f43f5e';
-            targetCtx.beginPath();
-            targetCtx.arc(eyeOffsetX + 2, ey, eyeR * 0.58, 0, Math.PI * 2);
-            targetCtx.fill();
-          } else if (w.eyeId === 'eye_starry') {
-            targetCtx.fillStyle = '#f59e0b';
-            targetCtx.beginPath();
-            targetCtx.arc(eyeOffsetX + 2, ey, eyeR * 0.58, 0, Math.PI * 2);
-            targetCtx.fill();
-          } else {
-            const pupilShift = w.eyeId === 'eye_goofy' ? side * 2.5 : 0;
-            targetCtx.fillStyle = '#0f172a';
-            targetCtx.beginPath();
-            targetCtx.arc(eyeOffsetX + eyeR * 0.32, ey + pupilShift, eyeR * 0.52, 0, Math.PI * 2);
-            targetCtx.fill();
-          }
-
-          if (w.eyeId === 'eye_fierce') {
-            targetCtx.strokeStyle = '#0f172a';
-            targetCtx.lineWidth = 3;
-            targetCtx.beginPath();
-            targetCtx.moveTo(eyeOffsetX + eyeR * 0.8, ey - side * eyeR * 0.3);
-            targetCtx.lineTo(eyeOffsetX - eyeR * 0.5, ey - side * eyeR * 1.1);
-            targetCtx.stroke();
-          }
-        }
-      }
-
-      // 2. Masks
-      if (w.maskId === 'mask_shades') {
-        targetCtx.fillStyle = '#090d16';
-        targetCtx.fillRect(eyeOffsetX - eyeR * 0.5, -eyeOffsetY - eyeR * 0.9, eyeR * 1.3, eyeR * 1.8);
-        targetCtx.fillRect(eyeOffsetX - eyeR * 0.5, eyeOffsetY - eyeR * 0.9, eyeR * 1.3, eyeR * 1.8);
-        targetCtx.fillRect(eyeOffsetX, -eyeOffsetY, 3, eyeOffsetY * 2);
-      } else if (w.maskId === 'mask_ninja') {
-        targetCtx.fillStyle = '#1e1b4b';
-        targetCtx.beginPath();
-        targetCtx.arc(0, 0, radius * 1.07, -Math.PI * 0.72, Math.PI * 0.72);
-        targetCtx.fill();
-      } else if (w.maskId === 'mask_hero') {
-        targetCtx.fillStyle = '#e11d48';
-        targetCtx.fillRect(eyeOffsetX - eyeR * 0.4, -eyeOffsetY - eyeR, eyeR * 1.1, (eyeOffsetY + eyeR) * 2);
-      } else if (w.maskId === 'mask_cyber') {
-        targetCtx.fillStyle = '#06b6d4';
-        targetCtx.fillRect(eyeOffsetX - 2, -eyeOffsetY - eyeR * 0.8, eyeR * 1.1, (eyeOffsetY + eyeR * 0.8) * 2);
-      } else if (w.maskId === 'mask_clown') {
-        targetCtx.fillStyle = '#ef4444';
-        targetCtx.beginPath();
-        targetCtx.arc(radius * 0.92, 0, radius * 0.32, 0, Math.PI * 2);
-        targetCtx.fill();
-      }
-
-      // 3. Hats (drawn at back/top of head)
-      if (w.hatId === 'hat_crown' || w.isKing) {
-        targetCtx.fillStyle = '#facc15';
-        targetCtx.beginPath();
-        targetCtx.moveTo(-radius * 0.2, -radius * 0.55);
-        targetCtx.lineTo(-radius * 0.85, -radius * 0.75);
-        targetCtx.lineTo(-radius * 0.65, -radius * 0.2);
-        targetCtx.lineTo(-radius * 0.95, 0);
-        targetCtx.lineTo(-radius * 0.65, radius * 0.2);
-        targetCtx.lineTo(-radius * 0.85, radius * 0.75);
-        targetCtx.lineTo(-radius * 0.2, radius * 0.55);
-        targetCtx.closePath();
-        targetCtx.fill();
-      } else if (w.hatId === 'hat_cap') {
-        targetCtx.fillStyle = '#2563eb';
-        targetCtx.beginPath();
-        targetCtx.arc(-radius * 0.15, 0, radius * 0.85, Math.PI * 0.5, Math.PI * 1.5);
-        targetCtx.fill();
-      } else if (w.hatId === 'hat_bow') {
-        targetCtx.fillStyle = '#ec4899';
-        targetCtx.beginPath();
-        targetCtx.arc(-radius * 0.45, -radius * 0.35, radius * 0.32, 0, Math.PI * 2);
-        targetCtx.arc(-radius * 0.45, radius * 0.35, radius * 0.32, 0, Math.PI * 2);
-        targetCtx.fill();
-      } else if (w.hatId === 'hat_halo') {
-        targetCtx.strokeStyle = '#fde047';
-        targetCtx.lineWidth = 3.5;
-        targetCtx.beginPath();
-        targetCtx.ellipse(-radius * 0.6, 0, radius * 0.25, radius * 0.65, 0, 0, Math.PI * 2);
-        targetCtx.stroke();
-      } else if (w.hatId === 'hat_horns') {
-        targetCtx.fillStyle = '#dc2626';
-        for (const side of [-1, 1]) {
-          targetCtx.beginPath();
-          targetCtx.moveTo(-radius * 0.1, side * radius * 0.5);
-          targetCtx.lineTo(-radius * 0.75, side * radius * 0.95);
-          targetCtx.lineTo(-radius * 0.45, side * radius * 0.35);
-          targetCtx.fill();
-        }
-      }
-
-      targetCtx.restore();
-    }
-
-    function drawParticlesAndTexts() {
-      for (const pt of gameState.particles) {
-        ctx.fillStyle = pt.color;
-        ctx.globalAlpha = Math.max(0, pt.life * 2);
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      ctx.font = '800 15px Fredoka, sans-serif';
-      ctx.textAlign = 'center';
-      for (const ft of gameState.floatingTexts) {
-        ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, ft.x, ft.y);
-      }
-    }
-
-    // =========================================================================
-    // 9. HUD, TOP-RIGHT LEADERBOARD & TOP-LEFT MINIMAP
-    // =========================================================================
-    function syncHUD(allWorms, redTotal, blueTotal) {
-      const p = gameState.player;
-      if (p && p.alive) {
-        document.getElementById('hudScore').textContent = Math.floor(p.points);
-        const myRank = allWorms.findIndex(w => w.isPlayer) + 1;
-        document.getElementById('hudRank').textContent = '#' + (myRank || 1);
-        document.getElementById('hudKills').textContent = p.kills;
-        document.getElementById('hudLevel').textContent = userProfile.level;
-
-        // Dash cooldown indicator
-        const dashLabel = document.getElementById('dashBtnLabel');
-        dashLabel.textContent = p.dashCooldown > 0 ? Math.ceil(p.dashCooldown) + 's' : 'Dash';
-
-        // Active powerup chips
-        const container = document.getElementById('activePowerupsContainer');
-        container.innerHTML = '';
-        const icons = { magnet: '🧲', double: '✨', turbo: '⚡' };
-        for (const [k, v] of Object.entries(p.timers)) {
-          if (v > 0.1 && icons[k]) {
-            const chip = document.createElement('span');
-            chip.className = 'glass-hud px-1.5 py-0.5 rounded text-[9px] font-extrabold text-amber-300';
-            chip.textContent = `${icons[k]} ${Math.ceil(v)}s`;
-            container.appendChild(chip);
-          }
-        }
-      }
-
-      if (gameState.mode === 'team') {
-        document.getElementById('redTeamScore').textContent = redTotal;
-        document.getElementById('blueTeamScore').textContent = blueTotal;
-      }
-
-      // Top-Right Compact Leaderboard (Top 5 on mobile, Top 7 on desktop)
-      const list = document.getElementById('leaderboardList');
-      const maxRows = window.innerWidth < 640 ? 5 : 7;
-      document.getElementById('arenaCountBadge').textContent = allWorms.length;
-      list.innerHTML = '';
-      for (let i = 0; i < Math.min(maxRows, allWorms.length); i++) {
-        const w = allWorms[i];
-        const li = document.createElement('li');
-        const teamDot = w.team === 'red' ? '🔴 ' : (w.team === 'blue' ? '🔵 ' : '');
-        li.className = `flex items-center justify-between gap-1 truncate ${w.isPlayer ? 'text-amber-300' : 'text-white/85'}`;
-        li.innerHTML = `<span class="truncate">${i + 1}. ${teamDot}${escapeHtml(w.name)}</span><span class="text-cyan-300 shrink-0">${Math.floor(w.points)}</span>`;
-        list.appendChild(li);
-      }
-
-      renderMinimap(allWorms);
-    }
-
-    function renderMinimap(allWorms) {
-      const mw = minimapCanvas.width;
-      const mh = minimapCanvas.height;
-      const cx = mw / 2;
-      const cy = mh / 2;
-      const r = cx - 4;
-
-      minimapCtx.clearRect(0, 0, mw, mh);
-      minimapCtx.fillStyle = 'rgba(15, 8, 36, 0.85)';
-      minimapCtx.beginPath();
-      minimapCtx.arc(cx, cy, r, 0, Math.PI * 2);
-      minimapCtx.fill();
-
-      minimapCtx.strokeStyle = 'rgba(244, 63, 94, 0.6)';
-      minimapCtx.lineWidth = 1.5;
-      minimapCtx.stroke();
-
-      for (const w of allWorms) {
-        if (!w.alive) continue;
-        const mx = cx + (w.x / ARENA_RADIUS) * r;
-        const my = cy + (w.y / ARENA_RADIUS) * r;
-        minimapCtx.fillStyle = w.isPlayer ? '#fde047' : (w.team === 'red' ? '#f43f5e' : (w.team === 'blue' ? '#38bdf8' : 'rgba(255,255,255,0.45)'));
-        minimapCtx.beginPath();
-        minimapCtx.arc(mx, my, w.isPlayer ? 3.2 : (w.isKing ? 2.5 : 1.4), 0, Math.PI * 2);
-        minimapCtx.fill();
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    // =========================================================================
-    // 10. WARDROBE PREVIEW-BEFORE-UNLOCK & SETTINGS / JOYSTICK CONTROLS
-    // =========================================================================
-    function updateWalletUI() {
-      document.getElementById('walletCoinsText').textContent = userProfile.wcoins;
-      const wardrobeCoinsEl = document.getElementById('wardrobeCoinsText');
-      if (wardrobeCoinsEl) wardrobeCoinsEl.textContent = userProfile.wcoins;
-
-      const reqXp = getXpForNextLevel(userProfile.level);
-      const pct = Math.max(0, Math.min(100, Math.round((userProfile.xp / reqXp) * 100)));
-      document.getElementById('menuLevelBadge').textContent = `Lv. ${userProfile.level}`;
-      document.getElementById('menuXpBarFill').style.width = pct + '%';
-      document.getElementById('menuXpText').textContent = `${Math.floor(userProfile.xp)}/${reqXp} XP`;
-
-      const skinName = getSkinById(userProfile.equippedSkin).name;
-      const hatName = (HAT_STYLES.find(h => h.id === userProfile.equippedHat) || HAT_STYLES[0]).name;
-      const summaryEl = document.getElementById('equippedSummaryText');
-      if (summaryEl) summaryEl.textContent = `${skinName} • ${hatName}`;
-
-      const authLabel = document.getElementById('googleAuthLabel');
-      if (userProfile.googleUser) {
-        authLabel.textContent = userProfile.googleUser.name.split(' ')[0];
-      } else {
-        authLabel.textContent = 'Google Login';
-      }
-      if (userProfile.name && !document.getElementById('playerNameInput').value) {
-        document.getElementById('playerNameInput').value = userProfile.name;
-      }
-    }
-
-    function selectCosmeticForPreview(category, item) {
-      const isUnlocked = item.price === 0 || userProfile.unlocked.includes(item.id);
-      if (category === 'skin') previewState.skinId = item.id;
-      else if (category === 'eye') previewState.eyeId = item.id;
-      else if (category === 'mask') previewState.maskId = item.id;
-      else if (category === 'hat') previewState.hatId = item.id;
-
-      document.getElementById('previewItemTitle').textContent = item.name;
-      const statusEl = document.getElementById('previewItemStatus');
-      const unlockBtn = document.getElementById('unlockPreviewItemBtn');
-
-      if (isUnlocked) {
-        if (category === 'skin') userProfile.equippedSkin = item.id;
-        else if (category === 'eye') userProfile.equippedEye = item.id;
-        else if (category === 'mask') userProfile.equippedMask = item.id;
-        else if (category === 'hat') userProfile.equippedHat = item.id;
-        saveUserProfile();
-        previewState.pendingUnlockItem = null;
-        statusEl.textContent = '✔ Equipped';
-        statusEl.className = 'text-[10px] font-bold text-emerald-300';
-        unlockBtn.classList.add('hidden');
-      } else {
-        previewState.pendingUnlockItem = { category, item };
-        statusEl.textContent = `🔒 Locked Preview (${item.price} Wcoin)`;
-        statusEl.className = 'text-[10px] font-bold text-amber-300';
-        document.getElementById('unlockPriceLabel').textContent = item.price;
-        unlockBtn.classList.remove('hidden');
-      }
-      renderAllWardrobeGrids();
-    }
-
-    function renderAllWardrobeGrids() {
-      buildGrid('flagsGrid', COUNTRY_FLAGS, 'skin', previewState.skinId);
-      buildGrid('skinsGrid', FUNNY_SKINS, 'skin', previewState.skinId);
-      buildGrid('eyesGrid', EYE_STYLES, 'eye', previewState.eyeId);
-      buildGrid('masksGrid', MASK_STYLES, 'mask', previewState.maskId);
-      buildGrid('hatsGrid', HAT_STYLES, 'hat', previewState.hatId);
-    }
-
-    function buildGrid(containerId, items, category, activeId) {
-      const grid = document.getElementById(containerId);
-      if (!grid) return;
-      grid.innerHTML = '';
-      for (const item of items) {
-        const unlocked = item.price === 0 || userProfile.unlocked.includes(item.id);
-        const isPreviewed = item.id === activeId;
-        const btn = document.createElement('button');
-        btn.className = `p-2 rounded-xl border text-center flex flex-col items-center justify-center transition ${
-          isPreviewed
-            ? 'border-amber-400 bg-amber-400/20 shadow'
-            : 'border-white/10 bg-white/5 hover:bg-white/10'
-        }`;
-
-        const badge = item.code || item.icon || '🎨';
-        const priceTag = unlocked
-          ? '<span class="text-[9px] font-extrabold text-emerald-300">OWNED</span>'
-          : `<span class="text-[9px] font-extrabold text-amber-300">🪙 ${item.price}</span>`;
-
-        btn.innerHTML = `
-          <div class="text-lg sm:text-xl leading-none mb-1">${badge}</div>
-          <div class="text-[10px] font-extrabold text-white truncate w-full">${item.name}</div>
-          ${priceTag}
-        `;
-        btn.addEventListener('click', () => {
-          selectCosmeticForPreview(category, item);
-          playTone(540, 'sine', 0.06, 0.05);
-        });
-        grid.appendChild(btn);
-      }
-    }
-
-    function setupPerkSelector() {
-      const grid = document.getElementById('perkSelectorGrid');
-      grid.innerHTML = '';
-      for (const perk of STARTING_PERKS) {
-        const selected = userProfile.selectedPerk === perk.id;
-        const btn = document.createElement('button');
-        btn.className = `p-2 rounded-xl border text-left transition ${
-          selected ? 'border-cyan-400 bg-cyan-400/20' : 'border-white/10 bg-white/5 hover:bg-white/10'
-        }`;
-        btn.innerHTML = `
-          <div class="text-xs font-extrabold text-white">${perk.icon} ${perk.name}</div>
-          <div class="text-[9px] text-purple-200/80">${perk.desc}</div>
-        `;
-        btn.addEventListener('click', () => {
-          userProfile.selectedPerk = perk.id;
-          saveUserProfile();
-          setupPerkSelector();
-          playTone(500, 'sine', 0.06, 0.05);
-        });
-        grid.appendChild(btn);
-      }
-    }
-
-    let previewWormObj = null;
-    function buildPreviewWorm() {
-      const segs = [];
-      for (let i = 0; i < 16; i++) {
-        segs.push({ x: 112 - i * 6, y: 29 });
-      }
-      previewWormObj = {
-        x: 112,
-        y: 29,
-        angle: 0,
-        points: 200,
-        isKing: false,
-        team: userProfile.gameMode === 'team' ? 'blue' : null,
-        skinId: previewState.skinId,
-        eyeId: previewState.eyeId,
-        maskId: previewState.maskId,
-        hatId: previewState.hatId,
-        segments: segs,
-        timers: { shield: 0 }
-      };
-    }
-
-    function renderSkinPreview(timeSec) {
-      if (!previewWormObj) buildPreviewWorm();
-      previewWormObj.skinId = previewState.skinId;
-      previewWormObj.eyeId = previewState.eyeId;
-      previewWormObj.maskId = previewState.maskId;
-      previewWormObj.hatId = previewState.hatId;
-      previewWormObj.team = userProfile.gameMode === 'team' ? 'blue' : null;
-
-      previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-      wardrobePreviewCtx.clearRect(0, 0, wardrobePreviewCanvas.width, wardrobePreviewCanvas.height);
-
-      for (let i = 0; i < previewWormObj.segments.length; i++) {
-        previewWormObj.segments[i].y = 29 + Math.sin(timeSec * 4 - i * 0.45) * 4.5;
-      }
-      previewWormObj.y = previewWormObj.segments[0].y;
-
-      previewCtx.save();
-      previewCtx.scale(0.56, 0.72);
-      drawWorm(previewCtx, previewWormObj, timeSec);
-      previewCtx.restore();
-
-      drawWorm(wardrobePreviewCtx, previewWormObj, timeSec);
-    }
-
-    // =========================================================================
-    // 11. FIXED & DYNAMIC MULTITOUCH JOYSTICK + CUSTOM POSITIONING
-    // =========================================================================
-    function applyJoystickLayout() {
-      const s = userProfile.settings;
-      const dock = document.getElementById('joystickDock');
-      const actionDock = document.getElementById('actionButtonsDock');
-
-      // Keep static joystick base hidden so first finger touch spawns the dynamic joystick cleanly
-      dock.classList.add('hidden');
-      actionDock.classList.add('hidden');
-
-      const scaleJ = s.joystickSize / 100;
-      const scaleA = s.actionSize / 100;
-      dock.style.transform = `scale(${scaleJ})`;
-      actionDock.style.transform = `scale(${scaleA})`;
-      dock.style.opacity = String(s.joystickOpacity / 100);
-
-      if (s.customJoystickPos) {
-        dock.style.left = s.customJoystickPos.x + 'px';
-        dock.style.top = s.customJoystickPos.y + 'px';
-        dock.style.right = 'auto';
-        dock.style.bottom = 'auto';
-      } else {
-        dock.style.top = 'auto';
-        dock.style.bottom = '12px';
-        if (s.joystickSide === 'right') {
-          dock.style.right = '12px';
-          dock.style.left = 'auto';
-        } else {
-          dock.style.left = '12px';
-          dock.style.right = 'auto';
-        }
-      }
-
-      if (s.customActionPos) {
-        actionDock.style.left = s.customActionPos.x + 'px';
-        actionDock.style.top = s.customActionPos.y + 'px';
-        actionDock.style.right = 'auto';
-        actionDock.style.bottom = 'auto';
-      } else {
-        actionDock.style.top = 'auto';
-        actionDock.style.bottom = '12px';
-        if (s.joystickSide === 'right') {
-          actionDock.style.left = '12px';
-          actionDock.style.right = 'auto';
-        } else {
-          actionDock.style.right = '12px';
-          actionDock.style.left = 'auto';
-        }
-      }
-
-      // Sync settings modal labels
-      document.getElementById('soundSettingState').textContent = s.sound ? 'ON' : 'OFF';
-      document.getElementById('soundSettingState').className = `px-2 py-0.5 rounded font-extrabold ${s.sound ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500 text-white'}`;
-      document.getElementById('vibSettingState').textContent = s.vibration ? 'ON' : 'OFF';
-      document.getElementById('vibSettingState').className = `px-2 py-0.5 rounded font-extrabold ${s.vibration ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500 text-white'}`;
-
-      document.getElementById('joySizeSlider').value = s.joystickSize;
-      document.getElementById('joySizeVal').textContent = s.joystickSize + '%';
-      document.getElementById('joyOpacitySlider').value = s.joystickOpacity;
-      document.getElementById('joyOpacityVal').textContent = s.joystickOpacity + '%';
-      document.getElementById('actionSizeSlider').value = s.actionSize;
-      document.getElementById('actionSizeVal').textContent = s.actionSize + '%';
-      document.getElementById('joySideText').textContent = s.joystickSide === 'left' ? 'Left' : 'Right';
-
-      const fixedBtn = document.getElementById('joyModeFixedBtn');
-      const dynBtn = document.getElementById('joyModeDynamicBtn');
-      if (s.joystickMode === 'fixed') {
-        fixedBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-cyan-400 bg-cyan-400/20 text-xs font-extrabold text-left';
-        dynBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-white/15 bg-white/5 text-xs font-extrabold text-left';
-      } else {
-        dynBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-cyan-400 bg-cyan-400/20 text-xs font-extrabold text-left';
-        fixedBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-white/15 bg-white/5 text-xs font-extrabold text-left';
-      }
-    }
-
-    let isRepositioningLayout = false;
-    function setupDraggableControlDock(el, storageKey) {
-      let dragging = false;
-      let offsetX = 0;
-      let offsetY = 0;
-
-      el.addEventListener('pointerdown', (e) => {
-        if (!isRepositioningLayout) return;
-        e.stopPropagation();
-        dragging = true;
-        const rect = el.getBoundingClientRect();
-        offsetX = e.clientX - rect.left;
-        offsetY = e.clientY - rect.top;
-        el.setPointerCapture(e.pointerId);
-      });
-
-      el.addEventListener('pointermove', (e) => {
-        if (!dragging || !isRepositioningLayout) return;
-        const x = Math.max(4, Math.min(window.innerWidth - 90, e.clientX - offsetX));
-        const y = Math.max(4, Math.min(window.innerHeight - 90, e.clientY - offsetY));
-        el.style.left = x + 'px';
-        el.style.top = y + 'px';
-        el.style.right = 'auto';
-        el.style.bottom = 'auto';
-        userProfile.settings[storageKey] = { x, y };
-      });
-
-      el.addEventListener('pointerup', () => {
-        if (dragging) {
-          dragging = false;
-          saveUserProfile();
-        }
       });
     }
 
@@ -2149,6 +803,7 @@
         const tx = Math.cos(angle) * clamped;
         const ty = Math.sin(angle) * clamped;
 
+        thumb.style.transform = `translate(${tx}px, ${ty}px)`;
         dynThumb.style.transform = `translate(${tx}px, ${ty}px)`;
 
         if (dist > 6) {
@@ -2162,6 +817,7 @@
         steerTouchId = null;
         gameState.input.active = false;
         dynVisual.classList.add('hidden');
+        thumb.style.transform = 'translate(0px, 0px)';
         dynThumb.style.transform = 'translate(0px, 0px)';
       }
 
@@ -2221,6 +877,27 @@
         }
       });
 
+      // Fixed joystick dock pointer/touch steering
+      dock.addEventListener('pointerdown', (e) => {
+        if (!gameState.running || isRepositioningLayout) return;
+        e.stopPropagation();
+        const rect = dock.getBoundingClientRect();
+        originX = rect.left + rect.width / 2;
+        originY = rect.top + rect.height / 2;
+        steerTouchId = e.pointerId;
+        dock.setPointerCapture(e.pointerId);
+        updateStick(e.clientX, e.clientY);
+      });
+
+      dock.addEventListener('pointermove', (e) => {
+        if (steerTouchId !== e.pointerId) return;
+        updateStick(e.clientX, e.clientY);
+      });
+
+      dock.addEventListener('pointerup', (e) => {
+        if (steerTouchId === e.pointerId) resetStick();
+      });
+
       // Desktop Mouse & Keyboard Steering
       canvas.addEventListener('mousemove', (e) => {
         if (!gameState.running) return;
@@ -2247,7 +924,7 @@
         if (e.code === 'Space' || e.code === 'ShiftLeft') gameState.input.boosting = false;
       });
 
-      // On-Screen Boost & Dash Buttons (if shown during layout positioning)
+      // On-Screen Boost & Dash Buttons
       const boostBtn = document.getElementById('boostBtn');
       boostBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); gameState.input.boosting = true; }, { passive: false });
       boostBtn.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); gameState.input.boosting = false; }, { passive: false });
@@ -2260,47 +937,1429 @@
     }
 
     // =========================================================================
-    // 12. UI EVENT BINDINGS & PWA SETUP
+    // 2. CANVAS, PERFORMANCE, AUDIO, HAPTICS & UI HELPERS
     // =========================================================================
-    let deferredInstallPrompt = null;
-    function setupPWA() {
-      // Dynamic Canvas PNG Icon + Web App Manifest
-      const iconCanvas = document.createElement('canvas');
-      iconCanvas.width = 192;
-      iconCanvas.height = 192;
-      const ic = iconCanvas.getContext('2d');
-      ic.fillStyle = '#1b0e3d';
-      ic.fillRect(0, 0, 192, 192);
-      ic.fillStyle = '#ff3e7f';
-      ic.beginPath();
-      ic.arc(96, 96, 62, 0, Math.PI * 2);
-      ic.fill();
-      ic.font = '84px sans-serif';
-      ic.textAlign = 'center';
-      ic.textBaseline = 'middle';
-      ic.fillText('🐛', 96, 98);
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const minimapCanvas = document.getElementById('minimapCanvas');
+    const minimapCtx = minimapCanvas.getContext('2d');
 
-      const iconUrl = iconCanvas.toDataURL('image/png');
-      const manifest = {
-        name: 'Little Worm',
-        short_name: 'Little Worm',
-        start_url: '.',
-        display: 'standalone',
-        orientation: 'landscape',
-        background_color: '#13092b',
-        theme_color: '#13092b',
-        icons: [{ src: iconUrl, sizes: '192x192', type: 'image/png' }]
+    const perfProfile = {
+      mode: 'auto',
+      isLowEnd: false,
+      lowFpsStreak: 0
+    };
+
+    let audioCtx = null;
+    let deferredInstallPrompt = null;
+    let isRepositioningLayout = false;
+
+    function detectDevicePerformance() {
+      const cores = navigator.hardwareConcurrency || 4;
+      const mem = navigator.deviceMemory || 4;
+      const ua = navigator.userAgent || '';
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+      perfProfile.isLowEnd = (isMobile && (cores <= 4 || mem <= 3));
+    }
+
+    function resizeCanvas() {
+      const vw = Math.max(300, (window.visualViewport ? window.visualViewport.width : window.innerWidth) || document.documentElement.clientWidth || 800);
+      const vh = Math.max(200, (window.visualViewport ? window.visualViewport.height : window.innerHeight) || document.documentElement.clientHeight || 600);
+      const maxDpr = perfProfile.mode === 'lite' ? 1 : (perfProfile.mode === 'high' ? 2 : (perfProfile.isLowEnd ? 1.15 : 1.75));
+      const dpr = Math.min(maxDpr, Math.max(1, window.devicePixelRatio || 1));
+
+      canvas.width = Math.max(1, Math.floor(vw * dpr));
+      canvas.height = Math.max(1, Math.floor(vh * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', resizeCanvas);
+    }
+
+    function playTone(freq = 440, type = 'sine', duration = 0.1, gainVal = 0.08) {
+      if (!userProfile.settings.sound) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function triggerHaptic(ms = 20) {
+      if (!userProfile.settings.vibration) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (e) {}
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function getXpForNextLevel(level) {
+      return 100 + (level - 1) * 60;
+    }
+
+    function awardPlayerXp(amount) {
+      if (amount <= 0) return;
+      userProfile.xp += amount;
+      let leveledUp = false;
+      while (userProfile.xp >= getXpForNextLevel(userProfile.level)) {
+        userProfile.xp -= getXpForNextLevel(userProfile.level);
+        userProfile.level += 1;
+        userProfile.wcoins += 35;
+        leveledUp = true;
+      }
+      saveUserProfile();
+      updateWalletUI();
+      if (leveledUp) {
+        playTone(680, 'triangle', 0.22, 0.12);
+        showToast(`🌟 Level Up! You reached Lv. ${userProfile.level} (+35 Wcoin)`);
+      }
+    }
+
+    function updateWalletUI() {
+      document.getElementById('walletCoinsText').textContent = userProfile.wcoins;
+      document.getElementById('wardrobeCoinsText').textContent = userProfile.wcoins;
+      document.getElementById('menuLevelBadge').textContent = `Lv. ${userProfile.level}`;
+
+      const neededXp = getXpForNextLevel(userProfile.level);
+      const pct = Math.max(0, Math.min(100, (userProfile.xp / neededXp) * 100));
+      document.getElementById('menuXpBarFill').style.width = `${pct}%`;
+      document.getElementById('menuXpText').textContent = `${userProfile.xp}/${neededXp} XP`;
+
+      const nameInput = document.getElementById('playerNameInput');
+      if (document.activeElement !== nameInput && userProfile.name) {
+        nameInput.value = userProfile.name;
+      }
+
+      const gLabel = document.getElementById('googleAuthLabel');
+      const gBtn = document.getElementById('googleAuthBtn');
+      if (userProfile.googleUser) {
+        gLabel.textContent = userProfile.googleUser.name;
+        gBtn.classList.remove('bg-white', 'text-slate-900');
+        gBtn.classList.add('bg-sky-400', 'text-slate-950');
+      } else {
+        gLabel.textContent = 'Google Login';
+        gBtn.classList.remove('bg-sky-400', 'text-slate-950');
+        gBtn.classList.add('bg-white', 'text-slate-900');
+      }
+
+      const skin = getSkinById(userProfile.equippedSkin);
+      document.getElementById('equippedSummaryText').textContent = `${skin.code || skin.icon || ''} ${skin.name}`;
+    }
+
+    // =========================================================================
+    // 3. WARDROBE, PREVIEW WORM & SETTINGS LAYOUT
+    // =========================================================================
+    function isUnlocked(id) {
+      return userProfile.unlocked.includes(id);
+    }
+
+    function selectCosmeticForPreview(category, item) {
+      previewState.pendingUnlockItem = null;
+      const unlockBtn = document.getElementById('unlockPreviewItemBtn');
+      const titleEl = document.getElementById('previewItemTitle');
+      const statusEl = document.getElementById('previewItemStatus');
+      const priceEl = document.getElementById('unlockPriceLabel');
+
+      titleEl.textContent = `${item.code || item.icon || ''} ${item.name}`;
+
+      if (category === 'skin') {
+        previewState.skinId = item.id;
+        if (isUnlocked(item.id)) {
+          userProfile.equippedSkin = item.id;
+          saveUserProfile();
+          statusEl.textContent = '✔ Equipped Skin';
+          statusEl.className = 'text-[10px] font-bold text-emerald-300';
+          unlockBtn.classList.add('hidden');
+        } else {
+          previewState.pendingUnlockItem = { category, item };
+          statusEl.textContent = '🔒 Previewing Locked Skin';
+          statusEl.className = 'text-[10px] font-bold text-amber-300';
+          priceEl.textContent = item.price;
+          unlockBtn.classList.remove('hidden');
+        }
+      } else if (category === 'eye') {
+        previewState.eyeId = item.id;
+        if (isUnlocked(item.id)) {
+          userProfile.equippedEye = item.id;
+          saveUserProfile();
+          statusEl.textContent = '✔ Equipped Eyes';
+          statusEl.className = 'text-[10px] font-bold text-emerald-300';
+          unlockBtn.classList.add('hidden');
+        } else {
+          previewState.pendingUnlockItem = { category, item };
+          statusEl.textContent = '🔒 Previewing Locked Eyes';
+          statusEl.className = 'text-[10px] font-bold text-amber-300';
+          priceEl.textContent = item.price;
+          unlockBtn.classList.remove('hidden');
+        }
+      } else if (category === 'mask') {
+        previewState.maskId = item.id;
+        if (isUnlocked(item.id)) {
+          userProfile.equippedMask = item.id;
+          saveUserProfile();
+          statusEl.textContent = '✔ Equipped Mask';
+          statusEl.className = 'text-[10px] font-bold text-emerald-300';
+          unlockBtn.classList.add('hidden');
+        } else {
+          previewState.pendingUnlockItem = { category, item };
+          statusEl.textContent = '🔒 Previewing Locked Mask';
+          statusEl.className = 'text-[10px] font-bold text-amber-300';
+          priceEl.textContent = item.price;
+          unlockBtn.classList.remove('hidden');
+        }
+      } else if (category === 'hat') {
+        previewState.hatId = item.id;
+        if (isUnlocked(item.id)) {
+          userProfile.equippedHat = item.id;
+          saveUserProfile();
+          statusEl.textContent = '✔ Equipped Hat';
+          statusEl.className = 'text-[10px] font-bold text-emerald-300';
+          unlockBtn.classList.add('hidden');
+        } else {
+          previewState.pendingUnlockItem = { category, item };
+          statusEl.textContent = '🔒 Previewing Locked Hat';
+          statusEl.className = 'text-[10px] font-bold text-amber-300';
+          priceEl.textContent = item.price;
+          unlockBtn.classList.remove('hidden');
+        }
+      }
+
+      updateWalletUI();
+      renderAllWardrobeGrids();
+    }
+
+    function buildCosmeticCard(item, category, isEquipped, unlocked) {
+      const btn = document.createElement('button');
+      const isPreviewed =
+        (category === 'skin' && previewState.skinId === item.id) ||
+        (category === 'eye' && previewState.eyeId === item.id) ||
+        (category === 'mask' && previewState.maskId === item.id) ||
+        (category === 'hat' && previewState.hatId === item.id);
+
+      btn.className = `p-2 rounded-xl border text-left transition flex flex-col justify-between gap-1 ${
+        isEquipped
+          ? 'border-emerald-400 bg-emerald-500/20'
+          : isPreviewed
+          ? 'border-amber-400 bg-amber-400/15'
+          : 'border-white/10 bg-white/5 hover:bg-white/10'
+      }`;
+
+      const badgeText = isEquipped ? '✔ Active' : unlocked ? 'Unlocked' : `🔒 ${item.price} 🪙`;
+      const badgeClass = isEquipped ? 'text-emerald-300' : unlocked ? 'text-cyan-300' : 'text-amber-300';
+
+      btn.innerHTML = `
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-base leading-none">${item.code || item.icon || '✨'}</span>
+          <span class="text-[9px] font-extrabold ${badgeClass}">${badgeText}</span>
+        </div>
+        <div class="text-[11px] font-extrabold text-white truncate">${item.name}</div>
+      `;
+
+      btn.addEventListener('click', () => {
+        playTone(540, 'sine', 0.06, 0.05);
+        selectCosmeticForPreview(category, item);
+      });
+      return btn;
+    }
+
+    function renderAllWardrobeGrids() {
+      const flagsGrid = document.getElementById('flagsGrid');
+      const skinsGrid = document.getElementById('skinsGrid');
+      const eyesGrid = document.getElementById('eyesGrid');
+      const masksGrid = document.getElementById('masksGrid');
+      const hatsGrid = document.getElementById('hatsGrid');
+
+      flagsGrid.innerHTML = '';
+      COUNTRY_FLAGS.forEach(item => {
+        flagsGrid.appendChild(buildCosmeticCard(item, 'skin', userProfile.equippedSkin === item.id, isUnlocked(item.id)));
+      });
+
+      skinsGrid.innerHTML = '';
+      FUNNY_SKINS.forEach(item => {
+        skinsGrid.appendChild(buildCosmeticCard(item, 'skin', userProfile.equippedSkin === item.id, isUnlocked(item.id)));
+      });
+
+      eyesGrid.innerHTML = '';
+      EYE_STYLES.forEach(item => {
+        eyesGrid.appendChild(buildCosmeticCard(item, 'eye', userProfile.equippedEye === item.id, isUnlocked(item.id)));
+      });
+
+      masksGrid.innerHTML = '';
+      MASK_STYLES.forEach(item => {
+        masksGrid.appendChild(buildCosmeticCard(item, 'mask', userProfile.equippedMask === item.id, isUnlocked(item.id)));
+      });
+
+      hatsGrid.innerHTML = '';
+      HAT_STYLES.forEach(item => {
+        hatsGrid.appendChild(buildCosmeticCard(item, 'hat', userProfile.equippedHat === item.id, isUnlocked(item.id)));
+      });
+    }
+
+    function setupPerkSelector() {
+      const grid = document.getElementById('perkSelectorGrid');
+      grid.innerHTML = '';
+      STARTING_PERKS.forEach(perk => {
+        const active = userProfile.selectedPerk === perk.id;
+        const btn = document.createElement('button');
+        btn.className = `btn-candy p-1.5 rounded-xl border text-left transition ${
+          active ? 'border-amber-400 bg-amber-400/20' : 'border-white/10 bg-white/5 hover:bg-white/10'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-1 text-[11px] font-extrabold text-white truncate">
+            <span>${perk.icon}</span>
+            <span class="truncate">${perk.name}</span>
+          </div>
+          <div class="text-[9px] text-purple-200/80 truncate">${perk.desc}</div>
+        `;
+        btn.addEventListener('click', () => {
+          userProfile.selectedPerk = perk.id;
+          saveUserProfile();
+          setupPerkSelector();
+          playTone(580, 'sine', 0.07, 0.05);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function buildPreviewWorm() {
+      previewState.skinId = userProfile.equippedSkin;
+      previewState.eyeId = userProfile.equippedEye;
+      previewState.maskId = userProfile.equippedMask;
+      previewState.hatId = userProfile.equippedHat;
+    }
+
+    function drawPreviewOnCanvas(targetCanvas, timeSec) {
+      if (!targetCanvas) return;
+      const pCtx = targetCanvas.getContext('2d');
+      const w = targetCanvas.width;
+      const h = targetCanvas.height;
+      pCtx.clearRect(0, 0, w, h);
+
+      const skin = getSkinById(previewState.skinId);
+      const colors = skin.colors || ['#ff3e7f', '#ff85a1'];
+      const segCount = 9;
+      const radius = Math.min(11, h * 0.22);
+      const startX = w * 0.68;
+      const baseY = h * 0.54;
+
+      for (let i = segCount - 1; i >= 0; i--) {
+        const sx = startX - i * (radius * 0.85);
+        const sy = baseY + Math.sin(timeSec * 4.5 - i * 0.65) * 4;
+        const r = i === 0 ? radius * 1.12 : radius * (1 - i * 0.045);
+
+        pCtx.beginPath();
+        pCtx.arc(sx, sy, Math.max(4, r), 0, Math.PI * 2);
+        pCtx.fillStyle = colors[i % colors.length];
+        pCtx.fill();
+        pCtx.lineWidth = 1.5;
+        pCtx.strokeStyle = 'rgba(255,255,255,0.35)';
+        pCtx.stroke();
+      }
+
+      const hx = startX;
+      const hy = baseY + Math.sin(timeSec * 4.5) * 4;
+      const hr = radius * 1.12;
+      drawHeadCosmetics(pCtx, hx, hy, 0, hr, previewState.eyeId, previewState.maskId, previewState.hatId);
+    }
+
+    function renderSkinPreview(timeSec) {
+      drawPreviewOnCanvas(document.getElementById('skinPreviewCanvas'), timeSec);
+      const wModal = document.getElementById('wardrobeModal');
+      if (wModal && !wModal.classList.contains('hidden')) {
+        drawPreviewOnCanvas(document.getElementById('wardrobePreviewCanvas'), timeSec);
+      }
+    }
+
+    function applyJoystickLayout() {
+      const s = userProfile.settings;
+      const dock = document.getElementById('joystickDock');
+      const actionDock = document.getElementById('actionButtonsDock');
+
+      const joyScale = (s.joystickSize || 100) / 100;
+      const actScale = (s.actionSize || 100) / 100;
+      const opacity = Math.max(0.2, Math.min(1, (s.joystickOpacity ?? 85) / 100));
+
+      dock.style.opacity = String(opacity);
+      dock.style.transform = `scale(${joyScale})`;
+      dock.style.transformOrigin = s.joystickSide === 'right' ? 'bottom right' : 'bottom left';
+
+      if (s.customJoystickPos) {
+        dock.style.left = s.customJoystickPos.x + 'px';
+        dock.style.top = s.customJoystickPos.y + 'px';
+        dock.style.right = 'auto';
+        dock.style.bottom = 'auto';
+      } else {
+        dock.style.top = 'auto';
+        dock.style.bottom = '12px';
+        if (s.joystickSide === 'right') {
+          dock.style.right = '12px';
+          dock.style.left = 'auto';
+        } else {
+          dock.style.left = '12px';
+          dock.style.right = 'auto';
+        }
+      }
+
+      actionDock.style.transform = `scale(${actScale})`;
+      actionDock.style.transformOrigin = s.joystickSide === 'right' ? 'bottom left' : 'bottom right';
+
+      if (s.customActionPos) {
+        actionDock.style.left = s.customActionPos.x + 'px';
+        actionDock.style.top = s.customActionPos.y + 'px';
+        actionDock.style.right = 'auto';
+        actionDock.style.bottom = 'auto';
+      } else {
+        actionDock.style.top = 'auto';
+        actionDock.style.bottom = '12px';
+        if (s.joystickSide === 'right') {
+          actionDock.style.left = '12px';
+          actionDock.style.right = 'auto';
+        } else {
+          actionDock.style.right = '12px';
+          actionDock.style.left = 'auto';
+        }
+      }
+
+      // Sync Settings Modal Labels
+      const soundState = document.getElementById('soundSettingState');
+      soundState.textContent = s.sound ? 'ON' : 'OFF';
+      soundState.className = s.sound
+        ? 'px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold'
+        : 'px-2 py-0.5 rounded bg-rose-500 text-white font-extrabold';
+
+      const vibState = document.getElementById('vibSettingState');
+      vibState.textContent = s.vibration ? 'ON' : 'OFF';
+      vibState.className = s.vibration
+        ? 'px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold'
+        : 'px-2 py-0.5 rounded bg-rose-500 text-white font-extrabold';
+
+      const fixedBtn = document.getElementById('joyModeFixedBtn');
+      const dynBtn = document.getElementById('joyModeDynamicBtn');
+      if (s.joystickMode === 'fixed') {
+        fixedBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-cyan-400 bg-cyan-400/20 text-xs font-extrabold text-left';
+        dynBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-white/15 bg-white/5 text-xs font-extrabold text-left';
+      } else {
+        dynBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-cyan-400 bg-cyan-400/20 text-xs font-extrabold text-left';
+        fixedBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-white/15 bg-white/5 text-xs font-extrabold text-left';
+      }
+
+      document.getElementById('joySizeSlider').value = s.joystickSize;
+      document.getElementById('joyOpacitySlider').value = s.joystickOpacity;
+      document.getElementById('actionSizeSlider').value = s.actionSize;
+      document.getElementById('joySizeVal').textContent = `${s.joystickSize}%`;
+      document.getElementById('joyOpacityVal').textContent = `${s.joystickOpacity}%`;
+      document.getElementById('actionSizeVal').textContent = `${s.actionSize}%`;
+      document.getElementById('joySideText').textContent = s.joystickSide === 'right' ? 'Right' : 'Left';
+    }
+
+    function setupDraggableControlDock(el, profileKey) {
+      if (!el) return;
+      let dragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (!isRepositioningLayout) return;
+        e.stopPropagation();
+        dragging = true;
+        el.setPointerCapture(e.pointerId);
+        const rect = el.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging || !isRepositioningLayout) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const rect = el.getBoundingClientRect();
+        const nx = Math.max(8, Math.min(vw - rect.width - 8, e.clientX - offsetX));
+        const ny = Math.max(8, Math.min(vh - rect.height - 8, e.clientY - offsetY));
+        userProfile.settings[profileKey] = { x: Math.round(nx), y: Math.round(ny) };
+        saveUserProfile();
+        applyJoystickLayout();
+      });
+
+      el.addEventListener('pointerup', () => {
+        dragging = false;
+      });
+    }
+
+    // =========================================================================
+    // 4. SWEETS, POTIONS, SHOCKWAVE DASH & EXPIRING LOOT
+    // =========================================================================
+    const FOOD_PALETTE = ['#ff4d8d', '#ffd166', '#06d6a0', '#4cc9f0', '#c77dff', '#ff7b00'];
+    const POTION_TYPES = [
+      { type: 'magnet', icon: '🧲', color: '#38bdf8', label: 'Magnet' },
+      { type: 'double', icon: '✨', color: '#fbbf24', label: '2x Pts' },
+      { type: 'turbo', icon: '🚀', color: '#f43f5e', label: 'Turbo' }
+    ];
+
+    function spawnFoodItem(x = null, y = null, value = null, ttl = null) {
+      let fx = x;
+      let fy = y;
+      if (fx === null || fy === null) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - 140);
+        fx = Math.cos(a) * r;
+        fy = Math.sin(a) * r;
+      }
+      const val = value ?? (Math.random() > 0.85 ? 16 : 8);
+      return {
+        x: fx,
+        y: fy,
+        value: val,
+        radius: val >= 14 ? 7.5 : 5.2,
+        color: FOOD_PALETTE[Math.floor(Math.random() * FOOD_PALETTE.length)],
+        phase: Math.random() * Math.PI * 2,
+        ttl: ttl, // null for regular arena sweets; 5-7s for death loot orbs
+        maxTtl: ttl
       };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
+    }
+
+    function spawnPotionItem() {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - 350);
+      const spec = POTION_TYPES[Math.floor(Math.random() * POTION_TYPES.length)];
+      return {
+        x: Math.cos(a) * r,
+        y: Math.sin(a) * r,
+        radius: 13,
+        type: spec.type,
+        icon: spec.icon,
+        color: spec.color,
+        label: spec.label,
+        phase: Math.random() * Math.PI * 2
+      };
+    }
+
+    function triggerShockwaveDash() {
+      const p = gameState.player;
+      if (!p || !p.alive || p.dashCooldown > 0) return;
+
+      const cdMax = userProfile.selectedPerk === 'perk_dashboost' ? 4.5 : 7.0;
+      p.dashCooldown = cdMax;
+      p.timers.turbo = Math.max(p.timers.turbo, 2.2);
+      p.timers.magnet = Math.max(p.timers.magnet, 2.5);
+
+      // Push nearby food toward the worm
+      for (const f of gameState.foods) {
+        const dx = p.x - f.x;
+        const dy = p.y - f.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 260 && d > 1) {
+          f.x += (dx / d) * 32;
+          f.y += (dy / d) * 32;
+        }
+      }
+
+      gameState.particles.push({
+        x: p.x,
+        y: p.y,
+        vx: 0,
+        vy: 0,
+        radius: 18,
+        maxRadius: 130,
+        color: '#22d3ee',
+        life: 0.45,
+        maxLife: 0.45,
+        isRing: true
+      });
+
+      gameState.floatingTexts.push({
+        x: p.x,
+        y: p.y - 24,
+        text: '🌀 DASH!',
+        color: '#67e8f9',
+        life: 0.85
+      });
+
+      playTone(620, 'triangle', 0.14, 0.1);
+      triggerHaptic(30);
+    }
+
+    function dropWormLoot(worm) {
+      const totalLootPts = Math.max(30, Math.floor(worm.points * 0.55));
+      const orbCount = Math.min(42, Math.max(8, Math.floor(totalLootPts / 12)));
+      const perOrb = Math.max(5, Math.round(totalLootPts / orbCount));
+
+      for (let i = 0; i < orbCount; i++) {
+        const seg = worm.segments[Math.min(worm.segments.length - 1, i * 2)] || { x: worm.x, y: worm.y };
+        const spreadA = Math.random() * Math.PI * 2;
+        const spreadR = Math.random() * 45;
+        const ttl = 5 + Math.random() * 2; // 5 to 7 seconds lifetime before fading out
+        gameState.foods.push(
+          spawnFoodItem(
+            seg.x + Math.cos(spreadA) * spreadR,
+            seg.y + Math.sin(spreadA) * spreadR,
+            perOrb,
+            ttl
+          )
+        );
+      }
+
+      for (let k = 0; k < 14; k++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 140;
+        gameState.particles.push({
+          x: worm.x,
+          y: worm.y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          radius: 4 + Math.random() * 4,
+          color: (getSkinById(worm.skinId).colors || ['#fbbf24'])[k % 3],
+          life: 0.65,
+          maxLife: 0.65,
+          isRing: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. SIMULATION, LESS-DEFENSIVE / 10% AGGRESSIVE BOTS & COLLISIONS
+    // =========================================================================
+    function updateBotAI(bot, allWorms, dt) {
+      if (!bot.alive) return;
+      bot.aiTimer -= dt;
+      bot.boosting = false;
+
+      // Keep bot inside arena boundary
+      const distFromCenter = Math.hypot(bot.x, bot.y);
+      if (distFromCenter > ARENA_RADIUS - 360) {
+        bot.targetAngle = Math.atan2(-bot.y, -bot.x);
+        bot.boosting = bot.points > 240;
+        return;
+      }
+
+      if (bot.aiTimer > 0) return;
+      bot.aiTimer = 0.14 + Math.random() * 0.14;
+
+      // 10% of bots actively hunt nearby rival worms for kills
+      if (bot.aggressiveHunt && bot.points >= 220) {
+        let prey = null;
+        let bestDist = 520;
+        for (const other of allWorms) {
+          if (!other || !other.alive || other.id === bot.id) continue;
+          if (gameState.mode === 'team' && other.team && other.team === bot.team) continue;
+          const d = Math.hypot(other.x - bot.x, other.y - bot.y);
+          if (d < bestDist) {
+            bestDist = d;
+            prey = other;
+          }
+        }
+
+        if (prey) {
+          const leadX = prey.x + Math.cos(prey.angle) * 120;
+          const leadY = prey.y + Math.sin(prey.angle) * 120;
+          bot.targetAngle = Math.atan2(leadY - bot.y, leadX - bot.x);
+          bot.boosting = bestDist < 280 && bot.points > 260;
+          return;
+        }
+      }
+
+      // Otherwise seek nearest sweet treat or potion while only lightly steering away from immediate head-on danger
+      let nearestTreat = null;
+      let nearestDist = 420;
+      for (let i = 0; i < gameState.foods.length; i += 2) {
+        const f = gameState.foods[i];
+        const d = Math.hypot(f.x - bot.x, f.y - bot.y);
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearestTreat = f;
+        }
+      }
+
+      if (nearestTreat) {
+        bot.targetAngle = Math.atan2(nearestTreat.y - bot.y, nearestTreat.x - bot.x);
+      } else {
+        bot.targetAngle += (Math.random() - 0.5) * 0.9;
+      }
+
+      // Minimal obstacle check right in front of snout so bots aren't overly defensive
+      const lookX = bot.x + Math.cos(bot.angle) * 75;
+      const lookY = bot.y + Math.sin(bot.angle) * 75;
+      for (const other of allWorms) {
+        if (!other || !other.alive || other.id === bot.id) continue;
+        if (gameState.mode === 'team' && other.team && other.team === bot.team) continue;
+        for (let s = 0; s < other.segments.length; s += 5) {
+          const seg = other.segments[s];
+          if (Math.hypot(lookX - seg.x, lookY - seg.y) < 38) {
+            bot.targetAngle = bot.angle + Math.PI * 0.55;
+            break;
+          }
+        }
+      }
+    }
+
+    function updateWormMovement(w, dt) {
+      if (!w || !w.alive) return;
+
+      if (w.dashCooldown > 0) w.dashCooldown = Math.max(0, w.dashCooldown - dt);
+      if (w.timers.magnet > 0) w.timers.magnet = Math.max(0, w.timers.magnet - dt);
+      if (w.timers.double > 0) w.timers.double = Math.max(0, w.timers.double - dt);
+      if (w.timers.turbo > 0) w.timers.turbo = Math.max(0, w.timers.turbo - dt);
+
+      if (w.isPlayer && gameState.input.mouseSteering && !gameState.input.active) {
+        const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+        const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        w.targetAngle = Math.atan2(gameState.input.pointerY - vh * 0.5, gameState.input.pointerX - vw * 0.5);
+      }
+
+      let diff = w.targetAngle - w.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+
+      const turnSpeed = 5.4;
+      const maxStep = turnSpeed * dt;
+      if (Math.abs(diff) <= maxStep) w.angle = w.targetAngle;
+      else w.angle += Math.sign(diff) * maxStep;
+
+      const wantsBoost = w.isPlayer ? gameState.input.boosting : w.boosting;
+      w.boosting = Boolean(wantsBoost && w.points > 120);
+
+      let speed = 195;
+      if (w.timers.turbo > 0) speed *= 1.24;
+      if (w.boosting) {
+        speed *= 1.52;
+        w.points = Math.max(100, w.points - 28 * dt);
+        if (Math.random() < 0.35) {
+          const tail = w.segments[w.segments.length - 1] || { x: w.x, y: w.y };
+          gameState.foods.push(spawnFoodItem(tail.x, tail.y, 4, 5.5));
+        }
+      }
+
+      w.x += Math.cos(w.angle) * speed * dt;
+      w.y += Math.sin(w.angle) * speed * dt;
+
+      // Follow-the-leader segment chain
+      if (w.segments.length === 0) w.segments.push({ x: w.x, y: w.y });
+      w.segments[0].x = w.x;
+      w.segments[0].y = w.y;
+
+      for (let i = 1; i < w.segments.length; i++) {
+        const prev = w.segments[i - 1];
+        const curr = w.segments[i];
+        const dx = prev.x - curr.x;
+        const dy = prev.y - curr.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > SEGMENT_SPACING) {
+          const ang = Math.atan2(dy, dx);
+          curr.x = prev.x - Math.cos(ang) * SEGMENT_SPACING;
+          curr.y = prev.y - Math.sin(ang) * SEGMENT_SPACING;
+        }
+      }
+
+      const desiredSegs = getTargetSegmentCount(w.points);
+      while (w.segments.length < desiredSegs) {
+        const last = w.segments[w.segments.length - 1];
+        w.segments.push({ x: last.x, y: last.y });
+      }
+      while (w.segments.length > desiredSegs && w.segments.length > 10) {
+        w.segments.pop();
+      }
+    }
+
+    function consumeItemsForWorm(w) {
+      if (!w || !w.alive) return;
+      const thick = getWormThickness(w.points, w.isKing);
+      const magnetRadius = w.timers.magnet > 0 ? thick * 6.2 : thick * 2.2;
+      const mult = w.timers.double > 0 ? 2 : 1;
+
+      for (let i = gameState.foods.length - 1; i >= 0; i--) {
+        const f = gameState.foods[i];
+        const dx = w.x - f.x;
+        const dy = w.y - f.y;
+        const d = Math.hypot(dx, dy);
+        if (d < magnetRadius && d > 0.5) {
+          f.x += (dx / d) * 6.5;
+          f.y += (dy / d) * 6.5;
+        }
+        if (d < thick + f.radius + 4) {
+          w.points += f.value * mult;
+          if (w.isPlayer) {
+            playTone(460 + Math.min(340, f.value * 12), 'sine', 0.045, 0.04);
+          }
+          gameState.foods.splice(i, 1);
+        }
+      }
+
+      for (let i = gameState.potions.length - 1; i >= 0; i--) {
+        const pot = gameState.potions[i];
+        const d = Math.hypot(w.x - pot.x, w.y - pot.y);
+        if (d < thick + pot.radius + 6) {
+          if (pot.type === 'magnet') w.timers.magnet = 14;
+          else if (pot.type === 'double') w.timers.double = 12;
+          else if (pot.type === 'turbo') w.timers.turbo = 12;
+
+          if (w.isPlayer) {
+            playTone(720, 'triangle', 0.14, 0.09);
+            triggerHaptic(25);
+            gameState.floatingTexts.push({
+              x: w.x,
+              y: w.y - 20,
+              text: `${pot.icon} ${pot.label}!`,
+              color: pot.color,
+              life: 0.9
+            });
+          }
+          gameState.potions.splice(i, 1);
+        }
+      }
+    }
+
+    function eliminateWorm(victim, killer, reason) {
+      if (!victim || !victim.alive) return;
+      victim.alive = false;
+      dropWormLoot(victim);
+
+      if (killer && killer.alive) {
+        killer.kills += 1;
+        killer.points += Math.max(40, Math.floor(victim.points * 0.25));
+        if (killer.isPlayer) {
+          playTone(840, 'sawtooth', 0.16, 0.09);
+          triggerHaptic(45);
+          awardPlayerXp(45);
+          gameState.floatingTexts.push({
+            x: victim.x,
+            y: victim.y - 16,
+            text: `KO! ${victim.name}`,
+            color: '#34d399',
+            life: 1.0
+          });
+        }
+      }
+
+      if (victim.isPlayer) {
+        gameState.running = false;
+        playTone(170, 'sawtooth', 0.35, 0.12);
+        triggerHaptic(90);
+
+        const finalPts = Math.floor(victim.points);
+        const earnedCoins = Math.max(10, Math.floor(finalPts / 12) + victim.kills * 15);
+        const earnedXp = Math.max(25, Math.floor(finalPts / 15) + victim.kills * 30);
+
+        userProfile.wcoins += earnedCoins;
+        saveUserProfile();
+        awardPlayerXp(earnedXp);
+
+        document.getElementById('deathReasonText').textContent = reason || 'You hit a rival worm!';
+        document.getElementById('finalScoreStat').textContent = String(finalPts);
+        document.getElementById('finalRankStat').textContent = `#${gameState.bestRank}`;
+        document.getElementById('finalXpStat').textContent = `+${earnedXp}`;
+        document.getElementById('earnedCoinsStat').textContent = `+${earnedCoins}`;
+        document.getElementById('gameOverModal').classList.remove('hidden');
+      }
+    }
+
+    function handleCollisions(allWorms) {
+      for (const w of allWorms) {
+        if (!w || !w.alive) continue;
+
+        // Outer arena wall collision
+        if (Math.hypot(w.x, w.y) + getWormThickness(w.points, w.isKing) > ARENA_RADIUS) {
+          eliminateWorm(w, null, 'Hit the glowing arena boundary!');
+          continue;
+        }
+
+        const headR = getWormThickness(w.points, w.isKing) * 0.78;
+        for (const other of allWorms) {
+          if (!other || !other.alive || other.id === w.id) continue;
+          if (gameState.mode === 'team' && other.team && other.team === w.team) continue;
+
+          const otherR = getWormThickness(other.points, other.isKing) * 0.82;
+          for (let i = 1; i < other.segments.length; i += 2) {
+            const seg = other.segments[i];
+            if (Math.hypot(w.x - seg.x, w.y - seg.y) < headR + otherR * 0.85) {
+              eliminateWorm(w, other, `Eliminated by ${other.name}!`);
+              break;
+            }
+          }
+          if (!w.alive) break;
+        }
+      }
+    }
+
+    function updateHudAndRanking(allWorms) {
+      const aliveWorms = allWorms.filter(w => w && w.alive).sort((a, b) => b.points - a.points);
+      aliveWorms.forEach((w, idx) => {
+        w.isKing = idx === 0;
+      });
+
+      document.getElementById('arenaCountBadge').textContent = String(aliveWorms.length);
+
+      const lbList = document.getElementById('leaderboardList');
+      lbList.innerHTML = '';
+      aliveWorms.slice(0, 5).forEach((w, idx) => {
+        const li = document.createElement('li');
+        const crown = idx === 0 ? '👑 ' : `${idx + 1}. `;
+        const teamDot = gameState.mode === 'team' && w.team
+          ? `<span class="inline-block w-1.5 h-1.5 rounded-full mr-1 ${w.team === 'red' ? 'bg-rose-400' : 'bg-sky-400'}"></span>`
+          : '';
+        li.className = `flex items-center justify-between gap-1 truncate ${w.isPlayer ? 'text-amber-300' : 'text-white/90'}`;
+        li.innerHTML = `<span class="truncate">${crown}${teamDot}${w.name}</span><span class="text-[9px] text-purple-200">${Math.floor(w.points)}</span>`;
+        lbList.appendChild(li);
+      });
+
+      if (gameState.mode === 'team') {
+        let redPts = 0;
+        let bluePts = 0;
+        for (const w of aliveWorms) {
+          if (w.team === 'red') redPts += Math.floor(w.points);
+          else if (w.team === 'blue') bluePts += Math.floor(w.points);
+        }
+        document.getElementById('redTeamScore').textContent = String(redPts);
+        document.getElementById('blueTeamScore').textContent = String(bluePts);
+      }
+
+      const p = gameState.player;
+      if (p && p.alive) {
+        const rank = Math.max(1, aliveWorms.findIndex(w => w.id === p.id) + 1);
+        gameState.bestRank = Math.min(gameState.bestRank, rank);
+        document.getElementById('hudScore').textContent = String(Math.floor(p.points));
+        document.getElementById('hudRank').textContent = `#${rank}`;
+        document.getElementById('hudKills').textContent = String(p.kills);
+        document.getElementById('hudLevel').textContent = String(userProfile.level);
+
+        const dashBtnLabel = document.getElementById('dashBtnLabel');
+        dashBtnLabel.textContent = p.dashCooldown > 0 ? `${p.dashCooldown.toFixed(1)}s` : 'Dash';
+
+        const pContainer = document.getElementById('activePowerupsContainer');
+        pContainer.innerHTML = '';
+        if (p.timers.magnet > 0) pContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded bg-sky-500/30 border border-sky-400/50 text-[9px] font-bold">🧲 ${p.timers.magnet.toFixed(0)}s</span>`;
+        if (p.timers.double > 0) pContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded bg-amber-500/30 border border-amber-400/50 text-[9px] font-bold">✨ ${p.timers.double.toFixed(0)}s</span>`;
+        if (p.timers.turbo > 0) pContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded bg-rose-500/30 border border-rose-400/50 text-[9px] font-bold">🚀 ${p.timers.turbo.toFixed(0)}s</span>`;
+      }
+
+      // Update Radar Minimap
+      const mw = minimapCanvas.width;
+      const mh = minimapCanvas.height;
+      minimapCtx.clearRect(0, 0, mw, mh);
+      minimapCtx.fillStyle = 'rgba(12, 7, 28, 0.85)';
+      minimapCtx.beginPath();
+      minimapCtx.arc(mw / 2, mh / 2, mw / 2 - 2, 0, Math.PI * 2);
+      minimapCtx.fill();
+      minimapCtx.strokeStyle = 'rgba(168, 85, 247, 0.5)';
+      minimapCtx.lineWidth = 1.5;
+      minimapCtx.stroke();
+
+      const scale = (mw / 2 - 5) / ARENA_RADIUS;
+      for (const w of aliveWorms) {
+        const mx = mw / 2 + w.x * scale;
+        const my = mh / 2 + w.y * scale;
+        minimapCtx.fillStyle = w.isPlayer ? '#fde047' : (gameState.mode === 'team' ? (w.team === 'red' ? '#fb7185' : '#38bdf8') : 'rgba(255,255,255,0.45)');
+        minimapCtx.beginPath();
+        minimapCtx.arc(mx, my, w.isPlayer ? 3 : (w.isKing ? 2.5 : 1.5), 0, Math.PI * 2);
+        minimapCtx.fill();
+      }
+    }
+
+    function updateSimulation(dt) {
+      const allWorms = [gameState.player, ...gameState.bots].filter(w => w && w.alive);
+
+      if (gameState.player && gameState.player.alive) {
+        updateWormMovement(gameState.player, dt);
+        consumeItemsForWorm(gameState.player);
+      }
+
+      for (const bot of gameState.bots) {
+        if (!bot.alive) continue;
+        updateBotAI(bot, allWorms, dt);
+        updateWormMovement(bot, dt);
+        consumeItemsForWorm(bot);
+      }
+
+      handleCollisions(allWorms);
+
+      // Respawn defeated bots to maintain 100-player arena
+      gameState.bots = gameState.bots.filter(b => b.alive);
+      while (gameState.bots.length < MAX_ARENA_PLAYERS - 1) {
+        gameState.bots.push(spawnBot(nextBotIndex++));
+      }
+
+      // Update expiring death loot orbs & replenish sweets
+      for (let i = gameState.foods.length - 1; i >= 0; i--) {
+        const f = gameState.foods[i];
+        if (typeof f.ttl === 'number') {
+          f.ttl -= dt;
+          if (f.ttl <= 0) {
+            gameState.foods.splice(i, 1);
+          }
+        }
+      }
+      while (gameState.foods.length < 950) {
+        gameState.foods.push(spawnFoodItem());
+      }
+      while (gameState.potions.length < 24) {
+        gameState.potions.push(spawnPotionItem());
+      }
+
+      // Particles & floating texts
+      for (let i = gameState.particles.length - 1; i >= 0; i--) {
+        const pt = gameState.particles[i];
+        pt.life -= dt;
+        if (pt.life <= 0) {
+          gameState.particles.splice(i, 1);
+          continue;
+        }
+        if (pt.isRing) {
+          const prog = 1 - pt.life / pt.maxLife;
+          pt.radius = 18 + (pt.maxRadius - 18) * prog;
+        } else {
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+        }
+      }
+
+      for (let i = gameState.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = gameState.floatingTexts[i];
+        ft.life -= dt;
+        ft.y -= 26 * dt;
+        if (ft.life <= 0) gameState.floatingTexts.splice(i, 1);
+      }
+
+      // Smooth camera tracking & dynamic zoom
+      if (gameState.player && gameState.player.alive) {
+        const smooth = 1 - Math.exp(-10 * dt);
+        gameState.camera.x += (gameState.player.x - gameState.camera.x) * smooth;
+        gameState.camera.y += (gameState.player.y - gameState.camera.y) * smooth;
+        const sizeFactor = Math.max(0.52, Math.min(0.95, 1.05 - Math.sqrt(Math.max(0, gameState.player.points - 200)) * 0.008));
+        gameState.camera.zoom += (sizeFactor - gameState.camera.zoom) * (1 - Math.exp(-4 * dt));
+      }
+
+      updateHudAndRanking([gameState.player, ...gameState.bots].filter(Boolean));
+    }
+
+    // =========================================================================
+    // 6. CANVAS RENDERING (ARENA, TREATS, WORMS, COSMETICS & EFFECTS)
+    // =========================================================================
+    function drawHeadCosmetics(targetCtx, hx, hy, angle, hr, eyeId, maskId, hatId) {
+      targetCtx.save();
+      targetCtx.translate(hx, hy);
+      targetCtx.rotate(angle);
+
+      const eyeOffsetX = hr * 0.34;
+      const eyeOffsetY = hr * 0.44;
+      const eyeR = Math.max(3.5, hr * 0.32);
+
+      if (eyeId === 'eye_cyclops') {
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.beginPath();
+        targetCtx.arc(eyeOffsetX, 0, eyeR * 1.25, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.fillStyle = '#0f172a';
+        targetCtx.beginPath();
+        targetCtx.arc(eyeOffsetX + eyeR * 0.35, 0, eyeR * 0.55, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else {
+        for (const side of [-1, 1]) {
+          const ey = side * eyeOffsetY;
+          targetCtx.fillStyle = '#ffffff';
+          targetCtx.beginPath();
+          targetCtx.arc(eyeOffsetX, ey, eyeR, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          if (eyeId === 'eye_heart') {
+            targetCtx.fillStyle = '#f43f5e';
+            targetCtx.beginPath();
+            targetCtx.arc(eyeOffsetX + 1, ey, eyeR * 0.52, 0, Math.PI * 2);
+            targetCtx.fill();
+          } else if (eyeId === 'eye_starry') {
+            targetCtx.fillStyle = '#f59e0b';
+            targetCtx.beginPath();
+            targetCtx.arc(eyeOffsetX + 1, ey, eyeR * 0.55, 0, Math.PI * 2);
+            targetCtx.fill();
+          } else {
+            const pScale = eyeId === 'eye_goofy' && side > 0 ? 0.38 : 0.52;
+            targetCtx.fillStyle = '#090d16';
+            targetCtx.beginPath();
+            targetCtx.arc(eyeOffsetX + eyeR * 0.28, ey, eyeR * pScale, 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+
+          if (eyeId === 'eye_fierce') {
+            targetCtx.strokeStyle = '#111827';
+            targetCtx.lineWidth = Math.max(1.8, hr * 0.14);
+            targetCtx.beginPath();
+            targetCtx.moveTo(eyeOffsetX - eyeR * 0.8, ey - side * eyeR * 0.7);
+            targetCtx.lineTo(eyeOffsetX + eyeR * 0.9, ey - side * eyeR * 0.1);
+            targetCtx.stroke();
+          }
+        }
+      }
+
+      // Masks
+      if (maskId === 'mask_shades') {
+        targetCtx.fillStyle = '#09090b';
+        targetCtx.fillRect(eyeOffsetX - eyeR * 0.8, -eyeOffsetY - eyeR * 0.85, eyeR * 1.7, eyeOffsetY * 2 + eyeR * 1.7);
+      } else if (maskId === 'mask_ninja') {
+        targetCtx.fillStyle = '#18181b';
+        targetCtx.fillRect(eyeOffsetX - eyeR * 0.9, -hr * 0.9, eyeR * 1.9, hr * 1.8);
+        targetCtx.fillStyle = '#ef4444';
+        targetCtx.fillRect(eyeOffsetX - eyeR * 0.75, -eyeOffsetY - eyeR * 0.75, eyeR * 1.5, eyeOffsetY * 2 + eyeR * 1.5);
+      } else if (maskId === 'mask_cyber') {
+        targetCtx.fillStyle = 'rgba(34, 211, 238, 0.78)';
+        targetCtx.fillRect(eyeOffsetX - eyeR * 0.7, -eyeOffsetY - eyeR * 0.8, eyeR * 1.5, eyeOffsetY * 2 + eyeR * 1.6);
+      } else if (maskId === 'mask_clown') {
+        targetCtx.fillStyle = '#ef4444';
+        targetCtx.beginPath();
+        targetCtx.arc(hr * 0.78, 0, eyeR * 0.65, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      // Hats
+      if (hatId === 'hat_crown') {
+        targetCtx.fillStyle = '#fbbf24';
+        targetCtx.beginPath();
+        targetCtx.moveTo(-hr * 0.2, -hr * 0.75);
+        targetCtx.lineTo(hr * 0.35, -hr * 1.25);
+        targetCtx.lineTo(hr * 0.2, -hr * 0.55);
+        targetCtx.lineTo(hr * 0.7, -hr * 1.15);
+        targetCtx.lineTo(hr * 0.55, -hr * 0.45);
+        targetCtx.closePath();
+        targetCtx.fill();
+      } else if (hatId === 'hat_halo') {
+        targetCtx.strokeStyle = '#fde047';
+        targetCtx.lineWidth = 2.5;
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, -hr * 0.95, hr * 0.65, hr * 0.22, 0, 0, Math.PI * 2);
+        targetCtx.stroke();
+      } else if (hatId === 'hat_horns') {
+        targetCtx.fillStyle = '#dc2626';
+        for (const s of [-1, 1]) {
+          targetCtx.beginPath();
+          targetCtx.arc(0, s * hr * 0.55, eyeR * 0.55, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      } else if (hatId === 'hat_bow') {
+        targetCtx.fillStyle = '#f472b6';
+        targetCtx.beginPath();
+        targetCtx.arc(0, -hr * 0.8, eyeR * 0.65, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (hatId === 'hat_cap') {
+        targetCtx.fillStyle = '#2563eb';
+        targetCtx.beginPath();
+        targetCtx.arc(0, -hr * 0.25, hr * 0.85, Math.PI, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      targetCtx.restore();
+    }
+
+    function drawArena(viewW, viewH, timeSec) {
+      ctx.fillStyle = '#120829';
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      ctx.save();
+      ctx.translate(viewW / 2, viewH / 2);
+      ctx.scale(gameState.camera.zoom, gameState.camera.zoom);
+      ctx.translate(-gameState.camera.x, -gameState.camera.y);
+
+      // Arena floor disc
+      ctx.beginPath();
+      ctx.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = '#1b0d3d';
+      ctx.fill();
+
+      // Subtle grid tiles within visible viewport
+      const halfW = (viewW / 2) / gameState.camera.zoom + 120;
+      const halfH = (viewH / 2) / gameState.camera.zoom + 120;
+      const gridStep = 140;
+      const startX = Math.floor((gameState.camera.x - halfW) / gridStep) * gridStep;
+      const endX = Math.ceil((gameState.camera.x + halfW) / gridStep) * gridStep;
+      const startY = Math.floor((gameState.camera.y - halfH) / gridStep) * gridStep;
+      const endY = Math.ceil((gameState.camera.y + halfH) / gridStep) * gridStep;
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let gx = startX; gx <= endX; gx += gridStep) {
+        ctx.moveTo(gx, Math.max(-ARENA_RADIUS, startY));
+        ctx.lineTo(gx, Math.min(ARENA_RADIUS, endY));
+      }
+      for (let gy = startY; gy <= endY; gy += gridStep) {
+        ctx.moveTo(Math.max(-ARENA_RADIUS, startX), gy);
+        ctx.lineTo(Math.min(ARENA_RADIUS, endX), gy);
+      }
+      ctx.stroke();
+
+      // Arena perimeter glow ring
+      ctx.beginPath();
+      ctx.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 12;
+      ctx.stroke();
+
+      // Draw visible food treats
+      for (let i = 0; i < gameState.foods.length; i++) {
+        const f = gameState.foods[i];
+        if (Math.abs(f.x - gameState.camera.x) > halfW || Math.abs(f.y - gameState.camera.y) > halfH) continue;
+
+        let alpha = 1;
+        if (typeof f.ttl === 'number' && typeof f.maxTtl === 'number' && f.maxTtl > 0) {
+          alpha = Math.max(0.08, Math.min(1, f.ttl / Math.min(2.2, f.maxTtl * 0.4)));
+        }
+
+        const pulse = 1 + Math.sin(timeSec * 5 + f.phase) * 0.14;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.radius * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Draw visible power-up potions
+      for (const pot of gameState.potions) {
+        if (Math.abs(pot.x - gameState.camera.x) > halfW || Math.abs(pot.y - gameState.camera.y) > halfH) continue;
+        const bob = Math.sin(timeSec * 4 + pot.phase) * 4;
+        ctx.fillStyle = pot.color;
+        ctx.beginPath();
+        ctx.arc(pot.x, pot.y + bob, pot.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pot.icon, pot.x, pot.y + bob + 0.5);
+      }
+
+      // Draw worms (non-kings first, then #1 King on top)
+      const allWorms = [...gameState.bots, gameState.player].filter(w => w && w.alive);
+      allWorms.sort((a, b) => (a.isKing ? 1 : 0) - (b.isKing ? 1 : 0));
+
+      for (const w of allWorms) {
+        if (Math.abs(w.x - gameState.camera.x) > halfW + 400 || Math.abs(w.y - gameState.camera.y) > halfH + 400) continue;
+        drawWorm(w, halfW + 120, halfH + 120, timeSec);
+      }
+
+      // Shockwave rings & particles
+      for (const pt of gameState.particles) {
+        const alpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (pt.isRing) {
+          ctx.strokeStyle = pt.color;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Floating status texts
+      for (const ft of gameState.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, ft.life));
+        ctx.font = 'bold 14px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawWorm(w, cullW, cullH, timeSec) {
+      const skin = getSkinById(w.skinId);
+      const colors = skin.colors || ['#ff3e7f', '#ff85a1'];
+      const baseR = getWormThickness(w.points, w.isKing);
+      const segs = w.segments;
+      if (!segs || segs.length === 0) return;
+
+      const stride = perfProfile.mode === 'lite' ? 2 : 1;
+
+      for (let i = segs.length - 1; i >= 0; i -= stride) {
+        const s = segs[i];
+        if (Math.abs(s.x - gameState.camera.x) > cullW || Math.abs(s.y - gameState.camera.y) > cullH) continue;
+
+        const ratio = i / Math.max(1, segs.length);
+        const taper = i === 0 ? 1.12 : Math.max(0.45, 1 - ratio * 0.45);
+        const r = baseR * taper;
+        const col = colors[Math.floor(i / 2) % colors.length];
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+
+        if (gameState.mode === 'team' && w.team) {
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = w.team === 'red' ? '#fb7185' : '#38bdf8';
+          ctx.stroke();
+        } else if (w.isKing) {
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+          ctx.stroke();
+        }
+      }
+
+      const headR = baseR * 1.12;
+      drawHeadCosmetics(ctx, w.x, w.y, w.angle, headR, w.eyeId, w.maskId, w.hatId);
+
+      // Nameplate & King Crown badge
+      ctx.font = 'bold 12px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      const label = `${w.isKing ? '👑 ' : ''}${w.name}`;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fillText(label, w.x + 1, w.y - headR - 11);
+      ctx.fillStyle = w.isPlayer ? '#fde047' : '#ffffff';
+      ctx.fillText(label, w.x, w.y - headR - 12);
+    }
+
+    function renderGame(timeSec) {
+      const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      drawArena(vw, vh, timeSec);
+    }
+
+    function setupPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#13092b"/><circle cx="256" cy="256" r="170" fill="#ff3e7f"/><circle cx="215" cy="220" r="28" fill="#fff"/><circle cx="297" cy="220" r="28" fill="#fff"/><circle cx="222" cy="220" r="14" fill="#111"/><circle cx="304" cy="220" r="14" fill="#111"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'Little Worm - Candy Arena',
+          short_name: 'Little Worm',
+          start_url: './index.html',
+          scope: './',
+          display: 'standalone',
+          orientation: 'landscape',
+          background_color: '#13092b',
+          theme_color: '#13092b',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(link);
+      } catch (e) {}
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
       });
+    }
+
+    // =========================================================================
+    // 7. LIVE AMBIENT ARENA & MAIN ANIMATION LOOP
+    // =========================================================================
+    function startGame() {
+      try {
+        resizeCanvas();
+        const enteredName = document.getElementById('playerNameInput').value.trim();
+        userProfile.name = enteredName || (userProfile.googleUser ? userProfile.googleUser.name : 'Little Worm');
+        saveUserProfile();
+
+        gameState.mode = userProfile.gameMode || 'arena';
+        gameState.bots = [];
+        gameState.foods = [];
+        gameState.potions = [];
+        gameState.particles = [];
+        gameState.floatingTexts = [];
+        gameState.bestRank = 100;
+        gameState.input.active = false;
+        gameState.input.boosting = false;
+        gameState.input.mouseSteering = false;
+
+        // Spawn Player at 200 Points in safe open space
+        const playerTeam = gameState.mode === 'team' ? 'blue' : null;
+        gameState.player = createWorm({
+          id: 'player_local',
+          name: userProfile.name,
+          isPlayer: true,
+          team: playerTeam,
+          skinId: userProfile.equippedSkin,
+          eyeId: userProfile.equippedEye,
+          maskId: userProfile.equippedMask,
+          hatId: userProfile.equippedHat,
+          points: INITIAL_WORM_POINTS
+        });
+
+        // Apply Starting Superpower Perk (No invincibility power)
+        const perk = userProfile.selectedPerk;
+        if (perk === 'perk_magnet') gameState.player.timers.magnet = 18;
+        else if (perk === 'perk_double') gameState.player.timers.double = 16;
+        else if (perk === 'perk_turbo') gameState.player.timers.turbo = 18;
+        else if (perk === 'perk_dashboost') gameState.player.dashCooldown = 0;
+
+        // Populate up to 100 total worms in the expanded 4x arena
+        const botCount = MAX_ARENA_PLAYERS - 1;
+        for (let i = 0; i < botCount; i++) {
+          gameState.bots.push(spawnBot(i));
+        }
+
+        // Populate rich candy field
+        for (let i = 0; i < 950; i++) {
+          gameState.foods.push(spawnFoodItem());
+        }
+        for (let i = 0; i < 24; i++) {
+          gameState.potions.push(spawnPotionItem());
+        }
+
+        gameState.camera.x = gameState.player.x;
+        gameState.camera.y = gameState.player.y;
+        gameState.camera.zoom = 0.9;
+        gameState.running = true;
+        gameState.lastFrameTime = performance.now();
+
+        document.getElementById('menuOverlay').classList.add('hidden');
+        document.getElementById('gameOverModal').classList.add('hidden');
+        document.getElementById('hudLayer').classList.remove('hidden');
+
+        const teamBanner = document.getElementById('teamScoreBanner');
+        if (gameState.mode === 'team') {
+          teamBanner.classList.remove('hidden');
+          showToast('⚔️ Joined BLUE TEAM! Avoid Red Team worms!');
+        } else {
+          teamBanner.classList.add('hidden');
+        }
+
+        applyJoystickLayout();
+        playTone(520, 'triangle', 0.14, 0.1);
+        triggerHaptic(25);
+      } catch (err) {
+        console.error('Start match error:', err);
+        showToast('⚠️ Could not start match. Please try again.');
+      }
     }
 
     function bindAllButtons() {
@@ -2530,33 +2589,39 @@
     }
 
     function mainLoop(now) {
-      const rawDt = (now - gameState.lastFrameTime) / 1000 || 0.016;
+      const currentNow = typeof now === 'number' && !Number.isNaN(now) ? now : performance.now();
+      const prevTime = gameState.lastFrameTime || currentNow;
+      const rawDt = Math.max(0.001, (currentNow - prevTime) / 1000);
       const dt = Math.min(0.05, rawDt);
-      gameState.lastFrameTime = now;
-      const timeSec = now / 1000;
+      gameState.lastFrameTime = currentNow;
+      const timeSec = currentNow / 1000;
 
-      if (gameState.running) {
-        if (perfProfile.mode === 'auto' && !perfProfile.isLowEnd && rawDt > 0.032) {
-          perfProfile.lowFpsStreak++;
-          if (perfProfile.lowFpsStreak > 45) {
-            perfProfile.mode = 'lite';
-            resizeCanvas();
+      try {
+        if (gameState.running) {
+          if (perfProfile.mode === 'auto' && !perfProfile.isLowEnd && rawDt > 0.032) {
+            perfProfile.lowFpsStreak++;
+            if (perfProfile.lowFpsStreak > 45) {
+              perfProfile.mode = 'lite';
+              resizeCanvas();
+            }
+          } else {
+            perfProfile.lowFpsStreak = Math.max(0, perfProfile.lowFpsStreak - 1);
           }
-        } else {
-          perfProfile.lowFpsStreak = Math.max(0, perfProfile.lowFpsStreak - 1);
-        }
 
-        updateSimulation(dt);
-        renderGame(timeSec);
-      } else {
-        for (const bot of gameState.bots) {
-          updateBotAI(bot, gameState.bots, dt);
-          updateWormMovement(bot, dt);
+          updateSimulation(dt);
+          renderGame(timeSec);
+        } else {
+          for (const bot of gameState.bots) {
+            updateBotAI(bot, gameState.bots, dt);
+            updateWormMovement(bot, dt);
+          }
+          gameState.camera.x = Math.cos(timeSec * 0.15) * 450;
+          gameState.camera.y = Math.sin(timeSec * 0.15) * 450;
+          renderGame(timeSec);
+          renderSkinPreview(timeSec);
         }
-        gameState.camera.x = Math.cos(timeSec * 0.15) * 450;
-        gameState.camera.y = Math.sin(timeSec * 0.15) * 450;
-        renderGame(timeSec);
-        renderSkinPreview(timeSec);
+      } catch (loopErr) {
+        console.error('Frame loop error:', loopErr);
       }
 
       requestAnimationFrame(mainLoop);
