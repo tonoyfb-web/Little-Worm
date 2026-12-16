@@ -114,12 +114,7 @@
 
       <!-- Score & Quick Buttons -->
       <div class="flex flex-col gap-1">
-        <div class="glass-hud rounded-xl px-2.5 py-1 flex items-center gap-2.5">
-          <div>
-            <div class="text-[9px] uppercase tracking-wider text-pink-300 font-bold leading-none">Points</div>
-            <div id="hudScore" class="game-font text-sm sm:text-base font-bold text-amber-300 leading-tight">200</div>
-          </div>
-          <div class="h-5 w-px bg-white/15"></div>
+          <!-- Score & Quick Buttons -->
           <div>
             <div class="text-[9px] uppercase tracking-wider text-cyan-300 font-bold leading-none">Rank</div>
             <div id="hudRank" class="game-font text-xs sm:text-sm font-bold text-white leading-tight">#1</div>
@@ -128,6 +123,11 @@
           <div>
             <div class="text-[9px] uppercase tracking-wider text-emerald-300 font-bold leading-none">KOs</div>
             <div id="hudKills" class="game-font text-xs sm:text-sm font-bold text-emerald-300 leading-tight">0</div>
+          </div>
+          <div class="h-5 w-px bg-white/15"></div>
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-fuchsia-300 font-bold leading-none">Lv</div>
+            <div id="hudLevel" class="game-font text-xs sm:text-sm font-bold text-fuchsia-300 leading-tight">1</div>
           </div>
         </div>
 
@@ -204,139 +204,149 @@
   </div>
 
   <!-- ==================== MAIN MENU OVERLAY ==================== -->
-  <div id="menuOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-2 sm:p-4 bg-gradient-to-b from-[#13092b]/70 via-[#1b0e3d]/65 to-[#0f0724]/80">
-    <div class="glass-panel rounded-3xl w-full max-w-5xl max-h-[95dvh] p-3 sm:p-5 flex flex-col overflow-hidden">
+  <div id="menuOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-gradient-to-b from-[#13092b]/70 via-[#1b0e3d]/65 to-[#0f0724]/80">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[94dvh] p-4 sm:p-6 flex flex-col justify-between gap-3 scrollable-menu custom-scroll">
 
-      <!-- Top Header Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-white/10 shrink-0">
+      <!-- Clean Top Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-pink-500 via-amber-400 to-emerald-400 flex items-center justify-center text-xl sm:text-2xl shadow-lg float-anim">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-500 via-amber-400 to-emerald-400 flex items-center justify-center text-2xl shadow-lg float-anim">
             🐛
           </div>
           <div>
-            <h1 class="game-font text-xl sm:text-3xl font-bold bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 bg-clip-text text-transparent leading-none">
+            <h1 class="game-font text-2xl sm:text-3xl font-bold bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 bg-clip-text text-transparent leading-none">
               Little Worm
             </h1>
-            <p class="text-[10px] sm:text-xs text-purple-200/80 font-semibold">100-Player Candy Arena • Red vs Blue Team Play</p>
+            <div class="flex items-center gap-2 mt-1">
+              <span id="menuLevelBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-fuchsia-500/25 border border-fuchsia-400/40 text-fuchsia-200">Lv. 1</span>
+              <div class="w-24 sm:w-32 h-2 rounded-full bg-white/10 overflow-hidden">
+                <div id="menuXpBarFill" class="h-full bg-gradient-to-r from-fuchsia-400 to-cyan-400 transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <span id="menuXpText" class="text-[10px] font-bold text-purple-200/80">0/100 XP</span>
+            </div>
           </div>
         </div>
 
-        <!-- Wallet, Auth & Settings Controls -->
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <!-- Wcoin Balance -->
-          <div class="flex items-center gap-1.5 bg-amber-500/15 border border-amber-400/40 rounded-full px-2.5 py-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="flex items-center gap-1 bg-amber-500/15 border border-amber-400/40 rounded-full px-2.5 py-1">
             <span class="text-sm">🪙</span>
             <span id="walletCoinsText" class="game-font text-xs sm:text-sm font-bold text-amber-300">500</span>
-            <span class="text-[9px] font-extrabold text-amber-200/80 uppercase">Wcoin</span>
           </div>
-
-          <!-- Google Login / Profile Pill -->
-          <button id="googleAuthBtn" class="btn-candy flex items-center gap-1.5 bg-white text-slate-900 px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow">
+          <button id="googleAuthBtn" class="btn-candy flex items-center gap-1 bg-white text-slate-900 px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow">
             <span class="text-xs font-black text-blue-600">G</span>
             <span id="googleAuthLabel">Google Login</span>
           </button>
-
-          <!-- PWA Install Button -->
           <button id="pwaInstallBtn" class="btn-candy bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 px-2.5 py-1 rounded-full text-[11px] font-extrabold">
             📲 App
           </button>
-
-          <!-- Settings Button -->
           <button id="menuSettingsBtn" class="btn-candy bg-white/10 hover:bg-white/20 border border-white/20 px-2.5 py-1 rounded-full text-[11px] font-extrabold">
-            ⚙️ Settings
+            ⚙️
           </button>
         </div>
       </div>
 
-      <!-- Main 12-Column Responsive Landscape Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 flex-1 min-h-0 overflow-hidden">
-
-        <!-- LEFT 7 COLS: Live Worm Preview + Cosmetic Wardrobe -->
-        <div class="md:col-span-7 flex flex-col min-h-0 bg-black/25 rounded-2xl p-2.5 sm:p-3 border border-white/10">
-          <!-- Live Preview Strip & Unlock Action -->
-          <div class="flex items-center justify-between gap-2 bg-white/5 rounded-xl p-2 mb-2 shrink-0 border border-white/10">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <canvas id="skinPreviewCanvas" width="150" height="58" class="rounded-lg bg-[#160b33] border border-white/10 shrink-0"></canvas>
-              <div class="min-w-0">
-                <div class="text-[10px] uppercase tracking-wider text-purple-300 font-bold">Previewing Item</div>
-                <div id="previewItemTitle" class="game-font text-sm sm:text-base font-bold text-white truncate">Berry Blast</div>
-                <div id="previewItemStatus" class="text-[10px] font-bold text-emerald-300">Equipped</div>
-              </div>
-            </div>
-            <!-- Explicit Unlock Button when previewing a locked item -->
-            <button id="unlockPreviewItemBtn" class="hidden btn-candy shrink-0 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs shadow-lg">
-              🔓 Unlock (<span id="unlockPriceLabel">100</span> 🪙)
-            </button>
-          </div>
-
-          <!-- Wardrobe Category Tabs -->
-          <div class="grid grid-cols-5 gap-1 mb-2 shrink-0">
-            <button data-tab="flags" class="wardrobe-tab py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold bg-pink-500 text-white shadow">🏳️ Flags</button>
-            <button data-tab="skins" class="wardrobe-tab py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold bg-white/10 text-purple-200 hover:bg-white/15">🎨 Skins</button>
-            <button data-tab="eyes" class="wardrobe-tab py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold bg-white/10 text-purple-200 hover:bg-white/15">👀 Eyes</button>
-            <button data-tab="masks" class="wardrobe-tab py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold bg-white/10 text-purple-200 hover:bg-white/15">🎭 Masks</button>
-            <button data-tab="hats" class="wardrobe-tab py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold bg-white/10 text-purple-200 hover:bg-white/15">🎩 Hats</button>
-          </div>
-
-          <!-- Scrollable Cosmetic Grid -->
-          <div id="wardrobeScrollArea" class="scrollable-menu custom-scroll flex-1 pr-1">
-            <div id="flagsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
-            <div id="skinsGrid" class="hidden grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
-            <div id="eyesGrid" class="hidden grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
-            <div id="masksGrid" class="hidden grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
-            <div id="hatsGrid" class="hidden grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
-          </div>
-        </div>
-
-        <!-- RIGHT 5 COLS: Player Name, Mode (Arena vs Team Play), Perks & Play -->
-        <div class="md:col-span-5 flex flex-col justify-between gap-2 scrollable-menu custom-scroll pr-0.5">
-
-          <!-- Nickname Input -->
-          <div class="bg-black/25 rounded-2xl p-2.5 border border-white/10">
+      <!-- Simple Center Setup: Name + Mode + Wardrobe Button -->
+      <div class="space-y-3 my-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+          <div class="sm:col-span-7 bg-black/25 rounded-2xl p-2.5 border border-white/10">
             <div class="flex items-center justify-between mb-1">
-              <label for="playerNameInput" class="text-[11px] font-extrabold uppercase tracking-wider text-purple-200">Worm Nickname</label>
+              <label for="playerNameInput" class="text-[10px] font-extrabold uppercase tracking-wider text-purple-200">Nickname</label>
               <span class="text-[10px] font-bold text-amber-300">Start: 200 Pts</span>
             </div>
             <input id="playerNameInput" type="text" maxlength="16" placeholder="Enter your name..."
               class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/40 font-bold text-sm focus:outline-none focus:border-pink-400" />
           </div>
 
-          <!-- Game Mode Selector: Arena (Solo) vs Team Play (Red vs Blue) -->
-          <div class="bg-black/25 rounded-2xl p-2.5 border border-white/10">
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-purple-200 mb-1.5">Select Game Mode</div>
-            <div class="grid grid-cols-2 gap-2">
-              <button id="modeArenaBtn" class="btn-candy p-2 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-left">
-                <div class="flex items-center justify-between">
-                  <span class="text-base">🏟️</span>
-                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">SOLO</span>
-                </div>
-                <div class="game-font text-sm font-bold text-white mt-0.5">Arena</div>
-                <div class="text-[10px] text-purple-200/80 leading-tight">100 Worms Free-For-All</div>
-              </button>
-
-              <button id="modeTeamBtn" class="btn-candy p-2 rounded-xl border-2 border-white/15 bg-white/5 text-left">
-                <div class="flex items-center justify-between">
-                  <span class="text-base">⚔️</span>
-                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-gradient-to-r from-rose-500 to-sky-500 text-white">RED vs BLUE</span>
-                </div>
-                <div class="game-font text-sm font-bold text-white mt-0.5">Team Play</div>
-                <div class="text-[10px] text-purple-200/80 leading-tight">Auto-join smaller team</div>
-              </button>
+          <button id="openWardrobeBtn" class="sm:col-span-5 btn-candy h-full bg-gradient-to-r from-pink-500/25 to-purple-500/25 hover:from-pink-500/35 hover:to-purple-500/35 border border-pink-400/40 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <canvas id="skinPreviewCanvas" width="84" height="42" class="rounded-lg bg-[#160b33] border border-white/10 shrink-0"></canvas>
+              <div class="text-left">
+                <div class="game-font text-sm font-bold text-white leading-tight">🎨 Wardrobe</div>
+                <div id="equippedSummaryText" class="text-[10px] text-pink-200 truncate max-w-[105px]">Skins, Eyes, Hats</div>
+              </div>
             </div>
-          </div>
-
-          <!-- Starting Superpower Boost -->
-          <div class="bg-black/25 rounded-2xl p-2.5 border border-white/10">
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-purple-200 mb-1.5">Starting Superpower</div>
-            <div id="perkSelectorGrid" class="grid grid-cols-2 gap-1.5"></div>
-          </div>
-
-          <!-- Play Button -->
-          <button id="playGameBtn" class="btn-candy w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500 text-slate-950 game-font text-lg sm:text-xl font-bold shadow-[0_6px_24px_rgba(16,185,129,0.45)] flex items-center justify-center gap-2 shrink-0">
-            <span>▶</span>
-            <span>PLAY NOW</span>
+            <span class="text-xs font-extrabold text-amber-300">›</span>
           </button>
         </div>
+
+        <!-- Game Mode Selector: Arena vs Team Play -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="modeArenaBtn" class="btn-candy p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-400/20 text-left">
+            <div class="flex items-center justify-between">
+              <span class="game-font text-sm sm:text-base font-bold text-white">🏟️ Arena</span>
+              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">SOLO</span>
+            </div>
+            <div class="text-[10px] text-purple-200/80">100 Worms Free-For-All</div>
+          </button>
+
+          <button id="modeTeamBtn" class="btn-candy p-2.5 rounded-2xl border-2 border-white/15 bg-white/5 text-left">
+            <div class="flex items-center justify-between">
+              <span class="game-font text-sm sm:text-base font-bold text-white">⚔️ Team Play</span>
+              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-gradient-to-r from-rose-500 to-sky-500 text-white">RED vs BLUE</span>
+            </div>
+            <div class="text-[10px] text-purple-200/80">Auto-join smaller team</div>
+          </button>
+        </div>
+
+        <!-- Compact Starting Perk Row -->
+        <div class="bg-black/25 rounded-2xl p-2.5 border border-white/10">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-purple-200 mb-1.5">Starting Superpower</div>
+          <div id="perkSelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Play Button -->
+      <button id="playGameBtn" class="btn-candy w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500 text-slate-950 game-font text-lg sm:text-xl font-bold shadow-[0_6px_24px_rgba(16,185,129,0.45)] flex items-center justify-center gap-2 shrink-0">
+        <span>▶</span>
+        <span>PLAY NOW</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== DEDICATED WARDROBE MODAL ==================== -->
+  <div id="wardrobeModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl w-full max-w-3xl max-h-[94dvh] p-3 sm:p-5 flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-2">
+          <h2 class="game-font text-lg sm:text-xl font-bold text-pink-300">🎨 Worm Wardrobe</h2>
+          <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300">
+            🪙 <span id="wardrobeCoinsText">500</span>
+          </span>
+        </div>
+        <button id="closeWardrobeBtn" class="px-3 py-1 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">✔ Done</button>
+      </div>
+
+      <!-- Live Preview Strip & Unlock Action -->
+      <div class="flex items-center justify-between gap-2 bg-white/5 rounded-xl p-2 mb-2 shrink-0 border border-white/10">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <canvas id="wardrobePreviewCanvas" width="150" height="58" class="rounded-lg bg-[#160b33] border border-white/10 shrink-0"></canvas>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-purple-300 font-bold">Previewing Item</div>
+            <div id="previewItemTitle" class="game-font text-sm sm:text-base font-bold text-white truncate">Bangladesh</div>
+            <div id="previewItemStatus" class="text-[10px] font-bold text-emerald-300">✔ Equipped</div>
+          </div>
+        </div>
+        <button id="unlockPreviewItemBtn" class="hidden btn-candy shrink-0 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-xs shadow-lg">
+          🔓 Unlock (<span id="unlockPriceLabel">100</span> 🪙)
+        </button>
+      </div>
+
+      <!-- Wardrobe Category Tabs -->
+      <div class="grid grid-cols-5 gap-1 mb-2 shrink-0">
+        <button data-tab="flags" class="wardrobe-tab py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold bg-pink-500 text-white shadow">🏳️ Flags</button>
+        <button data-tab="skins" class="wardrobe-tab py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold bg-white/10 text-purple-200 hover:bg-white/15">🎨 Skins</button>
+        <button data-tab="eyes" class="wardrobe-tab py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold bg-white/10 text-purple-200 hover:bg-white/15">👀 Eyes</button>
+        <button data-tab="masks" class="wardrobe-tab py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold bg-white/10 text-purple-200 hover:bg-white/15">🎭 Masks</button>
+        <button data-tab="hats" class="wardrobe-tab py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold bg-white/10 text-purple-200 hover:bg-white/15">🎩 Hats</button>
+      </div>
+
+      <!-- Scrollable Cosmetic Grid -->
+      <div id="wardrobeScrollArea" class="scrollable-menu custom-scroll flex-1 pr-1">
+        <div id="flagsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
+        <div id="skinsGrid" class="hidden grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
+        <div id="eyesGrid" class="hidden grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
+        <div id="masksGrid" class="hidden grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
+        <div id="hatsGrid" class="hidden grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
       </div>
     </div>
   </div>
@@ -436,8 +446,8 @@
             <div id="finalRankStat" class="game-font text-sm sm:text-base font-bold text-cyan-300">#1</div>
           </div>
           <div>
-            <div class="text-[9px] uppercase text-purple-300 font-bold">KOs</div>
-            <div id="finalKillsStat" class="game-font text-sm sm:text-base font-bold text-emerald-300">0</div>
+            <div class="text-[9px] uppercase text-purple-300 font-bold">+XP</div>
+            <div id="finalXpStat" class="game-font text-sm sm:text-base font-bold text-fuchsia-300">+50</div>
           </div>
           <div>
             <div class="text-[9px] uppercase text-amber-200 font-bold">+Wcoin</div>
@@ -552,6 +562,8 @@
       name: '',
       googleUser: null,
       wcoins: 500,
+      xp: 0,
+      level: 1,
       unlocked: [
         'flag_bd', 'skin_berry', 'skin_neon',
         'eye_cute', 'mask_none', 'hat_none'
@@ -561,12 +573,12 @@
       equippedMask: 'mask_none',
       equippedHat: 'hat_none',
       selectedPerk: 'perk_magnet',
-      gameMode: 'arena', // 'arena' | 'team'
+      gameMode: 'arena',
       settings: {
         sound: true,
         vibration: true,
-        joystickMode: 'dynamic', // Default: first finger touch creates joystick
-        joystickSide: 'left',  // 'left' | 'right'
+        joystickMode: 'dynamic',
+        joystickSide: 'left',
         joystickSize: 100,
         joystickOpacity: 85,
         actionSize: 100,
@@ -575,52 +587,194 @@
       }
     };
 
-    let userProfile = (() => {
+    function loadUserProfile() {
       try {
-        const saved = JSON.parse(localStorage.getItem('littleWormProfile_v4'));
-        if (saved) {
-          return {
-            ...defaultProfile,
-            ...saved,
-            settings: { ...defaultProfile.settings, ...(saved.settings || {}) }
-          };
-        }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(defaultProfile));
-    })();
+        const raw = localStorage.getItem('littleWormProfile_v2');
+        if (!raw) return structuredClone(defaultProfile);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultProfile),
+          ...parsed,
+          unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : [...defaultProfile.unlocked],
+          settings: { ...defaultProfile.settings, ...(parsed.settings || {}) }
+        };
+      } catch (e) {
+        return structuredClone(defaultProfile);
+      }
+    }
+
+    let userProfile = loadUserProfile();
 
     function saveUserProfile() {
       try {
-        localStorage.setItem('littleWormProfile_v4', JSON.stringify(userProfile));
+        localStorage.setItem('littleWormProfile_v2', JSON.stringify(userProfile));
       } catch (e) {}
     }
 
-    // Current previewed cosmetic state (allows previewing locked items before unlocking)
-    let previewState = {
+    const previewState = {
+      activeTab: 'flags',
       skinId: userProfile.equippedSkin,
       eyeId: userProfile.equippedEye,
       maskId: userProfile.equippedMask,
       hatId: userProfile.equippedHat,
-      activeTab: 'flags',
       pendingUnlockItem: null
     };
 
+    const gameState = {
+      running: false,
+      mode: 'arena',
+      player: null,
+      bots: [],
+      foods: [],
+      potions: [],
+      particles: [],
+      floatingTexts: [],
+      camera: { x: 0, y: 0, zoom: 0.9 },
+      input: { active: false, targetAngle: 0, boosting: false, mouseSteering: false, pointerX: 0, pointerY: 0 },
+      bestRank: 100,
+      lastFrameTime: 0
+    };
+
+    const ALL_SKINS = [...COUNTRY_FLAGS, ...FUNNY_SKINS];
     function getSkinById(id) {
-      return COUNTRY_FLAGS.find(s => s.id === id) ||
-             FUNNY_SKINS.find(s => s.id === id) ||
-             COUNTRY_FLAGS[0];
+      return ALL_SKINS.find(s => s.id === id) || ALL_SKINS[0];
     }
 
-    // =========================================================================
-    // 2. AUDIO & HAPTIC FEEDBACK ENGINE
-    // =========================================================================
+    function getWormThickness(points, isKing = false) {
+      const base = 13 + Math.min(34, Math.sqrt(Math.max(0, points - 100)) * 0.72);
+      return isKing ? base * 1.24 : base;
+    }
+
+    function getTargetSegmentCount(points) {
+      return Math.min(260, Math.max(18, Math.floor(14 + Math.pow(Math.max(100, points), 0.62) * 0.85)));
+    }
+
+    function createWorm({ id, name, isPlayer, team, skinId, eyeId, maskId, hatId, points, aggressiveHunt = false }) {
+      const pos = findSafeSpawnPosition(isPlayer ? 560 : 380);
+      const angle = Math.atan2(-pos.y, -pos.x) + (Math.random() - 0.5) * 0.6;
+      const segCount = getTargetSegmentCount(points);
+      const segments = [];
+      for (let i = 0; i < segCount; i++) {
+        segments.push({
+          x: pos.x - Math.cos(angle) * i * SEGMENT_SPACING,
+          y: pos.y - Math.sin(angle) * i * SEGMENT_SPACING
+        });
+      }
+      return {
+        id,
+        name,
+        isPlayer,
+        team,
+        skinId,
+        eyeId,
+        maskId,
+        hatId,
+        x: pos.x,
+        y: pos.y,
+        angle,
+        targetAngle: angle,
+        points,
+        kills: 0,
+        alive: true,
+        isKing: false,
+        boosting: false,
+        dashCooldown: 0,
+        aiTimer: 0,
+        aggressiveHunt,
+        huntTargetId: null,
+        segments,
+        timers: { magnet: 0, double: 0, turbo: 0 }
+      };
+    }
+
+    function findSafeSpawnPosition(minClearance = 420) {
+      const allWorms = [gameState.player, ...gameState.bots].filter(w => w && w.alive);
+      let bestX = 0;
+      let bestY = 0;
+      let bestMinDist = -1;
+
+      for (let attempt = 0; attempt < 24; attempt++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - 450);
+        const cx = Math.cos(a) * r;
+        const cy = Math.sin(a) * r;
+        let nearest = Infinity;
+
+        for (const w of allWorms) {
+          const dh = Math.hypot(cx - w.x, cy - w.y);
+          if (dh < nearest) nearest = dh;
+          for (let i = 0; i < w.segments.length; i += 6) {
+            const ds = Math.hypot(cx - w.segments[i].x, cy - w.segments[i].y);
+            if (ds < nearest) nearest = ds;
+          }
+          if (nearest < minClearance) break;
+        }
+
+        if (nearest >= minClearance) {
+          return { x: cx, y: cy };
+        }
+        if (nearest > bestMinDist) {
+          bestMinDist = nearest;
+          bestX = cx;
+          bestY = cy;
+        }
+      }
+      return { x: bestX, y: bestY };
+    }
+
+    const BOT_NAMES = [
+      'CandyCrush', 'SugarKing', 'DonutZ', 'NeonViper', 'ChocoBite', 'StarSlither',
+      'BobaWorm', 'MochiPop', 'PixelFang', 'JellyNova', 'TacoTail', 'CupcakeX',
+      'MangoDash', 'OrbitCoil', 'LollyPro', 'FrostByte', 'BerryBlitz', 'TurboNoodle'
+    ];
+
+    let nextBotIndex = 100;
+    function spawnBot(index) {
+      const skin = ALL_SKINS[Math.floor(Math.random() * ALL_SKINS.length)];
+      const eye = EYE_STYLES[Math.floor(Math.random() * EYE_STYLES.length)];
+      const mask = MASK_STYLES[Math.floor(Math.random() * MASK_STYLES.length)];
+      const hat = HAT_STYLES[Math.floor(Math.random() * HAT_STYLES.length)];
+
+      // Balanced Red / Blue team assignment in Team Play
+      let team = null;
+      if (gameState.mode === 'team') {
+        let redCount = 0;
+        let blueCount = 0;
+        for (const w of [gameState.player, ...gameState.bots]) {
+          if (!w || !w.alive) continue;
+          if (w.team === 'red') redCount++;
+          else if (w.team === 'blue') blueCount++;
+        }
+        team = redCount <= blueCount ? 'red' : 'blue';
+      }
+
+      // Mix of 200-pt starters, medium/large worms, and occasional giant #1 contenders
+      const roll = Math.random();
+      let startPts = INITIAL_WORM_POINTS;
+      if (roll > 0.88) startPts = 850 + Math.floor(Math.random() * 950);
+      else if (roll > 0.55) startPts = 360 + Math.floor(Math.random() * 420);
+
+      const bot = createWorm({
+        id: 'bot_' + index + '_' + Math.random().toString(36).slice(2, 6),
+        name: BOT_NAMES[index % BOT_NAMES.length] + (index >= BOT_NAMES.length ? ' ' + (index + 1) : ''),
+        isPlayer: false,
+        team,
+        skinId: skin.id,
+        eyeId: eye.id,
+        maskId: mask.id,
+        hatId: hat.id,
+        points: startPts,
+        aggressiveHunt: (index % 10) === 0, // ~10% of bots actively hunt for kills
+        huntTargetId: null
+      });
+      return bot;
+    }
+
     let audioCtx = null;
-    function playTone(freq, type = 'sine', duration = 0.08, vol = 0.08) {
+    function playTone(freq, type = 'sine', duration = 0.08, vol = 0.06) {
       if (!userProfile.settings.sound) return;
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -635,36 +789,36 @@
       } catch (e) {}
     }
 
-    function triggerHaptic(ms = 18) {
+    function triggerHaptic(ms = 20) {
       if (!userProfile.settings.vibration) return;
-      if (navigator.vibrate) {
-        try { navigator.vibrate(ms); } catch (e) {}
-      }
+      try {
+        if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (e) {}
     }
 
+    let toastTimeout = null;
     function showToast(msg) {
       const el = document.getElementById('toastBanner');
-      if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
     }
 
-    // =========================================================================
-    // 3. CANVAS, PERFORMANCE PROFILER & GAME STATE
-    // =========================================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const minimapCanvas = document.getElementById('minimapCanvas');
     const minimapCtx = minimapCanvas.getContext('2d');
     const previewCanvas = document.getElementById('skinPreviewCanvas');
     const previewCtx = previewCanvas.getContext('2d');
+    const wardrobePreviewCanvas = document.getElementById('wardrobePreviewCanvas');
+    const wardrobePreviewCtx = wardrobePreviewCanvas.getContext('2d');
 
     const perfProfile = {
-      mode: 'auto', // 'auto' | 'lite' | 'high'
+      mode: 'auto',
       isLowEnd: false,
-      dpr: 1,
       lowFpsStreak: 0
     };
 
@@ -672,190 +826,19 @@
       const cores = navigator.hardwareConcurrency || 4;
       const mem = navigator.deviceMemory || 4;
       perfProfile.isLowEnd = cores <= 4 || mem <= 2;
-      resizeCanvas();
     }
 
     function resizeCanvas() {
       const w = window.innerWidth;
       const h = window.innerHeight;
       const useLite = perfProfile.mode === 'lite' || (perfProfile.mode === 'auto' && perfProfile.isLowEnd);
-      const dpr = useLite ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
-      perfProfile.dpr = dpr;
+      const dpr = Math.min(window.devicePixelRatio || 1, useLite ? 1.25 : 2);
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resizeCanvas);
-
-    const gameState = {
-      running: false,
-      mode: 'arena', // 'arena' | 'team'
-      player: null,
-      bots: [],
-      foods: [],
-      potions: [],
-      particles: [],
-      floatingTexts: [],
-      camera: { x: 0, y: 0, zoom: 0.85 },
-      input: {
-        targetAngle: 0,
-        active: false,
-        boosting: false,
-        pointerX: 0,
-        pointerY: 0,
-        mouseSteering: false
-      },
-      bestRank: 999,
-      lastFrameTime: performance.now(),
-      hudSyncTimer: 0
-    };
-
-    // =========================================================================
-    // 4. SAFE SPAWNING, WORM CREATION & GROWTH MECHANICS
-    // =========================================================================
-    function findSafeSpawnPoint(minClearance = 480) {
-      const allWorms = [];
-      if (gameState.player && gameState.player.alive) allWorms.push(gameState.player);
-      for (const b of gameState.bots) {
-        if (b.alive) allWorms.push(b);
-      }
-
-      for (let attempt = 0; attempt < 35; attempt++) {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = Math.sqrt(Math.random()) * (ARENA_RADIUS - 650);
-        const x = Math.cos(angle) * dist;
-        const y = Math.sin(angle) * dist;
-
-        let safe = true;
-        for (const w of allWorms) {
-          const dxHead = x - w.x;
-          const dyHead = y - w.y;
-          if (dxHead * dxHead + dyHead * dyHead < minClearance * minClearance) {
-            safe = false;
-            break;
-          }
-          // Check sampled body segments so player never spawns on top of a worm body
-          for (let i = 0; i < w.segments.length; i += 4) {
-            const seg = w.segments[i];
-            const dx = x - seg.x;
-            const dy = y - seg.y;
-            if (dx * dx + dy * dy < (minClearance * 0.78) ** 2) {
-              safe = false;
-              break;
-            }
-          }
-          if (!safe) break;
-        }
-        if (safe) return { x, y };
-      }
-      // Fallback outer safe ring
-      const fallbackAngle = Math.random() * Math.PI * 2;
-      return {
-        x: Math.cos(fallbackAngle) * (ARENA_RADIUS - 800),
-        y: Math.sin(fallbackAngle) * (ARENA_RADIUS - 800)
-      };
-    }
-
-    function getBalancedTeam() {
-      let redCount = 0;
-      let blueCount = 0;
-      if (gameState.player && gameState.player.alive) {
-        if (gameState.player.team === 'red') redCount++;
-        else if (gameState.player.team === 'blue') blueCount++;
-      }
-      for (const b of gameState.bots) {
-        if (!b.alive) continue;
-        if (b.team === 'red') redCount++;
-        else if (b.team === 'blue') blueCount++;
-      }
-      return redCount <= blueCount ? 'red' : 'blue';
-    }
-
-    function getWormThickness(points, isKing = false) {
-      // Noticeably thicker and larger growth as points climb, plus colossal #1 King boost
-      const base = 15 + Math.pow(Math.max(0, points - 150), 0.44) * 1.45;
-      return Math.min(68, base) * (isKing ? 1.16 : 1.0);
-    }
-
-    function getTargetSegmentCount(points) {
-      return Math.min(340, Math.floor(24 + points * 0.11));
-    }
-
-    function createWorm(opts) {
-      const pos = findSafeSpawnPoint(520);
-      const points = opts.points || INITIAL_WORM_POINTS;
-      const angle = Math.random() * Math.PI * 2;
-      const segCount = getTargetSegmentCount(points);
-      const segments = [];
-      for (let i = 0; i < segCount; i++) {
-        segments.push({
-          x: pos.x - Math.cos(angle) * i * SEGMENT_SPACING,
-          y: pos.y - Math.sin(angle) * i * SEGMENT_SPACING
-        });
-      }
-      return {
-        id: opts.id,
-        name: opts.name,
-        isPlayer: !!opts.isPlayer,
-        team: opts.team || null, // 'red' | 'blue' | null
-        skinId: opts.skinId,
-        eyeId: opts.eyeId || 'eye_cute',
-        maskId: opts.maskId || 'mask_none',
-        hatId: opts.hatId || 'hat_none',
-        x: pos.x,
-        y: pos.y,
-        angle,
-        targetAngle: angle,
-        points,
-        alive: true,
-        boosting: false,
-        kills: 0,
-        isKing: false,
-        segments,
-        timers: {
-          magnet: 0,
-          shield: 0,
-          double: 0,
-          turbo: 0
-        },
-        dashCooldown: 0,
-        aiTimer: 0
-      };
-    }
-
-    const BOT_NAMES = [
-      'CandyKing', 'ChocoBite', 'SugarRush', 'MochiWorm', 'DonutLord', 'LollyPop',
-      'GummyBear', 'BerryPie', 'TaffyTwist', 'Caramel', 'BubbleGum', 'JellyBean',
-      'MintyFresh', 'CookieMonster', 'Waffle', 'Cupcake', 'Marshmallow', 'FizzPop',
-      'SweetTooth', 'HoneyComb', 'Cinnamon', 'Toffee', 'Sherbet', 'Pudding'
-    ];
-    const ALL_SKINS = [...COUNTRY_FLAGS, ...FUNNY_SKINS];
-
-    function spawnBot(index, forceTeam = null) {
-      const skin = ALL_SKINS[index % ALL_SKINS.length];
-      const eye = EYE_STYLES[index % EYE_STYLES.length];
-      const mask = index % 3 === 0 ? MASK_STYLES[index % MASK_STYLES.length] : MASK_STYLES[0];
-      const hat = index % 2 === 0 ? HAT_STYLES[index % HAT_STYLES.length] : HAT_STYLES[0];
-      const tierRoll = Math.random();
-      let startPts = INITIAL_WORM_POINTS;
-      if (tierRoll > 0.85) startPts = 650 + Math.floor(Math.random() * 550);
-      else if (tierRoll > 0.55) startPts = 320 + Math.floor(Math.random() * 280);
-      else startPts = INITIAL_WORM_POINTS + Math.floor(Math.random() * 90);
-
-      const team = gameState.mode === 'team' ? (forceTeam || getBalancedTeam()) : null;
-      const bot = createWorm({
-        id: 'bot_' + index + '_' + Math.random().toString(36).slice(2, 6),
-        name: BOT_NAMES[index % BOT_NAMES.length] + (index >= BOT_NAMES.length ? ' ' + (index + 1) : ''),
-        isPlayer: false,
-        team,
-        skinId: skin.id,
-        eyeId: eye.id,
-        maskId: mask.id,
-        hatId: hat.id,
-        points: startPts
-      });
-      return bot;
-    }
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
 
     // =========================================================================
     // 5. SWEETS, POTIONS & DEATH ORBS
@@ -1032,82 +1015,105 @@
 
       const finalPts = Math.floor(p.points);
       const earnedWcoins = Math.max(5, Math.floor(finalPts / 8) + p.kills * 20);
+      const earnedXp = Math.max(20, Math.floor(finalPts / 6) + p.kills * 35);
       userProfile.wcoins += earnedWcoins;
+      const leveledUp = grantPlayerXP(earnedXp);
       saveUserProfile();
       updateWalletUI();
 
-      document.getElementById('deathReasonText').textContent = reason;
+      document.getElementById('deathReasonText').textContent = reason + (leveledUp ? ` • Level Up! Lv.${userProfile.level} (+50 Wcoin)` : '');
       document.getElementById('finalScoreStat').textContent = finalPts;
       document.getElementById('finalRankStat').textContent = '#' + Math.min(gameState.bestRank, 100);
-      document.getElementById('finalKillsStat').textContent = p.kills;
+      document.getElementById('finalXpStat').textContent = '+' + earnedXp;
       document.getElementById('earnedCoinsStat').textContent = '+' + earnedWcoins;
 
       document.getElementById('hudLayer').classList.add('hidden');
       document.getElementById('gameOverModal').classList.remove('hidden');
     }
 
+    function getXpForNextLevel(level) {
+      return 100 + (level - 1) * 45;
+    }
+
+    function grantPlayerXP(amount) {
+      userProfile.xp += amount;
+      let leveled = false;
+      while (userProfile.xp >= getXpForNextLevel(userProfile.level)) {
+        userProfile.xp -= getXpForNextLevel(userProfile.level);
+        userProfile.level += 1;
+        userProfile.wcoins += 50; // Level-up bonus Wcoins
+        leveled = true;
+      }
+      return leveled;
+    }
+
     function dropWormLoot(worm) {
       const skin = getSkinById(worm.skinId);
-      const step = Math.max(1, Math.floor(worm.segments.length / 42));
-      const valPerOrb = Math.max(6, Math.floor((worm.points * 0.65) / 38));
-      for (let i = 0; i < worm.segments.length; i += step) {
+      const totalLootPts = Math.max(40, worm.points * 0.55);
+      const dropStep = Math.max(1, Math.floor(worm.segments.length / 26));
+      const perOrb = Math.max(5, Math.round(totalLootPts / Math.max(1, Math.ceil(worm.segments.length / dropStep))));
+
+      for (let i = 0; i < worm.segments.length; i += dropStep) {
         const seg = worm.segments[i];
-        const jitterX = (Math.random() - 0.5) * 26;
-        const jitterY = (Math.random() - 0.5) * 26;
-        const col = skin.colors[i % skin.colors.length];
-        const orb = spawnFoodItem(seg.x + jitterX, seg.y + jitterY, valPerOrb, col);
-        // Dropped death loot lasts 5.0 to 7.0 seconds and fades out smoothly
-        orb.ttl = 5.0 + Math.random() * 2.0;
-        orb.maxTtl = orb.ttl;
+        const orb = spawnFoodItem(
+          seg.x + (Math.random() - 0.5) * 18,
+          seg.y + (Math.random() - 0.5) * 18,
+          perOrb,
+          skin.colors[i % skin.colors.length]
+        );
+        orb.ttl = 5 + Math.random() * 2; // Expiring death loot orbs (5-7s fade out)
         gameState.foods.push(orb);
+      }
+
+      for (let i = 0; i < 14; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 190;
+        gameState.particles.push({
+          x: worm.x,
+          y: worm.y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          color: skin.colors[i % skin.colors.length],
+          life: 0.55
+        });
       }
     }
 
-    // =========================================================================
-    // 7. SIMULATION UPDATE: MOVEMENT, AI, FOOD MAGNET & COLLISIONS
-    // =========================================================================
     function updateSimulation(dt) {
       const p = gameState.player;
-      const allWorms = [];
-      if (p && p.alive) allWorms.push(p);
-      for (const b of gameState.bots) {
-        if (b.alive) allWorms.push(b);
-      }
-
-      // Rank worms & mark #1 King
-      allWorms.sort((a, b) => b.points - a.points);
-      let redTotal = 0;
-      let blueTotal = 0;
-      for (let i = 0; i < allWorms.length; i++) {
-        allWorms[i].isKing = i === 0;
-        if (allWorms[i].team === 'red') redTotal += Math.floor(allWorms[i].points);
-        if (allWorms[i].team === 'blue') blueTotal += Math.floor(allWorms[i].points);
-        if (allWorms[i].isPlayer) {
-          gameState.bestRank = Math.min(gameState.bestRank, i + 1);
-        }
-      }
-
-      // Update Player Steering
       if (p && p.alive) {
-        if (gameState.input.mouseSteering && !gameState.input.active) {
-          p.targetAngle = Math.atan2(
-            gameState.input.pointerY - window.innerHeight / 2,
-            gameState.input.pointerX - window.innerWidth / 2
-          );
-        } else if (gameState.input.active) {
-          p.targetAngle = gameState.input.targetAngle;
-        }
-        p.boosting = gameState.input.boosting && p.points > 120;
         if (p.dashCooldown > 0) p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+
+        if (gameState.input.active) {
+          p.targetAngle = gameState.input.targetAngle;
+        } else if (gameState.input.mouseSteering) {
+          const dx = gameState.input.pointerX - window.innerWidth / 2;
+          const dy = gameState.input.pointerY - window.innerHeight / 2;
+          if (dx * dx + dy * dy > 36) {
+            p.targetAngle = Math.atan2(dy, dx);
+          }
+        }
+        p.boosting = Boolean(gameState.input.boosting);
+        updateWormMovement(p, dt);
+        consumeNearbyTreats(p);
       }
 
-      // Update AI Bots
-      for (const b of gameState.bots) {
-        if (!b.alive) continue;
-        updateBotAI(b, allWorms, dt);
+      // Maintain 100 total worms in arena
+      while (gameState.bots.length < MAX_ARENA_PLAYERS - 1) {
+        gameState.bots.push(spawnBot(nextBotIndex++));
       }
 
-      // Update TTL & fade-out for dropped death food items (5-7s lifespan)
+      const allWorms = [p, ...gameState.bots].filter(w => w && w.alive);
+      for (const bot of gameState.bots) {
+        if (!bot.alive) continue;
+        updateBotAI(bot, allWorms, dt);
+        updateWormMovement(bot, dt);
+        consumeNearbyTreats(bot);
+      }
+
+      handleCollisions(allWorms);
+
+      // Update expiring death loot TTLs & replenish ambient sweets
       for (let i = gameState.foods.length - 1; i >= 0; i--) {
         const f = gameState.foods[i];
         if (typeof f.ttl === 'number') {
@@ -1117,39 +1123,14 @@
           }
         }
       }
-
-      // Move all worms & consume food/potions
-      for (const w of allWorms) {
-        updateWormMovement(w, dt);
-        consumeNearbyTreats(w);
-      }
-
-      // Check Worm-vs-Worm & Boundary Collisions
-      handleCollisions(allWorms);
-
-      // Respawn bots to keep 100-player arena lively
-      while (gameState.bots.length < MAX_ARENA_PLAYERS - 1) {
-        gameState.bots.push(spawnBot(gameState.bots.length));
-      }
-
-      // Maintain food & potion density
-      while (gameState.foods.length < 900) {
+      while (gameState.foods.length < 950) {
         gameState.foods.push(spawnFoodItem());
       }
-      while (gameState.potions.length < 22) {
+      while (gameState.potions.length < 24) {
         gameState.potions.push(spawnPotionItem());
       }
 
-      // Smooth Camera Follow & Dynamic Zoom
-      if (p && p.alive) {
-        const smooth = 1 - Math.exp(-11 * dt);
-        gameState.camera.x += (p.x - gameState.camera.x) * smooth;
-        gameState.camera.y += (p.y - gameState.camera.y) * smooth;
-        const targetZoom = Math.max(0.46, Math.min(0.95, 0.96 - Math.pow(p.points, 0.36) * 0.022));
-        gameState.camera.zoom += (targetZoom - gameState.camera.zoom) * (1 - Math.exp(-4 * dt));
-      }
-
-      // Update Particles & Floating Texts
+      // Update particles & floating texts
       for (let i = gameState.particles.length - 1; i >= 0; i--) {
         const pt = gameState.particles[i];
         pt.x += pt.vx * dt;
@@ -1159,117 +1140,157 @@
       }
       for (let i = gameState.floatingTexts.length - 1; i >= 0; i--) {
         const ft = gameState.floatingTexts[i];
-        ft.y -= 32 * dt;
+        ft.y -= 36 * dt;
         ft.life -= dt;
         if (ft.life <= 0) gameState.floatingTexts.splice(i, 1);
       }
 
-      // Periodic HUD Refresh (every ~120ms for high mobile FPS)
-      gameState.hudSyncTimer += dt;
-      if (gameState.hudSyncTimer >= 0.12) {
-        gameState.hudSyncTimer = 0;
-        syncHUD(allWorms, redTotal, blueTotal);
+      // Rank worms, assign #1 King status & compute Team totals
+      const aliveWorms = [p, ...gameState.bots].filter(w => w && w.alive);
+      aliveWorms.sort((a, b) => b.points - a.points);
+      let redTotal = 0;
+      let blueTotal = 0;
+      aliveWorms.forEach((w, idx) => {
+        w.isKing = idx === 0;
+        if (w.team === 'red') redTotal += Math.floor(w.points);
+        else if (w.team === 'blue') blueTotal += Math.floor(w.points);
+        if (w.isPlayer) {
+          gameState.bestRank = Math.min(gameState.bestRank, idx + 1);
+        }
+      });
+
+      // Smooth camera follow & dynamic zoom
+      if (p && p.alive) {
+        const lerpRate = 1 - Math.exp(-11 * dt);
+        gameState.camera.x += (p.x - gameState.camera.x) * lerpRate;
+        gameState.camera.y += (p.y - gameState.camera.y) * lerpRate;
+        const targetZoom = Math.max(0.46, Math.min(0.95, 0.95 - Math.sqrt(Math.max(0, p.points - 200)) * 0.008));
+        gameState.camera.zoom += (targetZoom - gameState.camera.zoom) * (1 - Math.exp(-4 * dt));
       }
+
+      syncHUD(aliveWorms, redTotal, blueTotal);
     }
 
+    // =========================================================================
+    // 7. BOT AI, MOVEMENT, FOOD CONSUMPTION & COLLISIONS
+    // =========================================================================
     function updateBotAI(bot, allWorms, dt) {
       bot.aiTimer -= dt;
       if (bot.aiTimer > 0) return;
-      bot.aiTimer = 0.14 + Math.random() * 0.12;
+      bot.aiTimer = 0.14 + Math.random() * 0.14;
 
-      // Avoid arena wall
-      const distCenter = Math.hypot(bot.x, bot.y);
-      if (distCenter > ARENA_RADIUS - 420) {
+      // Avoid arena outer boundary
+      const distFromCenter = Math.hypot(bot.x, bot.y);
+      if (distFromCenter > ARENA_RADIUS - 420) {
         bot.targetAngle = Math.atan2(-bot.y, -bot.x);
         bot.boosting = false;
         return;
       }
 
-      // Avoid nearby enemy worm heads/bodies
-      let dangerX = 0;
-      let dangerY = 0;
-      let dangerCount = 0;
+      // Check nearby threats (10% aggressive bots take riskier cut-off angles)
+      let dangerAngle = null;
+      let closestDanger = bot.aggressiveHunt ? 140 : 230;
+
       for (const other of allWorms) {
         if (other === bot || !other.alive) continue;
-        if (gameState.mode === 'team' && other.team === bot.team) continue;
-        if (Math.abs(other.x - bot.x) > 450 || Math.abs(other.y - bot.y) > 450) continue;
+        if (gameState.mode === 'team' && bot.team && bot.team === other.team) continue;
+        if (Math.abs(other.x - bot.x) > 360 || Math.abs(other.y - bot.y) > 360) continue;
 
-        for (let i = 0; i < other.segments.length; i += 3) {
+        for (let i = 0; i < other.segments.length; i += 4) {
           const seg = other.segments[i];
-          const dx = bot.x - seg.x;
-          const dy = bot.y - seg.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < 210 * 210 && d2 > 1) {
-            const d = Math.sqrt(d2);
-            dangerX += (dx / d) * (210 - d);
-            dangerY += (dy / d) * (210 - d);
-            dangerCount++;
+          const dx = seg.x - bot.x;
+          const dy = seg.y - bot.y;
+          const d = Math.hypot(dx, dy);
+          if (d < closestDanger) {
+            closestDanger = d;
+            dangerAngle = Math.atan2(dy, dx);
           }
         }
       }
 
-      if (dangerCount > 0) {
-        bot.targetAngle = Math.atan2(dangerY, dangerX);
-        bot.boosting = bot.points > 260 && Math.random() < 0.35;
+      if (dangerAngle !== null) {
+        bot.targetAngle = dangerAngle + Math.PI * 0.78;
+        bot.boosting = !bot.aggressiveHunt && bot.points > 240 && Math.random() < 0.35;
         return;
       }
 
-      // Seek nearest high-value candy
-      let bestFood = null;
-      let bestScore = -Infinity;
-      for (let i = 0; i < gameState.foods.length; i += 4) {
-        const f = gameState.foods[i];
-        const dx = f.x - bot.x;
-        const dy = f.y - bot.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < 520 * 520) {
-          const score = f.value * 40 - Math.sqrt(d2);
-          if (score > bestScore) {
-            bestScore = score;
-            bestFood = f;
+      // 10% aggressive bots actively hunt nearby rival heads to cut them off
+      if (bot.aggressiveHunt && bot.points > 220) {
+        let targetWorm = null;
+        let bestDist = 680;
+        for (const other of allWorms) {
+          if (other === bot || !other.alive) continue;
+          if (gameState.mode === 'team' && bot.team && bot.team === other.team) continue;
+          const d = Math.hypot(other.x - bot.x, other.y - bot.y);
+          if (d < bestDist) {
+            bestDist = d;
+            targetWorm = other;
           }
+        }
+        if (targetWorm) {
+          const leadX = targetWorm.x + Math.cos(targetWorm.angle) * 140;
+          const leadY = targetWorm.y + Math.sin(targetWorm.angle) * 140;
+          bot.targetAngle = Math.atan2(leadY - bot.y, leadX - bot.x);
+          bot.boosting = bot.points > 250 && bestDist < 420;
+          return;
+        }
+      }
+
+      // Otherwise seek nearest food or potion
+      let bestFood = null;
+      let bestFoodDist = 520;
+      for (let i = 0; i < gameState.foods.length; i += 2) {
+        const f = gameState.foods[i];
+        const d = Math.hypot(f.x - bot.x, f.y - bot.y);
+        if (d < bestFoodDist) {
+          bestFoodDist = d;
+          bestFood = f;
         }
       }
 
       if (bestFood) {
         bot.targetAngle = Math.atan2(bestFood.y - bot.y, bestFood.x - bot.x);
-      } else {
-        bot.targetAngle += (Math.random() - 0.5) * 0.7;
+        bot.boosting = false;
+      } else if (Math.random() < 0.35) {
+        bot.targetAngle += (Math.random() - 0.5) * 1.1;
+        bot.boosting = false;
       }
-      bot.boosting = false;
     }
 
     function updateWormMovement(w, dt) {
-      // Decrement powerup timers
-      for (const key of Object.keys(w.timers)) {
-        if (w.timers[key] > 0) w.timers[key] = Math.max(0, w.timers[key] - dt);
-      }
-
-      // Smooth turn rate
       let diff = w.targetAngle - w.angle;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      const turnSpeed = 5.4;
-      w.angle += Math.sign(diff) * Math.min(Math.abs(diff), turnSpeed * dt);
 
-      // Speed calculation
-      let speed = 195;
-      if (w.timers.turbo > 0) speed *= 1.32;
-      if (w.boosting && w.points > 120) {
-        speed *= 1.65;
-        const drain = 16 * dt;
-        w.points = Math.max(120, w.points - drain);
-        if (Math.random() < 0.25 && w.segments.length > 0) {
-          const tail = w.segments[w.segments.length - 1];
-          const skin = getSkinById(w.skinId);
-          gameState.foods.push(spawnFoodItem(tail.x, tail.y, 2, skin.colors[0]));
-        }
+      const turnSpeed = 5.4 * dt;
+      if (Math.abs(diff) <= turnSpeed) {
+        w.angle = w.targetAngle;
+      } else {
+        w.angle += Math.sign(diff) * turnSpeed;
       }
+
+      const canBoost = w.boosting && w.points > 210;
+      if (w.isPlayer) {
+        w.boosting = canBoost;
+      }
+      if (canBoost) {
+        w.points = Math.max(200, w.points - 18 * dt);
+      }
+
+      const perkTurbo = w.timers.turbo > 0 ? 1.25 : 1.0;
+      const baseSpeed = 205 * perkTurbo;
+      const speed = canBoost ? baseSpeed * 1.58 : baseSpeed;
 
       w.x += Math.cos(w.angle) * speed * dt;
       w.y += Math.sin(w.angle) * speed * dt;
 
-      // Follow-the-leader body segment chain
+      // Decrement active powerup timers
+      for (const key of Object.keys(w.timers)) {
+        if (w.timers[key] > 0) {
+          w.timers[key] = Math.max(0, w.timers[key] - dt);
+        }
+      }
+
       const targetLen = getTargetSegmentCount(w.points);
       while (w.segments.length < targetLen) {
         const last = w.segments[w.segments.length - 1] || { x: w.x, y: w.y };
@@ -1502,14 +1523,14 @@
           ctx.arc(f.x, f.y, f.radius * pulse, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = 'rgba(255,255,255,0.55)';
-        ctx.beginPath();
-        ctx.arc(f.x - f.radius * 0.28, f.y - f.radius * 0.28, f.radius * 0.32, 0, Math.PI * 2);
-        ctx.fill();
+          ctx.beginPath();
+          ctx.arc(f.x - f.radius * 0.28, f.y - f.radius * 0.28, f.radius * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
-      ctx.restore();
-    }
 
-    for (const pot of gameState.potions) {
+      for (const pot of gameState.potions) {
         if (pot.x < minX || pot.x > maxX || pot.y < minY || pot.y > maxY) continue;
         const bob = Math.sin(timeSec * 3.5 + pot.phase) * 4;
         ctx.fillStyle = pot.color + '44';
@@ -1751,6 +1772,7 @@
         const myRank = allWorms.findIndex(w => w.isPlayer) + 1;
         document.getElementById('hudRank').textContent = '#' + (myRank || 1);
         document.getElementById('hudKills').textContent = p.kills;
+        document.getElementById('hudLevel').textContent = userProfile.level;
 
         // Dash cooldown indicator
         const dashLabel = document.getElementById('dashBtnLabel');
@@ -1829,6 +1851,20 @@
     // =========================================================================
     function updateWalletUI() {
       document.getElementById('walletCoinsText').textContent = userProfile.wcoins;
+      const wardrobeCoinsEl = document.getElementById('wardrobeCoinsText');
+      if (wardrobeCoinsEl) wardrobeCoinsEl.textContent = userProfile.wcoins;
+
+      const reqXp = getXpForNextLevel(userProfile.level);
+      const pct = Math.max(0, Math.min(100, Math.round((userProfile.xp / reqXp) * 100)));
+      document.getElementById('menuLevelBadge').textContent = `Lv. ${userProfile.level}`;
+      document.getElementById('menuXpBarFill').style.width = pct + '%';
+      document.getElementById('menuXpText').textContent = `${Math.floor(userProfile.xp)}/${reqXp} XP`;
+
+      const skinName = getSkinById(userProfile.equippedSkin).name;
+      const hatName = (HAT_STYLES.find(h => h.id === userProfile.equippedHat) || HAT_STYLES[0]).name;
+      const summaryEl = document.getElementById('equippedSummaryText');
+      if (summaryEl) summaryEl.textContent = `${skinName} • ${hatName}`;
+
       const authLabel = document.getElementById('googleAuthLabel');
       if (userProfile.googleUser) {
         authLabel.textContent = userProfile.googleUser.name.split(' ')[0];
@@ -1965,11 +2001,19 @@
       previewWormObj.team = userProfile.gameMode === 'team' ? 'blue' : null;
 
       previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      wardrobePreviewCtx.clearRect(0, 0, wardrobePreviewCanvas.width, wardrobePreviewCanvas.height);
+
       for (let i = 0; i < previewWormObj.segments.length; i++) {
         previewWormObj.segments[i].y = 29 + Math.sin(timeSec * 4 - i * 0.45) * 4.5;
       }
       previewWormObj.y = previewWormObj.segments[0].y;
+
+      previewCtx.save();
+      previewCtx.scale(0.56, 0.72);
       drawWorm(previewCtx, previewWormObj, timeSec);
+      previewCtx.restore();
+
+      drawWorm(wardrobePreviewCtx, previewWormObj, timeSec);
     }
 
     // =========================================================================
@@ -2263,6 +2307,14 @@
       // Play & Replay
       document.getElementById('playGameBtn').addEventListener('click', startGame);
       document.getElementById('playAgainBtn').addEventListener('click', startGame);
+      document.getElementById('openWardrobeBtn').addEventListener('click', () => {
+        updateWalletUI();
+        document.getElementById('wardrobeModal').classList.remove('hidden');
+      });
+      document.getElementById('closeWardrobeBtn').addEventListener('click', () => {
+        updateWalletUI();
+        document.getElementById('wardrobeModal').classList.add('hidden');
+      });
       document.getElementById('backToMenuBtn').addEventListener('click', () => {
         document.getElementById('gameOverModal').classList.add('hidden');
         document.getElementById('menuOverlay').classList.remove('hidden');
