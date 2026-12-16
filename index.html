@@ -542,9 +542,9 @@
 
     const STARTING_PERKS = [
       { id: 'perk_magnet', name: 'Candy Magnet', icon: '🧲', desc: '18s Auto Food Pull' },
-      { id: 'perk_shield', name: 'Aegis Shield', icon: '🛡️', desc: '12s Crash Immunity' },
       { id: 'perk_double', name: '2x Growth', icon: '✨', desc: '16s Double Points' },
-      { id: 'perk_turbo', name: 'Hyper Turbo', icon: '🚀', desc: 'Faster Base Speed' }
+      { id: 'perk_turbo', name: 'Hyper Turbo', icon: '🚀', desc: 'Faster Base Speed' },
+      { id: 'perk_dashboost', name: 'Dash Surge', icon: '🌀', desc: 'Faster Dash Cooldown' }
     ];
 
     // Load or initialize persistent profile
@@ -565,7 +565,7 @@
       settings: {
         sound: true,
         vibration: true,
-        joystickMode: 'fixed', // 'fixed' | 'dynamic'
+        joystickMode: 'dynamic', // Default: first finger touch creates joystick
         joystickSide: 'left',  // 'left' | 'right'
         joystickSize: 100,
         joystickOpacity: 85,
@@ -904,8 +904,7 @@
     const POTION_TYPES = [
       { type: 'magnet', icon: '🧲', color: '#ec4899', label: 'Magnet' },
       { type: 'double', icon: '✨', color: '#f59e0b', label: '2x Growth' },
-      { type: 'turbo',  icon: '⚡', color: '#06b6d4', label: 'Turbo Speed' },
-      { type: 'shield', icon: '🛡️', color: '#10b981', label: 'Shield' }
+      { type: 'turbo',  icon: '⚡', color: '#06b6d4', label: 'Turbo Speed' }
     ];
 
     function spawnPotionItem() {
@@ -951,11 +950,12 @@
         points: INITIAL_WORM_POINTS
       });
 
-      // Apply Starting Superpower Perk
+      // Apply Starting Superpower Perk (No invincibility power)
       const perk = userProfile.selectedPerk;
       if (perk === 'perk_magnet') gameState.player.timers.magnet = 18;
-      else if (perk === 'perk_shield') gameState.player.timers.shield = 12;
       else if (perk === 'perk_double') gameState.player.timers.double = 16;
+      else if (perk === 'perk_turbo') gameState.player.timers.turbo = 18;
+      else if (perk === 'perk_dashboost') gameState.player.dashCooldown = 0;
       else if (perk === 'perk_turbo') gameState.player.timers.turbo = 18;
 
       // Populate up to 100 total worms in the expanded 4x arena
@@ -997,12 +997,11 @@
     function triggerShockwaveDash() {
       const p = gameState.player;
       if (!p || !p.alive || p.dashCooldown > 0) return;
-      p.dashCooldown = 7.0;
+      p.dashCooldown = userProfile.selectedPerk === 'perk_dashboost' ? 4.2 : 7.0;
       p.timers.turbo = Math.max(p.timers.turbo, 1.8);
-      p.timers.shield = Math.max(p.timers.shield, 1.6);
       p.timers.magnet = Math.max(p.timers.magnet, 3.0);
 
-      // Forward surge
+      // Forward surge (no invincibility)
       p.x += Math.cos(p.angle) * 55;
       p.y += Math.sin(p.angle) * 55;
 
@@ -1056,7 +1055,11 @@
         const jitterX = (Math.random() - 0.5) * 26;
         const jitterY = (Math.random() - 0.5) * 26;
         const col = skin.colors[i % skin.colors.length];
-        gameState.foods.push(spawnFoodItem(seg.x + jitterX, seg.y + jitterY, valPerOrb, col));
+        const orb = spawnFoodItem(seg.x + jitterX, seg.y + jitterY, valPerOrb, col);
+        // Dropped death loot lasts 5.0 to 7.0 seconds and fades out smoothly
+        orb.ttl = 5.0 + Math.random() * 2.0;
+        orb.maxTtl = orb.ttl;
+        gameState.foods.push(orb);
       }
     }
 
@@ -1102,6 +1105,17 @@
       for (const b of gameState.bots) {
         if (!b.alive) continue;
         updateBotAI(b, allWorms, dt);
+      }
+
+      // Update TTL & fade-out for dropped death food items (5-7s lifespan)
+      for (let i = gameState.foods.length - 1; i >= 0; i--) {
+        const f = gameState.foods[i];
+        if (typeof f.ttl === 'number') {
+          f.ttl -= dt;
+          if (f.ttl <= 0) {
+            gameState.foods.splice(i, 1);
+          }
+        }
       }
 
       // Move all worms & consume food/potions
@@ -1346,7 +1360,6 @@
           }
         }
 
-        if (w.timers.shield > 0) continue; // Invincible while shielded
         const headR = getWormThickness(w.points, w.isKing) * 0.78;
 
         for (const other of allWorms) {
@@ -1474,6 +1487,12 @@
       for (const f of gameState.foods) {
         if (f.x < minX || f.x > maxX || f.y < minY || f.y > maxY) continue;
         const pulse = 1 + Math.sin(timeSec * 4 + f.phase) * 0.1;
+        let alpha = 1;
+        if (typeof f.ttl === 'number') {
+          alpha = Math.max(0, Math.min(1, f.ttl / 1.5));
+        }
+        ctx.save();
+        ctx.globalAlpha = alpha;
         if (f.isEmoji) {
           ctx.font = `${Math.round(f.radius * 2 * pulse)}px sans-serif`;
           ctx.fillText(f.emoji, f.x, f.y);
@@ -1483,13 +1502,14 @@
           ctx.arc(f.x, f.y, f.radius * pulse, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = 'rgba(255,255,255,0.55)';
-          ctx.beginPath();
-          ctx.arc(f.x - f.radius * 0.28, f.y - f.radius * 0.28, f.radius * 0.32, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        ctx.beginPath();
+        ctx.arc(f.x - f.radius * 0.28, f.y - f.radius * 0.28, f.radius * 0.32, 0, Math.PI * 2);
+        ctx.fill();
       }
+      ctx.restore();
+    }
 
-      for (const pot of gameState.potions) {
+    for (const pot of gameState.potions) {
         if (pot.x < minX || pot.x > maxX || pot.y < minY || pot.y > maxY) continue;
         const bob = Math.sin(timeSec * 3.5 + pot.phase) * 4;
         ctx.fillStyle = pot.color + '44';
@@ -1561,15 +1581,6 @@
       targetCtx.beginPath();
       targetCtx.arc(w.x, w.y, radius * 1.06, 0, Math.PI * 2);
       targetCtx.fill();
-
-      // Shield Aura
-      if (w.timers && w.timers.shield > 0) {
-        targetCtx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
-        targetCtx.lineWidth = 4;
-        targetCtx.beginPath();
-        targetCtx.arc(w.x, w.y, radius * 1.45 + Math.sin(timeSec * 8) * 3, 0, Math.PI * 2);
-        targetCtx.stroke();
-      }
 
       // Draw Eyes, Mask & Hat
       drawWormFaceAndCosmetics(targetCtx, w, radius);
@@ -1748,9 +1759,9 @@
         // Active powerup chips
         const container = document.getElementById('activePowerupsContainer');
         container.innerHTML = '';
-        const icons = { magnet: '🧲', shield: '🛡️', double: '✨', turbo: '⚡' };
+        const icons = { magnet: '🧲', double: '✨', turbo: '⚡' };
         for (const [k, v] of Object.entries(p.timers)) {
-          if (v > 0.1) {
+          if (v > 0.1 && icons[k]) {
             const chip = document.createElement('span');
             chip.className = 'glass-hud px-1.5 py-0.5 rounded text-[9px] font-extrabold text-amber-300';
             chip.textContent = `${icons[k]} ${Math.ceil(v)}s`;
@@ -1969,11 +1980,15 @@
       const dock = document.getElementById('joystickDock');
       const actionDock = document.getElementById('actionButtonsDock');
 
+      // Keep static joystick base hidden so first finger touch spawns the dynamic joystick cleanly
+      dock.classList.add('hidden');
+      actionDock.classList.add('hidden');
+
       const scaleJ = s.joystickSize / 100;
       const scaleA = s.actionSize / 100;
       dock.style.transform = `scale(${scaleJ})`;
       actionDock.style.transform = `scale(${scaleA})`;
-      dock.style.opacity = s.joystickMode === 'dynamic' ? '0.28' : String(s.joystickOpacity / 100);
+      dock.style.opacity = String(s.joystickOpacity / 100);
 
       if (s.customJoystickPos) {
         dock.style.left = s.customJoystickPos.x + 'px';
@@ -2075,12 +2090,13 @@
       const dynVisual = document.getElementById('dynamicJoystickVisual');
       const dynThumb = document.getElementById('dynamicJoystickThumb');
 
-      let activeTouchId = null;
+      let steerTouchId = null;
+      let boostTouchId = null;
       let originX = 0;
       let originY = 0;
       const maxRadius = 42;
 
-      function updateStick(clientX, clientY, isDynamic) {
+      function updateStick(clientX, clientY) {
         const dx = clientX - originX;
         const dy = clientY - originY;
         const dist = Math.hypot(dx, dy);
@@ -2089,11 +2105,7 @@
         const tx = Math.cos(angle) * clamped;
         const ty = Math.sin(angle) * clamped;
 
-        if (isDynamic) {
-          dynThumb.style.transform = `translate(${tx}px, ${ty}px)`;
-        } else {
-          thumb.style.transform = `translate(${tx}px, ${ty}px)`;
-        }
+        dynThumb.style.transform = `translate(${tx}px, ${ty}px)`;
 
         if (dist > 6) {
           gameState.input.targetAngle = angle;
@@ -2103,58 +2115,64 @@
       }
 
       function resetStick() {
-        activeTouchId = null;
+        steerTouchId = null;
         gameState.input.active = false;
-        thumb.style.transform = 'translate(0px, 0px)';
         dynVisual.classList.add('hidden');
         dynThumb.style.transform = 'translate(0px, 0px)';
       }
 
-      // Fixed Joystick Touch/Pointer Handling (stays fixed in place)
-      dock.addEventListener('touchstart', (e) => {
-        if (isRepositioningLayout || userProfile.settings.joystickMode !== 'fixed') return;
-        e.preventDefault();
-        const t = e.changedTouches[0];
-        activeTouchId = t.identifier;
-        const rect = dock.getBoundingClientRect();
-        originX = rect.left + rect.width / 2;
-        originY = rect.top + rect.height / 2;
-        updateStick(t.clientX, t.clientY, false);
-      }, { passive: false });
-
-      // Dynamic Multitouch Joystick (First finger anywhere on canvas spawns joystick; 2nd finger can boost/dash!)
+      // First finger touch anywhere on screen creates the joystick; second finger touch activates Boost
       canvas.addEventListener('touchstart', (e) => {
         if (!gameState.running || isRepositioningLayout) return;
         e.preventDefault();
-        if (userProfile.settings.joystickMode === 'dynamic' && activeTouchId === null) {
-          const t = e.changedTouches[0];
-          activeTouchId = t.identifier;
-          originX = t.clientX;
-          originY = t.clientY;
-          dynVisual.style.left = originX + 'px';
-          dynVisual.style.top = originY + 'px';
-          dynVisual.classList.remove('hidden');
-          updateStick(t.clientX, t.clientY, true);
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (steerTouchId === null) {
+            steerTouchId = t.identifier;
+            originX = t.clientX;
+            originY = t.clientY;
+            dynVisual.style.left = originX + 'px';
+            dynVisual.style.top = originY + 'px';
+            dynVisual.classList.remove('hidden');
+            updateStick(t.clientX, t.clientY);
+          } else if (boostTouchId === null && t.identifier !== steerTouchId) {
+            boostTouchId = t.identifier;
+            gameState.input.boosting = true;
+          }
         }
       }, { passive: false });
 
       window.addEventListener('touchmove', (e) => {
-        if (activeTouchId === null) return;
+        if (steerTouchId === null) return;
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
-          if (t.identifier === activeTouchId) {
-            updateStick(t.clientX, t.clientY, userProfile.settings.joystickMode === 'dynamic');
+          if (t.identifier === steerTouchId) {
+            updateStick(t.clientX, t.clientY);
             break;
           }
         }
       }, { passive: true });
 
       window.addEventListener('touchend', (e) => {
-        if (activeTouchId === null) return;
         for (let i = 0; i < e.changedTouches.length; i++) {
-          if (e.changedTouches[i].identifier === activeTouchId) {
+          const t = e.changedTouches[i];
+          if (t.identifier === steerTouchId) {
             resetStick();
-            break;
+          } else if (t.identifier === boostTouchId) {
+            boostTouchId = null;
+            gameState.input.boosting = false;
+          }
+        }
+      });
+
+      window.addEventListener('touchcancel', (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === steerTouchId) {
+            resetStick();
+          } else if (t.identifier === boostTouchId) {
+            boostTouchId = null;
+            gameState.input.boosting = false;
           }
         }
       });
@@ -2185,7 +2203,7 @@
         if (e.code === 'Space' || e.code === 'ShiftLeft') gameState.input.boosting = false;
       });
 
-      // On-Screen Boost & Dash Buttons (Multitouch-ready)
+      // On-Screen Boost & Dash Buttons (if shown during layout positioning)
       const boostBtn = document.getElementById('boostBtn');
       boostBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); gameState.input.boosting = true; }, { passive: false });
       boostBtn.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); gameState.input.boosting = false; }, { passive: false });
