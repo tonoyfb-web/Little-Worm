@@ -83,22 +83,18 @@
     }
   </style>
 </head>
-<body class="text-white antialiased">
+<body class="text-slate-100 select-none">
 
-  <!-- PWA Manual Install Help Modal (Fitted & Scrollable in Landscape) -->
-  <div id="pwaInstallHelpModal" class="fixed inset-0 z-[100] bg-slate-950/85 backdrop-blur-lg hidden items-center justify-center p-2 sm:p-4">
-    <div class="glass-panel scrollable-menu rounded-2xl sm:rounded-3xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-5 text-center relative my-auto">
-      <div class="flex items-center justify-center gap-2 mb-1.5">
-        <span class="text-2xl sm:text-3xl">📲</span>
-        <h2 class="font-display text-lg sm:text-2xl font-bold text-cyan-300">Install Little Worm App</h2>
-      </div>
-      <p class="text-slate-300 text-xs leading-snug">
-        Add <strong>Little Worm</strong> to your Home Screen for fullscreen landscape play:
-      </p>
-      <div class="mt-3 space-y-2 text-left bg-slate-900/80 border border-white/10 rounded-xl p-3 text-xs text-slate-200">
+  <!-- PWA INSTALL HELP MODAL -->
+  <div id="pwaInstallHelpModal" class="fixed inset-0 z-[96] bg-slate-950/85 backdrop-blur-lg hidden items-center justify-center p-3">
+    <div class="glass-panel scrollable-menu rounded-2xl sm:rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 text-center my-auto">
+      <div class="text-3xl mb-1">📲</div>
+      <h2 class="font-display text-lg font-bold text-white">Install Little Worm App</h2>
+      <p class="text-xs text-slate-300 mt-1">Play fullscreen in Landscape Mode right from your home screen:</p>
+      <div class="mt-3 space-y-2 text-left text-xs text-slate-200 bg-slate-900/80 border border-white/10 rounded-xl p-3">
         <div class="flex items-start gap-2">
-          <span class="font-bold text-amber-300 shrink-0">Android:</span>
-          <span>Tap <strong>⋮ Menu</strong> at top-right → tap <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</span>
+          <span class="font-bold text-cyan-300 shrink-0">Android:</span>
+          <span>Tap the browser menu <strong>⋮</strong> → tap <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</span>
         </div>
         <div class="border-t border-white/10 pt-2 flex items-start gap-2">
           <span class="font-bold text-pink-300 shrink-0">iPhone:</span>
@@ -111,13 +107,13 @@
     </div>
   </div>
 
-  <!-- SETTINGS MODAL (Sound, Vibration, Joystick & Action Button Size & Custom Position) -->
+  <!-- SETTINGS MODAL (Sound, Vibration, Joystick Fixed/Dynamic, Size, Opacity & Position) -->
   <div id="settingsModal" class="fixed inset-0 z-[95] bg-slate-950/85 backdrop-blur-lg hidden items-center justify-center p-2 sm:p-4">
     <div class="glass-panel scrollable-menu rounded-2xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-5 relative my-auto">
       <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
         <div class="flex items-center gap-2">
           <span class="text-xl sm:text-2xl">⚙️</span>
-          <h2 class="font-display text-lg sm:text-xl font-bold text-white">Game & Control Settings</h2>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-white">Game & Joystick Settings</h2>
         </div>
         <button id="closeSettingsBtn" type="button" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">
           ✕ Close
@@ -137,10 +133,18 @@
           </button>
         </div>
 
-        <!-- Joystick Side & Custom Drag Position -->
+        <!-- Joystick Mode (Fixed vs Dynamic Touch), Side, Size, Transparency & Custom Position -->
         <div class="bg-slate-900/80 border border-white/10 rounded-xl p-2.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-slate-200">🕹️ Joystick Anchor Side</span>
+            <span class="font-bold text-slate-200">🎯 Touch Control Mode</span>
+            <div class="flex gap-1.5">
+              <button id="settingJoyModeFixedBtn" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-500/30 border border-cyan-400 text-xs font-bold text-cyan-200">Fixed Stick</button>
+              <button id="settingJoyModeDynamicBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-slate-300">Dynamic Touch</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-200">🕹️ Fixed Joystick Anchor</span>
             <div class="flex gap-1.5">
               <button id="settingJoyLeftBtn" type="button" class="px-2.5 py-1 rounded-lg bg-pink-500/30 border border-pink-400 text-xs font-bold text-pink-200">Left</button>
               <button id="settingJoyRightBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-slate-300">Right</button>
@@ -154,6 +158,15 @@
               <span id="joySizeValueLabel" class="text-cyan-300">100%</span>
             </div>
             <input id="joySizeSlider" type="range" min="65" max="155" value="100" class="w-full accent-cyan-400 cursor-pointer" />
+          </div>
+
+          <!-- Joystick Transparency Slider -->
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-300 mb-1">
+              <span>Joystick Transparency (Opacity)</span>
+              <span id="joyOpacityValueLabel" class="text-pink-300">85%</span>
+            </div>
+            <input id="joyOpacitySlider" type="range" min="20" max="100" value="85" class="w-full accent-pink-400 cursor-pointer" />
           </div>
 
           <!-- Boost & Dash Button Size Slider -->
@@ -237,7 +250,10 @@
         <!-- Compact Controls Mini Bar -->
         <div class="flex flex-wrap items-center gap-1 pointer-events-auto">
           <span id="hudModeBadge" class="px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/30 border border-indigo-400/40 text-indigo-200">
-            Single
+            Arena
+          </span>
+          <span id="hudTeamScoreBadge" class="hidden px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold tracking-wide bg-slate-900/90 border border-white/15 text-white">
+            🔴 0 vs 0 🔵
           </span>
           <button id="hudSwapJoystickBtn" title="Swap Joystick Side (Left / Right)" class="px-1.5 py-0.5 rounded-full glass-panel hover:bg-white/15 text-[9px] sm:text-[10px] font-bold text-cyan-200 transition flex items-center gap-0.5">
             <span>🕹️</span>
@@ -251,20 +267,20 @@
             <span>⚡</span>
             <span id="hudQualityText">Auto</span>
           </button>
-          <button id="hudFullscreenBtn" title="Toggle Fullscreen & Landscape" class="p-1 rounded-full glass-panel hover:bg-white/10 text-slate-200 transition">
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          <button id="hudFullscreenBtn" title="Toggle Fullscreen & Landscape" class="px-1.5 py-0.5 rounded-full glass-panel hover:bg-white/15 text-[9px] sm:text-[10px] font-bold text-slate-200 transition">
+            ⛶
           </button>
-          <button id="hudSoundBtn" title="Toggle Sound" class="p-1 rounded-full glass-panel hover:bg-white/10 text-slate-200 transition">
-            <svg id="soundOnIcon" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-            <svg id="soundOffIcon" class="w-3 h-3 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+          <button id="hudSoundBtn" title="Toggle Sound" class="px-1.5 py-0.5 rounded-full glass-panel hover:bg-white/15 text-[9px] sm:text-[10px] font-bold text-slate-200 transition">
+            <span id="soundOnIcon">🔊</span>
+            <span id="soundOffIcon" class="hidden">🔇</span>
           </button>
-          <button id="hudExitBtn" title="Leave Arena" class="px-1.5 py-0.5 rounded-full glass-panel hover:bg-rose-500/25 border-rose-500/30 text-[9px] sm:text-[10px] font-bold text-rose-200 transition">
-            Exit
+          <button id="hudExitBtn" title="Return to Menu" class="px-1.5 py-0.5 rounded-full glass-panel hover:bg-rose-500/30 border border-rose-400/30 text-[9px] sm:text-[10px] font-bold text-rose-200 transition">
+            ✕
           </button>
         </div>
 
-        <!-- Active Power-up Timers -->
-        <div id="activePowerupsContainer" class="flex flex-wrap gap-1 max-w-[220px]"></div>
+        <!-- Active Power-ups Timer Bar -->
+        <div id="activePowerupsContainer" class="flex flex-wrap items-center gap-1"></div>
       </div>
     </div>
 
@@ -277,11 +293,25 @@
       <ol id="leaderboardList" class="space-y-0.5 text-[9px] sm:text-[10px] leading-tight"></ol>
     </div>
 
-    <!-- Smooth Virtual Joystick Zone -->
-    <div id="joystickDock" class="fixed bottom-3 left-3 w-28 h-28 sm:w-32 sm:h-32 pointer-events-auto flex items-center justify-center z-20">
+    <!-- Smooth Fixed Virtual Joystick Zone (Never moves during active play) -->
+    <div id="joystickDock" class="fixed bottom-3 left-3 w-28 h-28 sm:w-32 sm:h-32 pointer-events-auto flex items-center justify-center z-20" style="opacity: 0.85;">
       <div id="joystickBase" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/10 border-2 border-white/30 shadow-inner flex items-center justify-center">
         <div class="w-10 h-10 rounded-full border border-white/15 pointer-events-none"></div>
         <div id="joystickThumb" class="absolute w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-cyan-400 border-2 border-white shadow-lg pointer-events-none" style="transform: translate(0px, 0px);"></div>
+
+    <!-- Smooth Fixed Virtual Joystick Zone (Never moves during active play) -->
+    <div id="joystickDock" class="fixed bottom-3 left-3 w-28 h-28 sm:w-32 sm:h-32 pointer-events-auto flex items-center justify-center z-20" style="opacity: 0.85;">
+      <div id="joystickBase" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/10 border-2 border-white/30 shadow-inner flex items-center justify-center">
+        <div class="w-10 h-10 rounded-full border border-white/15 pointer-events-none"></div>
+        <div id="joystickThumb" class="absolute w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-cyan-400 border-2 border-white shadow-lg pointer-events-none" style="transform: translate(0px, 0px);"></div>
+      </div>
+    </div>
+
+    <!-- Dynamic Multitouch Floating Joystick Visual Indicator (Spawns wherever first finger touches) -->
+    <div id="dynamicJoystickOverlay" class="fixed pointer-events-none hidden z-20 -translate-x-1/2 -translate-y-1/2" style="width: 112px; height: 112px; opacity: 0.85;">
+      <div class="relative w-full h-full rounded-full bg-white/12 border-2 border-cyan-300/60 shadow-lg flex items-center justify-center">
+        <div class="w-10 h-10 rounded-full border border-white/20"></div>
+        <div id="dynamicJoystickThumb" class="absolute w-11 h-11 rounded-full bg-gradient-to-tr from-cyan-400 via-pink-500 to-amber-400 border-2 border-white shadow-lg" style="transform: translate(0px, 0px);"></div>
       </div>
     </div>
 
@@ -319,75 +349,91 @@
           </span>
         </div>
         <div class="flex items-center gap-1.5">
+          <button id="menuJoystickToggleBtn" type="button" class="btn-candy px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-bold text-slate-200">
+            🕹️ <span id="menuJoystickSideLabel">Stick: Left</span>
+          </button>
+          <button id="menuSettingsBtn" type="button" class="btn-candy px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-bold text-slate-200">
+            ⚙️ Settings
+          </button>
           <button id="installPwaBtn" type="button" class="btn-candy px-2 py-1 rounded-lg bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400/50 text-[11px] sm:text-xs font-bold text-cyan-200 flex items-center gap-1">
             <span>📲</span>
             <span>Install</span>
           </button>
-          <button id="menuSettingsBtn" type="button" class="btn-candy px-2 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/50 text-[11px] sm:text-xs font-bold text-amber-200 flex items-center gap-1">
-            <span>⚙️</span>
-            <span>Settings</span>
-          </button>
-          <button id="menuJoystickToggleBtn" type="button" class="btn-candy px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-bold text-slate-200 flex items-center gap-1">
-            <span>🕹️</span>
-            <span id="menuJoystickSideLabel">Stick: Left</span>
-          </button>
         </div>
       </div>
 
-      <!-- Landscape Side-by-Side 12-Column Grid (Fits cleanly inside short landscape screens) -->
-      <div class="grid grid-cols-12 gap-2.5 sm:gap-3.5 mt-2 relative z-10 flex-1 min-h-0">
-        <!-- Left Column (7 cols): Live Preview + Scrollable Wardrobe Tabs (Skins, Eye Style, Hair Style) -->
-        <div class="col-span-12 sm:col-span-7 flex flex-col gap-2 min-h-0">
-          <!-- Live Skin, Eye & Hair Preview Canvas -->
-          <div class="relative w-full h-14 sm:h-20 rounded-xl bg-slate-900/90 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
-            <canvas id="skinPreviewCanvas" width="460" height="84" class="w-full h-full"></canvas>
-            <span id="selectedSkinName" class="absolute bottom-1 right-2 text-[10px] font-bold uppercase tracking-wider text-slate-300 bg-slate-950/75 px-2 py-0.5 rounded-full">
-              Berry Blast
-            </span>
+      <!-- Landscape 12-Column Main Content Grid -->
+      <div class="grid grid-cols-12 gap-2.5 sm:gap-3 pt-2 flex-1 min-h-0">
+        <!-- Left Column (7 cols): Live Worm Wardrobe & W Coin Unlock Shop -->
+        <div class="col-span-12 sm:col-span-7 flex flex-col gap-1.5 min-h-0">
+          <!-- Live Skin, Eye, Mask & Hat Preview Canvas + Dedicated Unlock Action Bar -->
+          <div class="relative w-full h-16 sm:h-24 rounded-xl bg-slate-900/90 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+            <canvas id="skinPreviewCanvas" width="460" height="96" class="w-full h-full"></canvas>
+            <div class="absolute top-1.5 left-2 flex items-center gap-1.5">
+              <span id="selectedSkinName" class="text-[10px] font-bold uppercase tracking-wider text-slate-200 bg-slate-950/80 px-2 py-0.5 rounded-full border border-white/10">
+                Berry Blast
+              </span>
+            </div>
+            <!-- Dedicated Preview Unlock Button (Appears when previewing a locked item) -->
+            <div id="previewUnlockBar" class="hidden absolute bottom-1.5 right-2 flex items-center gap-1.5 bg-slate-950/90 border border-amber-400/60 rounded-full pl-2.5 pr-1 py-0.5 shadow-lg">
+              <span id="previewItemLabel" class="text-[10px] font-bold text-amber-200 truncate max-w-[110px]">Locked Item</span>
+              <button id="previewUnlockBtn" type="button" class="btn-candy px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-[10px] shadow">
+                🔓 Unlock 100 W
+              </button>
+            </div>
           </div>
 
-          <!-- Wardrobe Category Tabs -->
+          <!-- Wardrobe Category Tabs (Skins, Eyes, Masks, Hats) -->
           <div class="flex flex-wrap items-center justify-between gap-1 shrink-0">
-            <div class="flex gap-1">
-              <button type="button" id="wardrobeTabSkins" class="px-2 py-0.5 sm:py-1 rounded-lg bg-pink-500/30 border border-pink-400/60 text-[11px] sm:text-xs font-bold text-pink-200">🎨 Skins</button>
-              <button type="button" id="wardrobeTabEyes" class="px-2 py-0.5 sm:py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-bold text-slate-300">👀 Eyes</button>
-              <button type="button" id="wardrobeTabHair" class="px-2 py-0.5 sm:py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-bold text-slate-300">💇 Hair</button>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" id="wardrobeTabSkins" class="px-2 py-0.5 sm:py-1 rounded-lg bg-pink-500/30 border border-pink-400/60 text-[10px] sm:text-xs font-bold text-pink-200">🎨 Skins</button>
+              <button type="button" id="wardrobeTabEyes" class="px-2 py-0.5 sm:py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] sm:text-xs font-bold text-slate-300">👀 Eyes</button>
+              <button type="button" id="wardrobeTabMasks" class="px-2 py-0.5 sm:py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] sm:text-xs font-bold text-slate-300">🎭 Masks</button>
+              <button type="button" id="wardrobeTabHair" class="px-2 py-0.5 sm:py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] sm:text-xs font-bold text-slate-300">🎩 Hats</button>
             </div>
             <div id="skinSubFilterRow" class="flex gap-1">
-              <button type="button" id="tabAllSkins" class="px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[10px] sm:text-[11px] font-bold text-amber-200">All</button>
-              <button type="button" id="tabFlagSkins" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] sm:text-[11px] font-bold text-slate-300">🏳️ Flags</button>
+              <button type="button" id="tabAllSkins" class="px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[10px] font-bold text-amber-200">All</button>
+              <button type="button" id="tabFunnySkins" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-300">🤪 Funny</button>
+              <button type="button" id="tabFlagSkins" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-300">🏳️ Flags</button>
             </div>
           </div>
 
-          <!-- Scrollable Dynamic Wardrobe Grid (Skins / Eye Styles / Hair Styles) -->
+          <!-- Scrollable Dynamic Wardrobe Grid (Skins / Eye Styles / Masks / Hats) -->
           <div id="wardrobeContentPanel" class="scrollable-menu bg-slate-950/45 border border-white/10 rounded-xl p-1.5 flex-1 min-h-[96px] max-h-[38dvh] sm:max-h-[42dvh] overflow-y-auto">
             <div id="skinGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
             <div id="faceGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 hidden"></div>
+            <div id="maskGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 hidden"></div>
             <div id="hairGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 hidden"></div>
           </div>
         </div>
 
-        <!-- Right Column (5 cols): Starting Superpower, Nickname & Play Buttons -->
-        <div class="col-span-12 sm:col-span-5 flex flex-col justify-between gap-2 min-h-0">
+        <!-- Right Column (5 cols): Starting Superpower, Nickname + Google Login & Arena/Team Play Buttons -->
+        <div class="col-span-12 sm:col-span-5 flex flex-col justify-between gap-1.5 min-h-0">
           <!-- Scrollable Starting Superpower Perk Selector -->
           <div class="min-h-0">
             <label class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">
-              ⚡ Starting Superpower
+              ⚡ Starting Superpower (200 Pts Start)
             </label>
-            <div id="perkGrid" class="scrollable-menu grid grid-cols-2 gap-1.5 max-h-[24dvh] overflow-y-auto pr-0.5"></div>
+            <div id="perkGrid" class="scrollable-menu grid grid-cols-2 gap-1.5 max-h-[21dvh] overflow-y-auto pr-0.5"></div>
           </div>
 
-          <!-- Nickname Input -->
-          <div class="shrink-0">
-            <label for="nicknameInput" class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">
-              Your Worm Nickname
-            </label>
+          <!-- Nickname Input + Google Login Option -->
+          <div class="shrink-0 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="nicknameInput" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">
+                Player Name / Account
+              </label>
+              <button id="googleLoginBtn" type="button" class="px-2 py-0.5 rounded-lg bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-[10px] flex items-center gap-1 shadow transition">
+                <span class="text-blue-600 font-black">G</span>
+                <span id="googleLoginLabel">Google Login</span>
+              </button>
+            </div>
             <div class="relative">
               <input
                 id="nicknameInput"
                 type="text"
                 maxlength="16"
-                placeholder="Enter a cute name..."
+                placeholder="Enter your name to play..."
                 class="w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 focus:border-pink-400 focus:outline-none text-white font-bold text-xs sm:text-sm placeholder-slate-500 transition"
               />
               <button id="randomNameBtn" type="button" title="Random Name" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition">
@@ -396,15 +442,15 @@
             </div>
           </div>
 
-          <!-- Play Mode Buttons -->
+          <!-- Two Game Modes: Arena (Solo) & Team Play (Red vs Blue) -->
           <div class="grid grid-cols-2 gap-2 shrink-0">
-            <button id="playSingleBtn" class="btn-candy py-2 sm:py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 font-display text-xs sm:text-sm font-bold text-white shadow-lg flex items-center justify-center gap-1">
-              <span>🤖</span>
-              <span>Single Play</span>
+            <button id="playArenaBtn" class="btn-candy py-2 sm:py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 font-display text-xs sm:text-sm font-bold text-white shadow-lg flex items-center justify-center gap-1">
+              <span>⚔️</span>
+              <span>Arena (Solo)</span>
             </button>
-            <button id="playOnlineBtn" class="btn-candy py-2 sm:py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 font-display text-xs sm:text-sm font-bold text-white shadow-lg flex items-center justify-center gap-1">
-              <span>🌐</span>
-              <span>Online Live</span>
+            <button id="playTeamBtn" class="btn-candy py-2 sm:py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-rose-500 via-purple-600 to-blue-600 font-display text-xs sm:text-sm font-bold text-white shadow-lg flex items-center justify-center gap-1">
+              <span>🔴🔵</span>
+              <span>Team Play</span>
             </button>
           </div>
 
@@ -481,7 +527,7 @@
   <!-- Firebase & Game Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
@@ -494,7 +540,7 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // 1. CONSTANTS, PERKS, EYE STYLES, HAIR STYLES & WORM SKINS (W COIN ECONOMY)
+    // 1. CONSTANTS, PERKS, EYE STYLES, MASKS, HATS & WORM SKINS (W COIN ECONOMY)
     // =========================================================================
     const ARENA_RADIUS = 5400; // 4x Arena Area (2x Radius = 4x Surface Area for 100 Players)
     const MAX_ARENA_PLAYERS = 100;
@@ -506,7 +552,9 @@
     const userSettings = {
       soundEnabled: true,
       vibrationEnabled: true,
+      joystickMode: 'fixed', // 'fixed' (locked in place during play) | 'dynamic' (spawns at first finger touch)
       joystickScale: 1.0,
+      joystickOpacity: 0.85,
       buttonScale: 1.0,
       customJoystickPos: null, // { leftPct, topPct } or null for default corner
       customActionPos: null    // { leftPct, topPct } or null for default corner
@@ -572,8 +620,8 @@
     }
 
     const PLAYER_PERKS = [
-      { id: 'titan', name: 'Titan Start', icon: '👑', desc: '240 Mass + Magnet' },
-      { id: 'shield', name: 'Aegis Shield', icon: '🛡️', desc: '14s Invincible + 150' },
+      { id: 'titan', name: 'Colossus Boost', icon: '👑', desc: '280 Mass + Magnet' },
+      { id: 'shield', name: 'Aegis Shield', icon: '🛡️', desc: '14s Invincible + 220' },
       { id: 'magnet', name: 'Mega Magnet', icon: '🧲', desc: '22s Pull + 2x Mass' },
       { id: 'hyper', name: 'Hyper Turbo', icon: '🔥', desc: 'Free Boost + Speed' }
     ];
@@ -589,15 +637,27 @@
       { id: 'heart_eyes', name: 'Lovely', icon: '😍', price: 400 }
     ];
 
+    const MASK_STYLES = [
+      { id: 'none', name: 'No Mask', icon: '😊', price: 0 },
+      { id: 'ninja', name: 'Ninja Mask', icon: '🥷', price: 90 },
+      { id: 'hero', name: 'Super Mask', icon: '🦸', price: 140 },
+      { id: 'kitsune', name: 'Fox Mask', icon: '🦊', price: 210 },
+      { id: 'oni', name: 'Oni Demon', icon: '👹', price: 290 },
+      { id: 'clown', name: 'Funny Clown', icon: '🤡', price: 350 },
+      { id: 'cyber_mask', name: 'Mecha Jaw', icon: '🦾', price: 420 }
+    ];
+
     const HAIR_STYLES = [
-      { id: 'none', name: 'Bald / Clean', icon: '🥚', price: 0 },
+      { id: 'none', name: 'No Hat', icon: '🥚', price: 0 },
       { id: 'spiky', name: 'Super Spiky', icon: '⚡', price: 60 },
       { id: 'mohawk', name: 'Punk Mohawk', icon: '🎸', price: 110 },
       { id: 'bow', name: 'Candy Bow', icon: '🎀', price: 150 },
       { id: 'crown', name: 'Royal Crown', icon: '👑', price: 240 },
       { id: 'halo', name: 'Angel Halo', icon: '😇', price: 300 },
       { id: 'horns', name: 'Devil Horns', icon: '😈', price: 380 },
-      { id: 'wizard', name: 'Wizard Hat', icon: '🧙', price: 450 }
+      { id: 'wizard', name: 'Wizard Hat', icon: '🧙', price: 450 },
+      { id: 'pirate', name: 'Pirate Hat', icon: '🏴‍☠️', price: 500 },
+      { id: 'party', name: 'Party Hat', icon: '🥳', price: 550 }
     ];
 
     const SKINS = [
@@ -607,8 +667,14 @@
       { id: 'lime', name: 'Sour Apple', category: 'sweet', pattern: 'stripe', colors: ['#38b000', '#9ef01a', '#ccff33'], price: 100 },
       { id: 'galaxy', name: 'Cosmic Galaxy', category: 'sweet', pattern: 'dots', colors: ['#3a0ca3', '#7209b7', '#f72585', '#4cc9f0'], price: 160 },
       { id: 'lava', name: 'Magma Core', category: 'sweet', pattern: 'glow', colors: ['#ff4800', '#ff9e00', '#ffd000'], price: 220 },
-      { id: 'camo', name: 'Jungle Camo', category: 'sweet', pattern: 'dots', colors: ['#2d6a4f', '#52b788', '#95d5b2', '#1b4332'], price: 260 },
       { id: 'rainbow', name: 'Prism Rainbow', category: 'sweet', pattern: 'rainbow', colors: ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'], price: 350 },
+      // Funny Skins
+      { id: 'funny_banana', name: '🍌 Choco Banana', category: 'funny', pattern: 'funny_banana', colors: ['#fde047', '#facc15', '#78350f'], price: 110 },
+      { id: 'funny_cow', name: '🐄 Moo Cow', category: 'funny', pattern: 'dots', colors: ['#ffffff', '#1e293b', '#f472b6'], price: 140 },
+      { id: 'funny_bee', name: '🐝 Chubby Bee', category: 'funny', pattern: 'stripe', colors: ['#facc15', '#111827', '#facc15'], price: 175 },
+      { id: 'funny_watermelon', name: '🍉 Melon Slice', category: 'funny', pattern: 'funny_melon', colors: ['#22c55e', '#ffffff', '#f43f5e'], price: 210 },
+      { id: 'funny_zombie', name: '🧟 Derp Zombie', category: 'funny', pattern: 'dots', colors: ['#84cc16', '#4d7c0f', '#a855f7'], price: 260 },
+      { id: 'funny_sushi', name: '🍣 Salmon Roll', category: 'funny', pattern: 'stripe', colors: ['#fb7185', '#ffffff', '#0f172a'], price: 310 },
       // Country Flag Skins
       { id: 'flag_bd', name: '🇧🇩 Bangladesh', category: 'flag', pattern: 'flag_bd', colors: ['#006a4e', '#f42a41', '#006a4e'], price: 0 },
       { id: 'flag_us', name: '🇺🇸 USA', category: 'flag', pattern: 'flag_us', colors: ['#b22234', '#ffffff', '#3c3b6e'], price: 120 },
@@ -617,7 +683,11 @@
       { id: 'flag_de', name: '🇩🇪 Germany', category: 'flag', pattern: 'flag_tricolor', colors: ['#111827', '#dd0000', '#ffce00'], price: 160 },
       { id: 'flag_fr', name: '🇫🇷 France', category: 'flag', pattern: 'flag_tricolor', colors: ['#002395', '#ffffff', '#ed2939'], price: 160 },
       { id: 'flag_in', name: '🇮🇳 India', category: 'flag', pattern: 'flag_in', colors: ['#ff9933', '#ffffff', '#138808', '#000080'], price: 180 },
-      { id: 'flag_uk', name: '🇬🇧 United Kingdom', category: 'flag', pattern: 'flag_uk', colors: ['#012169', '#ffffff', '#c8102e'], price: 200 }
+      { id: 'flag_uk', name: '🇬🇧 UK', category: 'flag', pattern: 'flag_uk', colors: ['#012169', '#ffffff', '#c8102e'], price: 200 },
+      { id: 'flag_ar', name: '🇦🇷 Argentina', category: 'flag', pattern: 'flag_tricolor', colors: ['#74acdf', '#ffffff', '#74acdf'], price: 210 },
+      { id: 'flag_sa', name: '🇸🇦 Saudi Arabia', category: 'flag', pattern: 'stripe', colors: ['#006c35', '#ffffff', '#006c35'], price: 220 },
+      { id: 'flag_kr', name: '🇰🇷 South Korea', category: 'flag', pattern: 'flag_kr', colors: ['#ffffff', '#cd2e3a', '#0047a0'], price: 230 },
+      { id: 'flag_tr', name: '🇹🇷 Turkey', category: 'flag', pattern: 'flag_bd', colors: ['#e30a17', '#ffffff', '#e30a17'], price: 230 }
     ];
 
     const BOT_NAMES = [
@@ -779,9 +849,10 @@
 
     // Player Wallet & Unlocked Cosmetics (Persisted via Firestore)
     const playerWallet = {
-      wCoins: 100, // Starter welcome bonus of 100 W Coins
+      wCoins: 150, // Starter welcome bonus of 150 W Coins
       unlockedSkins: new Set(['berry', 'neon', 'flag_bd']),
       unlockedEyes: new Set(['cute', 'angry']),
+      unlockedMasks: new Set(['none']),
       unlockedHairs: new Set(['none'])
     };
 
@@ -852,12 +923,16 @@
           if (Array.isArray(data.unlockedEyes)) {
             data.unlockedEyes.forEach(id => playerWallet.unlockedEyes.add(id));
           }
+          if (Array.isArray(data.unlockedMasks)) {
+            data.unlockedMasks.forEach(id => playerWallet.unlockedMasks.add(id));
+          }
           if (Array.isArray(data.unlockedHairs)) {
             data.unlockedHairs.forEach(id => playerWallet.unlockedHairs.add(id));
           }
           updateWalletUI();
           setupSkinSelector();
           setupFaceSelector();
+          setupMaskSelector();
           setupHairSelector();
         }
       } catch (e) {
@@ -880,6 +955,7 @@
           wCoins: Math.floor(playerWallet.wCoins),
           unlockedSkins: Array.from(playerWallet.unlockedSkins),
           unlockedEyes: Array.from(playerWallet.unlockedEyes),
+          unlockedMasks: Array.from(playerWallet.unlockedMasks),
           unlockedHairs: Array.from(playerWallet.unlockedHairs),
           updatedAt: Date.now()
         }, { merge: true });
@@ -888,17 +964,29 @@
       }
     }
 
-    async function saveUserBestScore(newScore) {
-      if (newScore <= bestScore) return;
-      bestScore = Math.floor(newScore);
-      document.getElementById('menuBestScore').textContent = `Best: ${bestScore}`;
-
-      if (!firebaseReady || !currentUser || !db) return;
+    async function handleGoogleSignIn() {
+      if (!auth) {
+        showToast('⚠️ Google Login requires online connection');
+        return;
+      }
       try {
-        const statsRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'stats');
-        await setDoc(statsRef, { bestScore, updatedAt: Date.now() }, { merge: true });
-      } catch (e) {
-        console.warn('Could not save best score:', e);
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(auth, provider);
+        if (result && result.user) {
+          currentUser = result.user;
+          firebaseReady = true;
+          const displayName = currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Player';
+          const nickInput = document.getElementById('nicknameInput');
+          if (nickInput && !nickInput.value.trim()) {
+            nickInput.value = displayName.slice(0, 16);
+          }
+          document.getElementById('googleLoginLabel').textContent = `✔ ${displayName.slice(0, 10)}`;
+          document.getElementById('firebaseStatusText').textContent = `Signed in: ${displayName}`;
+          await loadUserBestScore();
+          showToast(`🎉 Welcome ${displayName}! Progress synced!`);
+        }
+      } catch (err) {
+        showToast('ℹ️ Continuing as Guest Player');
       }
     }
 
@@ -936,11 +1024,13 @@
                 name: data.name || 'Player',
                 skinId: data.skinId || 'berry',
                 faceId: data.faceId || 'cute',
+                maskId: data.maskId || 'none',
                 hairId: data.hairId || 'none',
+                team: data.team || null,
                 x: data.x || 0,
                 y: data.y || 0,
                 angle: data.angle || 0,
-                mass: data.mass || 50,
+                mass: data.mass || 200,
                 isBot: false,
                 isRemote: true
               });
@@ -952,7 +1042,9 @@
               remoteWorm.name = data.name || remoteWorm.name;
               remoteWorm.skinId = data.skinId || remoteWorm.skinId;
               remoteWorm.faceId = data.faceId || remoteWorm.faceId;
+              remoteWorm.maskId = data.maskId || remoteWorm.maskId;
               remoteWorm.hairId = data.hairId || remoteWorm.hairId;
+              remoteWorm.team = data.team || remoteWorm.team;
               remoteWorm.skin = SKINS.find(s => s.id === remoteWorm.skinId) || SKINS[0];
               remoteWorm.targetX = data.x ?? remoteWorm.x;
               remoteWorm.targetY = data.y ?? remoteWorm.y;
@@ -1029,7 +1121,7 @@
     }
 
     async function syncLocalPlayerState(force = false) {
-      if (!firebaseReady || !currentUser || !db || gameState.mode !== 'online') return;
+      if (!firebaseReady || !currentUser || !db || !gameState.running) return;
       const now = Date.now();
       if (!force && now - lastNetworkSync < 140) return;
       lastNetworkSync = now;
@@ -1056,7 +1148,9 @@
           name: p.name,
           skinId: p.skinId,
           faceId: p.faceId || 'cute',
+          maskId: p.maskId || 'none',
           hairId: p.hairId || 'none',
+          team: p.team || null,
           x: Math.round(p.x),
           y: Math.round(p.y),
           angle: Number(p.angle.toFixed(2)),
@@ -1073,7 +1167,7 @@
     }
 
     async function broadcastDeathOrbs(orbsList) {
-      if (!firebaseReady || !currentUser || !db || gameState.mode !== 'online') return;
+      if (!firebaseReady || !currentUser || !db) return;
       try {
         const dropId = `${currentUser.uid}_${Date.now()}`;
         const dropRef = doc(db, 'artifacts', appId, 'public', 'data', 'little_worm_drops', dropId);
@@ -1101,7 +1195,7 @@
 
     const gameState = {
       running: false,
-      mode: 'single', // 'single' | 'online'
+      mode: 'arena', // 'arena' (Solo) | 'team' (Red vs Blue)
       player: null,
       bots: [],
       foods: [],
@@ -1116,31 +1210,92 @@
       startTime: 0,
       lastFrameTime: 0,
       nearbyPotionTimer: 0,
+      // Equipped unlocked items used in actual gameplay
       selectedSkinId: 'berry',
       selectedFaceId: 'cute',
+      selectedMaskId: 'none',
       selectedHairId: 'none',
+      // Previewed items (can include locked items before purchase)
+      previewSkinId: 'berry',
+      previewFaceId: 'cute',
+      previewMaskId: 'none',
+      previewHairId: 'none',
+      pendingUnlockItem: null,
       selectedPerkId: 'titan',
-      wardrobeTab: 'skins', // 'skins' | 'eyes' | 'hair'
+      wardrobeTab: 'skins', // 'skins' | 'eyes' | 'masks' | 'hair'
       skinFilter: 'all',
       joystickSide: 'left', // 'left' | 'right'
       joystick: {
         active: false,
         touchId: null,
+        originX: 0,
+        originY: 0,
         dx: 0,
         dy: 0,
         intensity: 0
       }
     };
 
-    function getWormRadius(mass) {
-      return Math.min(56, 14 + Math.pow(mass, 0.38) * 2.3);
+    // Thick, chunky Wormate.io-style scaling + extra colossal presence for #1 King
+    function getWormRadius(mass, isRankOne = false) {
+      const base = Math.min(72, 16 + Math.pow(mass, 0.43) * 2.55);
+      return isRankOne ? base * 1.15 : base;
     }
 
     function getTargetSegmentCount(mass) {
-      return Math.min(perfProfile.maxSegments, Math.floor(14 + mass * 0.36));
+      return Math.min(perfProfile.maxSegments, Math.floor(18 + mass * 0.42));
     }
 
-    function createWorm({ id, name, skinId, faceId = 'cute', hairId = 'none', x, y, angle = 0, mass = 120, isBot = false, isRemote = false, perkId = null }) {
+    function findSafeSpawnPoint(minClearance = 480) {
+      const activeWorms = getAllActiveWorms();
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const r = 250 + Math.sqrt(Math.random()) * (ARENA_RADIUS - 650);
+        const theta = Math.random() * Math.PI * 2;
+        const candX = Math.cos(theta) * r;
+        const candY = Math.sin(theta) * r;
+
+        let isSafe = true;
+        for (const w of activeWorms) {
+          if (!w.alive) continue;
+          const headDist = Math.hypot(candX - w.x, candY - w.y);
+          if (headDist < minClearance + 160) {
+            isSafe = false;
+            break;
+          }
+          // Check body segments (strided for speed)
+          for (let i = 0; i < w.segments.length; i += 3) {
+            const seg = w.segments[i];
+            if (Math.hypot(candX - seg.x, candY - seg.y) < minClearance) {
+              isSafe = false;
+              break;
+            }
+          }
+          if (!isSafe) break;
+        }
+        if (isSafe) return { x: candX, y: candY };
+      }
+      // Fallback outer safe ring
+      const fallbackAngle = Math.random() * Math.PI * 2;
+      return {
+        x: Math.cos(fallbackAngle) * (ARENA_RADIUS - 900),
+        y: Math.sin(fallbackAngle) * (ARENA_RADIUS - 900)
+      };
+    }
+
+    function getBalancedTeamAssignment() {
+      const activeWorms = getAllActiveWorms();
+      let redCount = 0;
+      let blueCount = 0;
+      for (const w of activeWorms) {
+        if (w.team === 'red') redCount++;
+        else if (w.team === 'blue') blueCount++;
+      }
+      if (redCount < blueCount) return 'red';
+      if (blueCount < redCount) return 'blue';
+      return Math.random() < 0.5 ? 'red' : 'blue';
+    }
+
+    function createWorm({ id, name, skinId, faceId = 'cute', maskId = 'none', hairId = 'none', team = null, x, y, angle = 0, mass = 200, isBot = false, isRemote = false, perkId = null }) {
       const skin = SKINS.find(s => s.id === skinId) || SKINS[0];
       const segments = [];
       const count = getTargetSegmentCount(mass);
@@ -1155,7 +1310,9 @@
         name,
         skinId: skin.id,
         faceId,
+        maskId,
         hairId,
+        team, // 'red' | 'blue' | null
         skin,
         x,
         y,
@@ -1327,7 +1484,7 @@
     function startGame(mode) {
       sound.init();
       lockLandscapeOrientation();
-      gameState.mode = mode;
+      gameState.mode = mode; // 'arena' | 'team'
       gameState.foods = [];
       gameState.potions = [];
       gameState.bots = [];
@@ -1337,28 +1494,45 @@
       gameState.nearbyPotionTimer = 4.0;
       remotePlayers.clear();
 
+      // Ensure equipped items are strictly unlocked items
+      if (!playerWallet.unlockedSkins.has(gameState.selectedSkinId)) gameState.selectedSkinId = 'berry';
+      if (!playerWallet.unlockedEyes.has(gameState.selectedFaceId)) gameState.selectedFaceId = 'cute';
+      if (!playerWallet.unlockedMasks.has(gameState.selectedMaskId)) gameState.selectedMaskId = 'none';
+      if (!playerWallet.unlockedHairs.has(gameState.selectedHairId)) gameState.selectedHairId = 'none';
+
       const rawName = document.getElementById('nicknameInput').value.trim();
       const playerName = rawName || 'Little Worm';
       const perkId = gameState.selectedPerkId;
 
-      // Apply Starting Power Perk to Player
-      let startMass = 140;
-      if (perkId === 'titan') startMass = 240;
-      else if (perkId === 'shield') startMass = 150;
-      else if (perkId === 'magnet') startMass = 160;
-      else if (perkId === 'hyper') startMass = 170;
+      // Requirement #1: Starting Size is 200 Points!
+      let startMass = 200;
+      if (perkId === 'titan') startMass = 280;
+      else if (perkId === 'shield') startMass = 220;
+      else if (perkId === 'magnet') startMass = 220;
+      else if (perkId === 'hyper') startMass = 230;
 
-      // Spawn Player near center with safe clearance
-      const spawnAngle = Math.random() * Math.PI * 2;
-      const spawnDist = Math.random() * 450;
+      // Populate initial bots first so Safe Spawning places the player in completely empty space!
+      const desiredTotal = MAX_ARENA_PLAYERS;
+      const initialBotCount = Math.min(perfProfile.maxBots, desiredTotal - 1);
+      for (let i = 0; i < initialBotCount; i++) {
+        spawnBot(i);
+      }
+
+      // Assign Team if in Team Play mode (joins whichever team has fewer players)
+      const assignedTeam = mode === 'team' ? getBalancedTeamAssignment() : null;
+
+      // Requirement #3: Safe Spawning in open, empty space away from all worms
+      const safePos = findSafeSpawnPoint(560);
       const player = createWorm({
         id: currentUser ? currentUser.uid : 'local_player',
         name: playerName,
         skinId: gameState.selectedSkinId,
         faceId: gameState.selectedFaceId,
+        maskId: gameState.selectedMaskId,
         hairId: gameState.selectedHairId,
-        x: Math.cos(spawnAngle) * spawnDist,
-        y: Math.sin(spawnAngle) * spawnDist,
+        team: assignedTeam,
+        x: safePos.x,
+        y: safePos.y,
         angle: Math.random() * Math.PI * 2,
         mass: startMass,
         isBot: false,
@@ -1379,9 +1553,9 @@
       gameState.player = player;
       gameState.camera.x = gameState.player.x;
       gameState.camera.y = gameState.player.y;
-      gameState.camera.zoom = 0.92;
+      gameState.camera.zoom = 0.88;
 
-      // Populate initial food & potions (scaled to device capability for smooth 60 FPS)
+      // Populate initial food & potions
       for (let i = 0; i < perfProfile.maxFood; i++) {
         gameState.foods.push(spawnFoodItem());
       }
@@ -1392,26 +1566,16 @@
       gameState.potions.push(spawnPotionItem(player.x, player.y));
       gameState.potions.push(spawnPotionItem(player.x, player.y));
 
-      // Populate 100-Player Arena (Player + up to 99 AI / Live Online Players)
-      const desiredTotal = MAX_ARENA_PLAYERS;
-      const initialBotCount = mode === 'online'
-        ? Math.max(20, Math.min(perfProfile.maxBots, desiredTotal - 1 - remotePlayers.size))
-        : Math.min(perfProfile.maxBots, desiredTotal - 1);
-      for (let i = 0; i < initialBotCount; i++) {
-        spawnBot(i);
+      if (firebaseReady) {
+        startMultiplayerListeners();
+        syncLocalPlayerState(true);
       }
 
-      if (mode === 'online') {
-        if (firebaseReady) {
-          startMultiplayerListeners();
-          syncLocalPlayerState(true);
-          showToast('🌐 Joined 100-Player Mega Arena!');
-        } else {
-          showToast('⚠️ Offline fallback: 100-Worm Mega Arena');
-        }
+      if (mode === 'team') {
+        const teamLabel = assignedTeam === 'red' ? '🔴 RED TEAM' : '🔵 BLUE TEAM';
+        showToast(`⚔️ Team Play! You joined ${teamLabel}!`);
       } else {
-        stopMultiplayerListeners();
-        showToast('⚡ 100-Worm Mega Arena Ready! Crush the Giants!');
+        showToast('⚔️ Arena Solo Mode! Start Size: 200 Pts!');
       }
 
       // Toggle UI screens
@@ -1420,12 +1584,17 @@
       document.getElementById('hudLayer').classList.remove('hidden');
 
       const badge = document.getElementById('hudModeBadge');
-      if (mode === 'online') {
-        badge.textContent = '🌐 Online';
-        badge.className = 'px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-wider bg-pink-500/30 border border-pink-400/40 text-pink-200';
+      const teamScoreBadge = document.getElementById('hudTeamScoreBadge');
+      if (mode === 'team') {
+        badge.textContent = assignedTeam === 'red' ? '🔴 Red Team' : '🔵 Blue Team';
+        badge.className = assignedTeam === 'red'
+          ? 'px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/35 border border-rose-400/60 text-rose-200'
+          : 'px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/35 border border-blue-400/60 text-blue-200';
+        if (teamScoreBadge) teamScoreBadge.classList.remove('hidden');
       } else {
-        badge.textContent = '🤖 Single';
-        badge.className = 'px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-wider bg-emerald-500/30 border border-emerald-400/40 text-emerald-200';
+        badge.textContent = '⚔️ Arena';
+        badge.className = 'px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/30 border border-emerald-400/40 text-emerald-200';
+        if (teamScoreBadge) teamScoreBadge.classList.add('hidden');
       }
 
       gameState.running = true;
@@ -1434,25 +1603,23 @@
     }
 
     function spawnBot(indexHint = null) {
-      const r = 420 + Math.sqrt(Math.random()) * (ARENA_RADIUS - 550);
-      const theta = Math.random() * Math.PI * 2;
+      const safePos = findSafeSpawnPoint(460);
       const name = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
       const skin = SKINS[Math.floor(Math.random() * SKINS.length)];
       const face = EYE_STYLES[Math.floor(Math.random() * EYE_STYLES.length)];
+      const mask = MASK_STYLES[Math.floor(Math.random() * MASK_STYLES.length)];
       const hair = HAIR_STYLES[Math.floor(Math.random() * HAIR_STYLES.length)];
+      const botTeam = gameState.mode === 'team' ? getBalancedTeamAssignment() : null;
 
-      // Spawn impressively large AI bots across tiers: Medium, Large, and Giant Leviathans
+      // Spawn AI bots starting from 200+ up to Giant Leviathans
       const tierRoll = indexHint !== null ? (indexHint % 10) : Math.floor(Math.random() * 10);
       let initialMass;
       if (tierRoll < 3) {
-        // Giant Leviathan Boss Worm (750 - 1350 mass)
-        initialMass = 750 + Math.floor(Math.random() * 600);
+        initialMass = 850 + Math.floor(Math.random() * 650);
       } else if (tierRoll < 7) {
-        // Large Veteran Worm (360 - 720 mass)
-        initialMass = 360 + Math.floor(Math.random() * 360);
+        initialMass = 420 + Math.floor(Math.random() * 380);
       } else {
-        // Medium Hunter Worm (180 - 350 mass)
-        initialMass = 180 + Math.floor(Math.random() * 170);
+        initialMass = 200 + Math.floor(Math.random() * 180);
       }
 
       gameState.bots.push(createWorm({
@@ -1460,9 +1627,11 @@
         name,
         skinId: skin.id,
         faceId: face.id,
+        maskId: mask.id,
         hairId: hair.id,
-        x: Math.cos(theta) * r,
-        y: Math.sin(theta) * r,
+        team: botTeam,
+        x: safePos.x,
+        y: safePos.y,
         angle: Math.random() * Math.PI * 2,
         mass: initialMass,
         isBot: true
@@ -1490,10 +1659,8 @@
       for (const b of gameState.bots) {
         if (b.alive) list.push(b);
       }
-      if (gameState.mode === 'online') {
-        for (const [, rw] of remotePlayers) {
-          if (rw.alive) list.push(rw);
-        }
+      for (const [, rw] of remotePlayers) {
+        if (rw.alive) list.push(rw);
       }
       return list;
     }
@@ -1523,13 +1690,11 @@
       }
 
       // 3. Interpolate Remote Multiplayer Worms
-      if (gameState.mode === 'online') {
-        for (const [, rw] of remotePlayers) {
-          if (!rw.alive) continue;
-          rw.x += (rw.targetX - rw.x) * Math.min(1, dt * 10);
-          rw.y += (rw.targetY - rw.y) * Math.min(1, dt * 10);
-          updateWormBodyChain(rw);
-        }
+      for (const [, rw] of remotePlayers) {
+        if (!rw.alive) continue;
+        rw.x += (rw.targetX - rw.x) * Math.min(1, dt * 10);
+        rw.y += (rw.targetY - rw.y) * Math.min(1, dt * 10);
+        updateWormBodyChain(rw);
       }
 
       // 4. Handle Food & Power-Up Potion Pickups
@@ -1558,9 +1723,7 @@
         }
       }
       const desiredTotal = MAX_ARENA_PLAYERS;
-      const desiredBots = gameState.mode === 'online'
-        ? Math.max(15, Math.min(perfProfile.maxBots, desiredTotal - 1 - remotePlayers.size))
-        : Math.min(perfProfile.maxBots, desiredTotal - 1);
+      const desiredBots = Math.max(15, Math.min(perfProfile.maxBots, desiredTotal - 1 - remotePlayers.size));
       while (gameState.bots.length < desiredBots) {
         spawnBot();
       }
@@ -1606,9 +1769,7 @@
       }
 
       // 9. Network Sync
-      if (gameState.mode === 'online') {
-        syncLocalPlayerState(false);
-      }
+      syncLocalPlayerState(false);
     }
 
     function updatePlayerSteering(player) {
@@ -1822,7 +1983,8 @@
         if (d2 < magnetRadius * magnetRadius) {
           const dist = Math.sqrt(d2);
           if (dist < eatRadius) {
-            const gain = f.value * multiplier;
+            // Requirement #2: Enhanced Worm Growth so worms grow noticeably bigger & thicker!
+            const gain = f.value * multiplier * 1.45;
             worm.mass += gain;
             if (worm === gameState.player) {
               sound.playEat(f.value >= 4.5);
@@ -1887,6 +2049,9 @@
         // 2. Collision against OTHER worms' bodies (Bounding-box culled for 100 worms)
         for (const other of allWorms) {
           if (other.id === worm.id || !other.alive) continue;
+          // In Team Play mode, teammates on the same team (Red or Blue) safely pass through each other!
+          if (gameState.mode === 'team' && worm.team && other.team === worm.team) continue;
+
           const otherRadius = getWormRadius(other.mass);
           const maxBodySpan = other.segments.length * SEGMENT_SPACING + otherRadius + headRadius + 40;
           if (Math.abs(worm.x - other.x) > maxBodySpan || Math.abs(worm.y - other.y) > maxBodySpan) continue;
@@ -1946,10 +2111,8 @@
       if (victim === gameState.player) {
         sound.playExplosion();
         triggerHaptic([90, 50, 140]);
-        if (gameState.mode === 'online') {
-          broadcastDeathOrbs(droppedOrbs);
-          syncLocalPlayerState(true);
-        }
+        broadcastDeathOrbs(droppedOrbs);
+        syncLocalPlayerState(true);
         triggerGameOver(reasonText);
       } else if (victim.isBot) {
         const idx = gameState.bots.indexOf(victim);
@@ -2318,7 +2481,8 @@
       const segs = worm.segments;
       if (!segs || segs.length === 0) return;
 
-      const baseRadius = getWormRadius(worm.mass);
+      const isRankOne = rank === 1 && targetCtx === ctx;
+      const baseRadius = getWormRadius(worm.mass, isRankOne);
       const colors = worm.skin.colors;
       const step = targetCtx === ctx ? perfProfile.segmentStep : 1;
 
@@ -2337,13 +2501,13 @@
         }
       }
 
-      // Boost outer neon glow (only when shadows enabled)
-      if (perfProfile.enableShadows && (worm.boosting || worm.dashBurstTimer > 0)) {
-        targetCtx.shadowColor = worm.dashBurstTimer > 0 ? '#38bdf8' : colors[0];
-        targetCtx.shadowBlur = 22;
+      // Boost or #1 King or Team Glow
+      if (perfProfile.enableShadows && (worm.boosting || worm.dashBurstTimer > 0 || isRankOne)) {
+        targetCtx.shadowColor = isRankOne ? '#facc15' : (worm.dashBurstTimer > 0 ? '#38bdf8' : colors[0]);
+        targetCtx.shadowBlur = isRankOne ? 28 : 20;
       }
 
-      // 2. Draw body segments from tail to head with 3D rim, country flag patterns & glossy highlights
+      // 2. Draw body segments from tail to head with Team Light Border, Country Flags & Funny Patterns
       for (let i = segs.length - 1; i >= 0; i -= step) {
         const seg = segs[i];
         if (viewBounds && (seg.x < viewBounds.minX || seg.x > viewBounds.maxX || seg.y < viewBounds.minY || seg.y > viewBounds.maxY)) {
@@ -2362,46 +2526,52 @@
           color = `hsl(${hue}, 90%, 60%)`;
         } else if (pat === 'dots') {
           color = colors[i % 4 === 0 ? 1 : 0];
+        } else if (pat === 'funny_banana') {
+          color = progress < 0.14 ? '#78350f' : (i % 4 === 0 ? '#facc15' : '#fde047');
+        } else if (pat === 'funny_melon') {
+          color = i % 5 === 0 ? '#111827' : (progress < 0.25 ? '#22c55e' : '#f43f5e');
         } else if (pat === 'flag_bd') {
-          // Bangladesh Flag: Deep Bottle Green body with Crimson Red Sun disc near upper-mid body
           color = (progress > 0.16 && progress < 0.36) ? '#f42a41' : '#006a4e';
         } else if (pat === 'flag_us') {
-          // USA Flag: Blue canton near head, alternating Red & White stripes along body
           if (progress < 0.24) color = '#3c3b6e';
           else color = Math.floor(i / 2) % 2 === 0 ? '#b22234' : '#ffffff';
         } else if (pat === 'flag_br') {
-          // Brazil Flag: Lush Green body, Golden Yellow diamond section, Royal Blue globe core
           if (progress > 0.22 && progress < 0.32) color = '#002776';
           else if (progress > 0.14 && progress < 0.40) color = '#ffdf00';
           else color = '#009c3b';
         } else if (pat === 'flag_jp') {
-          // Japan Flag: Crisp White body with Crimson Sun center
           color = (progress > 0.18 && progress < 0.36) ? '#bc002d' : '#ffffff';
         } else if (pat === 'flag_tricolor') {
-          // Tricolor Flags (Germany, France, etc.) divided into 3 equal body bands
           if (progress < 0.33) color = colors[0];
           else if (progress < 0.66) color = colors[1];
           else color = colors[2];
         } else if (pat === 'flag_in') {
-          // India Flag: Saffron, White with Navy Ashoka Chakra ring, India Green
           if (progress < 0.32) color = '#ff9933';
           else if (progress > 0.45 && progress < 0.54) color = '#000080';
           else if (progress < 0.68) color = '#ffffff';
           else color = '#138808';
         } else if (pat === 'flag_uk') {
-          // UK Union Jack: Royal Blue, White & Crimson Red cross accents
           if (i % 5 === 0) color = '#c8102e';
           else if (i % 5 === 1 || i % 5 === 4) color = '#ffffff';
           else color = '#012169';
+        } else if (pat === 'flag_kr') {
+          if (progress > 0.20 && progress < 0.28) color = '#cd2e3a';
+          else if (progress >= 0.28 && progress < 0.36) color = '#0047a0';
+          else color = i % 6 === 0 ? '#111827' : '#ffffff';
         } else {
           color = colors[i % colors.length];
         }
 
-        // Darker outer contour for depth separation
-        if (!perfProfile.isLowEnd) {
-          targetCtx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        // Requirement #5: Glowing Red or Blue Team Light Border around Team Play worms!
+        if (worm.team === 'red' || worm.team === 'blue') {
+          targetCtx.fillStyle = worm.team === 'red' ? 'rgba(244, 63, 94, 0.85)' : 'rgba(59, 130, 246, 0.85)';
           targetCtx.beginPath();
-          targetCtx.arc(seg.x, seg.y, r + 1.4, 0, Math.PI * 2);
+          targetCtx.arc(seg.x, seg.y, r + 4.2, 0, Math.PI * 2);
+          targetCtx.fill();
+        } else if (!perfProfile.isLowEnd) {
+          targetCtx.fillStyle = isRankOne ? 'rgba(250, 204, 21, 0.45)' : 'rgba(0, 0, 0, 0.25)';
+          targetCtx.beginPath();
+          targetCtx.arc(seg.x, seg.y, r + (isRankOne ? 3.2 : 1.4), 0, Math.PI * 2);
           targetCtx.fill();
         }
 
@@ -2422,9 +2592,10 @@
 
       targetCtx.shadowBlur = 0;
 
-      // 3. Draw Customizable Eye Style & Hair Style on Head
+      // 3. Draw Customizable Eye Style, Mask & Hat on Head
       const head = segs[0];
       drawWormFace(targetCtx, worm, head, baseRadius);
+      drawWormMask(targetCtx, worm, head, baseRadius);
       drawWormHair(targetCtx, worm, head, baseRadius);
 
       // 4. Active Aegis Shield Bubble Aura
@@ -2465,8 +2636,15 @@
 
         targetCtx.font = '800 13px Nunito, sans-serif';
         targetCtx.textAlign = 'center';
-        targetCtx.fillStyle = worm === gameState.player ? '#fde047' : 'rgba(255,255,255,0.9)';
-        targetCtx.fillText(worm.name, head.x, head.y - baseRadius - 11);
+        const teamPrefix = worm.team === 'red' ? '🔴 ' : worm.team === 'blue' ? '🔵 ' : '';
+        targetCtx.fillStyle = worm === gameState.player
+          ? '#fde047'
+          : worm.team === 'red'
+            ? '#fda4af'
+            : worm.team === 'blue'
+              ? '#93c5fd'
+              : 'rgba(255,255,255,0.9)';
+        targetCtx.fillText(`${teamPrefix}${worm.name}`, head.x, head.y - baseRadius - 11);
       }
 
       targetCtx.restore();
@@ -2474,169 +2652,157 @@
 
     function drawWormFace(targetCtx, worm, head, baseRadius) {
       const faceId = worm.faceId || 'cute';
-      const cosA = Math.cos(worm.angle);
-      const sinA = Math.sin(worm.angle);
-      const perpX = -sinA;
-      const perpY = cosA;
+      targetCtx.save();
+      targetCtx.translate(head.x, head.y);
+      targetCtx.rotate(worm.angle);
 
-      const eyeOffsetForward = baseRadius * 0.42;
-      const eyeOffsetSide = baseRadius * 0.46;
-      const eyeRadius = Math.max(5, baseRadius * 0.35);
-
-      const leftEyeX = head.x + cosA * eyeOffsetForward + perpX * eyeOffsetSide;
-      const leftEyeY = head.y + sinA * eyeOffsetForward + perpY * eyeOffsetSide;
-      const rightEyeX = head.x + cosA * eyeOffsetForward - perpX * eyeOffsetSide;
-      const rightEyeY = head.y + sinA * eyeOffsetForward - perpY * eyeOffsetSide;
+      const s = baseRadius;
+      const eyeForward = s * 0.44;
+      const eyeSide = s * 0.46;
+      const eyeR = Math.max(3.2, s * 0.27);
 
       if (faceId === 'cyclops') {
-        // Single giant central eye
-        const cx = head.x + cosA * (eyeOffsetForward * 1.05);
-        const cy = head.y + sinA * (eyeOffsetForward * 1.05);
-        const cr = eyeRadius * 1.45;
         targetCtx.fillStyle = '#ffffff';
         targetCtx.beginPath();
-        targetCtx.arc(cx, cy, cr, 0, Math.PI * 2);
+        targetCtx.arc(eyeForward * 1.05, 0, eyeR * 1.45, 0, Math.PI * 2);
         targetCtx.fill();
-        targetCtx.strokeStyle = '#0f172a';
-        targetCtx.lineWidth = 2;
-        targetCtx.stroke();
-
-        targetCtx.fillStyle = '#e11d48';
-        targetCtx.beginPath();
-        targetCtx.arc(cx + cosA * cr * 0.3, cy + sinA * cr * 0.3, cr * 0.52, 0, Math.PI * 2);
-        targetCtx.fill();
-
         targetCtx.fillStyle = '#0f172a';
         targetCtx.beginPath();
-        targetCtx.arc(cx + cosA * cr * 0.35, cy + sinA * cr * 0.35, cr * 0.25, 0, Math.PI * 2);
+        targetCtx.arc(eyeForward * 1.15, 0, eyeR * 0.72, 0, Math.PI * 2);
         targetCtx.fill();
-        return;
-      }
-
-      if (faceId === 'cyber') {
-        // Glowing Neon Visor
-        targetCtx.save();
-        targetCtx.translate(head.x + cosA * eyeOffsetForward, head.y + sinA * eyeOffsetForward);
-        targetCtx.rotate(worm.angle);
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.beginPath();
+        targetCtx.arc(eyeForward * 1.08, -eyeR * 0.28, eyeR * 0.28, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (faceId === 'cool') {
         targetCtx.fillStyle = '#0f172a';
         targetCtx.strokeStyle = '#38bdf8';
-        targetCtx.lineWidth = 2.2;
-        targetCtx.shadowColor = '#38bdf8';
-        targetCtx.shadowBlur = 10;
+        targetCtx.lineWidth = 1.6;
         targetCtx.beginPath();
-        targetCtx.roundRect(-eyeRadius * 0.65, -eyeOffsetSide * 1.25, eyeRadius * 1.3, eyeOffsetSide * 2.5, 6);
+        targetCtx.roundRect(eyeForward - eyeR * 0.7, -eyeSide - eyeR * 0.85, eyeR * 1.45, eyeR * 1.65, 4);
+        targetCtx.roundRect(eyeForward - eyeR * 0.7, eyeSide - eyeR * 0.8, eyeR * 1.45, eyeR * 1.65, 4);
         targetCtx.fill();
         targetCtx.stroke();
-
-        // Red scanner beam inside visor
+      } else if (faceId === 'cyber') {
+        targetCtx.fillStyle = '#0f172a';
+        targetCtx.beginPath();
+        targetCtx.roundRect(eyeForward - eyeR * 0.65, -eyeSide - eyeR * 0.8, eyeR * 1.35, (eyeSide + eyeR * 0.8) * 2, 5);
+        targetCtx.fill();
         targetCtx.fillStyle = '#f43f5e';
         targetCtx.beginPath();
-        targetCtx.arc(0, 0, eyeRadius * 0.38, 0, Math.PI * 2);
+        targetCtx.roundRect(eyeForward - eyeR * 0.2, -eyeSide - eyeR * 0.45, eyeR * 0.5, (eyeSide + eyeR * 0.45) * 2, 3);
         targetCtx.fill();
-        targetCtx.restore();
-        return;
-      }
-
-      // Standard Two-Eye Expressions (Cute, Fierce, Shades, Goofy)
-      const eyes = [
-        { x: leftEyeX, y: leftEyeY, side: 1 },
-        { x: rightEyeX, y: rightEyeY, side: -1 }
-      ];
-
-      eyes.forEach((eye) => {
-        const r = faceId === 'derp' && eye.side === 1 ? eyeRadius * 1.22 : eyeRadius;
+      } else {
         targetCtx.fillStyle = '#ffffff';
         targetCtx.beginPath();
-        targetCtx.arc(eye.x, eye.y, r, 0, Math.PI * 2);
+        targetCtx.arc(eyeForward, -eyeSide, eyeR, 0, Math.PI * 2);
+        targetCtx.arc(eyeForward, eyeSide, eyeR, 0, Math.PI * 2);
         targetCtx.fill();
 
-        targetCtx.lineWidth = 1.5;
-        targetCtx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-        targetCtx.stroke();
-
-        // Pupil offset (goofy eyes look in opposite directions!)
-        const pDir = faceId === 'derp' ? eye.side * 0.35 : 0.35;
-        targetCtx.fillStyle = '#0f172a';
+        const pOffX = faceId === 'derp' ? eyeR * 0.12 : eyeR * 0.34;
+        const pOffY = faceId === 'derp' ? eyeR * 0.25 : 0;
+        targetCtx.fillStyle = faceId === 'star_eyes' ? '#f59e0b' : faceId === 'heart_eyes' ? '#f43f5e' : '#0f172a';
         targetCtx.beginPath();
-        targetCtx.arc(
-          eye.x + cosA * r * 0.35 + perpX * r * (faceId === 'derp' ? pDir : 0),
-          eye.y + sinA * r * 0.35 + perpY * r * (faceId === 'derp' ? pDir : 0),
-          r * 0.52,
-          0,
-          Math.PI * 2
-        );
+        targetCtx.arc(eyeForward + pOffX, -eyeSide - pOffY, eyeR * 0.52, 0, Math.PI * 2);
+        targetCtx.arc(eyeForward + (faceId === 'derp' ? -eyeR * 0.1 : pOffX), eyeSide + pOffY, eyeR * 0.52, 0, Math.PI * 2);
         targetCtx.fill();
 
         targetCtx.fillStyle = '#ffffff';
         targetCtx.beginPath();
-        targetCtx.arc(
-          eye.x + cosA * r * 0.15 - perpX * r * 0.15,
-          eye.y + sinA * r * 0.15 - perpY * r * 0.15,
-          r * 0.22,
-          0,
-          Math.PI * 2
-        );
+        targetCtx.arc(eyeForward + eyeR * 0.18, -eyeSide - eyeR * 0.24, eyeR * 0.2, 0, Math.PI * 2);
+        targetCtx.arc(eyeForward + eyeR * 0.18, eyeSide - eyeR * 0.24, eyeR * 0.2, 0, Math.PI * 2);
         targetCtx.fill();
-      });
 
-      if (faceId === 'angry') {
-        // Fierce V-shaped eyebrows
-        targetCtx.save();
-        targetCtx.strokeStyle = '#0f172a';
-        targetCtx.lineWidth = Math.max(2.5, baseRadius * 0.16);
-        targetCtx.lineCap = 'round';
-        eyes.forEach((eye) => {
+        if (faceId === 'angry') {
+          targetCtx.strokeStyle = '#0f172a';
+          targetCtx.lineWidth = Math.max(2, s * 0.13);
+          targetCtx.lineCap = 'round';
           targetCtx.beginPath();
-          targetCtx.moveTo(
-            eye.x + cosA * eyeRadius * 0.7 + perpX * eye.side * eyeRadius * 0.8,
-            eye.y + sinA * eyeRadius * 0.7 + perpY * eye.side * eyeRadius * 0.8
-          );
-          targetCtx.lineTo(
-            eye.x - cosA * eyeRadius * 0.3 - perpX * eye.side * eyeRadius * 0.7,
-            eye.y - sinA * eyeRadius * 0.3 - perpY * eye.side * eyeRadius * 0.7
-          );
+          targetCtx.moveTo(eyeForward + eyeR * 0.6, -eyeSide - eyeR * 0.75);
+          targetCtx.lineTo(eyeForward - eyeR * 0.3, -eyeSide + eyeR * 0.15);
+          targetCtx.moveTo(eyeForward + eyeR * 0.6, eyeSide + eyeR * 0.75);
+          targetCtx.lineTo(eyeForward - eyeR * 0.3, eyeSide - eyeR * 0.15);
           targetCtx.stroke();
-        });
-        targetCtx.restore();
-      } else if (faceId === 'cool') {
-        // Cool Dark Sunglasses over both eyes
-        targetCtx.save();
-        targetCtx.translate(head.x + cosA * eyeOffsetForward, head.y + sinA * eyeOffsetForward);
-        targetCtx.rotate(worm.angle);
-        targetCtx.fillStyle = '#0f172a';
-        targetCtx.strokeStyle = '#facc15';
-        targetCtx.lineWidth = 1.6;
-        // Left & Right lenses
-        targetCtx.beginPath();
-        targetCtx.roundRect(-eyeRadius * 0.7, eyeOffsetSide * 0.15, eyeRadius * 1.5, eyeRadius * 1.35, 4);
-        targetCtx.roundRect(-eyeRadius * 0.7, -eyeOffsetSide * 0.15 - eyeRadius * 1.35, eyeRadius * 1.5, eyeRadius * 1.35, 4);
-        targetCtx.fill();
-        targetCtx.stroke();
-        // Bridge
-        targetCtx.beginPath();
-        targetCtx.moveTo(0, -eyeOffsetSide * 0.25);
-        targetCtx.lineTo(0, eyeOffsetSide * 0.25);
-        targetCtx.stroke();
-        targetCtx.restore();
-      } else if (faceId === 'derp') {
-        // Cute sticking-out pink tongue
-        const mouthX = head.x + cosA * (baseRadius * 0.85);
-        const mouthY = head.y + sinA * (baseRadius * 0.85);
-        targetCtx.fillStyle = '#fb7185';
-        targetCtx.beginPath();
-        targetCtx.arc(mouthX, mouthY, baseRadius * 0.24, 0, Math.PI * 2);
-        targetCtx.fill();
-      } else if (faceId === 'star_eyes' || faceId === 'heart_eyes') {
-        // Starry or Heart-shaped pupils over eyes
-        targetCtx.save();
-        targetCtx.font = `${Math.round(eyeRadius * 1.7)}px sans-serif`;
-        targetCtx.textAlign = 'center';
-        targetCtx.textBaseline = 'middle';
-        const glyph = faceId === 'star_eyes' ? '⭐' : '❤️';
-        targetCtx.fillText(glyph, leftEyeX, leftEyeY);
-        targetCtx.fillText(glyph, rightEyeX, rightEyeY);
-        targetCtx.restore();
+        }
       }
+
+      targetCtx.restore();
+    }
+
+    function drawWormMask(targetCtx, worm, head, baseRadius) {
+      const maskId = worm.maskId || 'none';
+      if (maskId === 'none') return;
+
+      targetCtx.save();
+      targetCtx.translate(head.x, head.y);
+      targetCtx.rotate(worm.angle);
+      const s = baseRadius;
+
+      if (maskId === 'ninja') {
+        targetCtx.fillStyle = '#1e293b';
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, s * 0.98, -Math.PI * 0.45, Math.PI * 0.45);
+        targetCtx.fill();
+        targetCtx.strokeStyle = '#ef4444';
+        targetCtx.lineWidth = 3;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-s * 0.2, -s * 0.9);
+        targetCtx.lineTo(-s * 0.2, s * 0.9);
+        targetCtx.stroke();
+      } else if (maskId === 'hero') {
+        targetCtx.fillStyle = '#e11d48';
+        targetCtx.strokeStyle = '#facc15';
+        targetCtx.lineWidth = 1.8;
+        targetCtx.beginPath();
+        targetCtx.roundRect(s * 0.12, -s * 0.85, s * 0.52, s * 1.7, 6);
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (maskId === 'kitsune') {
+        targetCtx.fillStyle = '#f8fafc';
+        targetCtx.strokeStyle = '#dc2626';
+        targetCtx.lineWidth = 2;
+        targetCtx.beginPath();
+        targetCtx.moveTo(s * 0.95, 0);
+        targetCtx.lineTo(s * 0.1, -s * 0.88);
+        targetCtx.lineTo(-s * 0.2, 0);
+        targetCtx.lineTo(s * 0.1, s * 0.88);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (maskId === 'oni') {
+        targetCtx.fillStyle = '#b91c1c';
+        targetCtx.beginPath();
+        targetCtx.arc(s * 0.25, 0, s * 0.72, -Math.PI * 0.48, Math.PI * 0.48);
+        targetCtx.fill();
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.beginPath();
+        targetCtx.moveTo(s * 0.75, -s * 0.45);
+        targetCtx.lineTo(s * 1.15, -s * 0.35);
+        targetCtx.lineTo(s * 0.75, -s * 0.2);
+        targetCtx.moveTo(s * 0.75, s * 0.45);
+        targetCtx.lineTo(s * 1.15, s * 0.35);
+        targetCtx.lineTo(s * 0.75, s * 0.2);
+        targetCtx.fill();
+      } else if (maskId === 'clown') {
+        targetCtx.fillStyle = '#ef4444';
+        targetCtx.beginPath();
+        targetCtx.arc(s * 0.88, 0, s * 0.34, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.fillStyle = 'rgba(255,255,255,0.6)';
+        targetCtx.beginPath();
+        targetCtx.arc(s * 0.8, -s * 0.1, s * 0.1, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (maskId === 'cyber_mask') {
+        targetCtx.fillStyle = '#475569';
+        targetCtx.strokeStyle = '#38bdf8';
+        targetCtx.lineWidth = 2;
+        targetCtx.beginPath();
+        targetCtx.roundRect(s * 0.45, -s * 0.65, s * 0.52, s * 1.3, 4);
+        targetCtx.fill();
+        targetCtx.stroke();
+      }
+
+      targetCtx.restore();
     }
 
     function drawWormHair(targetCtx, worm, head, baseRadius) {
@@ -2644,94 +2810,72 @@
       if (hairId === 'none') return;
 
       targetCtx.save();
-      // Place hair/hat behind the eyes on the back-top of the worm's head
-      const backX = head.x - Math.cos(worm.angle) * (baseRadius * 0.28);
-      const backY = head.y - Math.sin(worm.angle) * (baseRadius * 0.28);
-      targetCtx.translate(backX, backY);
-      targetCtx.rotate(worm.angle + Math.PI / 2);
-
+      targetCtx.translate(head.x, head.y);
       const s = baseRadius;
+
       if (hairId === 'spiky') {
         targetCtx.fillStyle = '#facc15';
         targetCtx.strokeStyle = '#0f172a';
-        targetCtx.lineWidth = 1.8;
+        targetCtx.lineWidth = 1.6;
         targetCtx.beginPath();
-        targetCtx.moveTo(-s * 0.75, 0);
-        targetCtx.lineTo(-s * 0.55, -s * 0.85);
-        targetCtx.lineTo(-s * 0.22, -s * 0.35);
-        targetCtx.lineTo(0, -s * 1.1);
-        targetCtx.lineTo(s * 0.22, -s * 0.35);
-        targetCtx.lineTo(s * 0.55, -s * 0.85);
-        targetCtx.lineTo(s * 0.75, 0);
+        targetCtx.moveTo(-s * 0.6, -s * 0.4);
+        targetCtx.lineTo(-s * 0.45, -s * 1.15);
+        targetCtx.lineTo(-s * 0.15, -s * 0.65);
+        targetCtx.lineTo(0, -s * 1.25);
+        targetCtx.lineTo(s * 0.15, -s * 0.65);
+        targetCtx.lineTo(s * 0.45, -s * 1.15);
+        targetCtx.lineTo(s * 0.6, -s * 0.4);
         targetCtx.closePath();
         targetCtx.fill();
         targetCtx.stroke();
       } else if (hairId === 'mohawk') {
-        targetCtx.fillStyle = '#f43f5e';
-        targetCtx.strokeStyle = '#0f172a';
-        targetCtx.lineWidth = 1.8;
-        targetCtx.beginPath();
-        targetCtx.moveTo(-s * 0.24, s * 0.2);
-        targetCtx.lineTo(-s * 0.18, -s * 1.15);
-        targetCtx.lineTo(s * 0.18, -s * 1.15);
-        targetCtx.lineTo(s * 0.24, s * 0.2);
-        targetCtx.closePath();
-        targetCtx.fill();
-        targetCtx.stroke();
-      } else if (hairId === 'bow') {
         targetCtx.fillStyle = '#ec4899';
-        targetCtx.strokeStyle = '#ffffff';
-        targetCtx.lineWidth = 1.5;
         targetCtx.beginPath();
-        targetCtx.moveTo(0, -s * 0.45);
-        targetCtx.lineTo(-s * 0.65, -s * 0.85);
-        targetCtx.lineTo(-s * 0.65, -s * 0.15);
-        targetCtx.closePath();
-        targetCtx.moveTo(0, -s * 0.45);
-        targetCtx.lineTo(s * 0.65, -s * 0.85);
-        targetCtx.lineTo(s * 0.65, -s * 0.15);
-        targetCtx.closePath();
+        targetCtx.roundRect(-s * 0.25, -s * 1.25, s * 0.5, s * 0.9, 6);
         targetCtx.fill();
-        targetCtx.stroke();
+      } else if (hairId === 'bow') {
+        targetCtx.fillStyle = '#fb7185';
         targetCtx.beginPath();
-        targetCtx.arc(0, -s * 0.48, s * 0.18, 0, Math.PI * 2);
+        targetCtx.moveTo(0, -s * 0.85);
+        targetCtx.lineTo(-s * 0.55, -s * 1.25);
+        targetCtx.lineTo(-s * 0.55, -s * 0.55);
+        targetCtx.closePath();
+        targetCtx.moveTo(0, -s * 0.85);
+        targetCtx.lineTo(s * 0.55, -s * 1.25);
+        targetCtx.lineTo(s * 0.55, -s * 0.55);
+        targetCtx.closePath();
         targetCtx.fill();
       } else if (hairId === 'crown') {
-        targetCtx.fillStyle = '#fbbf24';
+        targetCtx.fillStyle = '#facc15';
         targetCtx.strokeStyle = '#78350f';
-        targetCtx.lineWidth = 1.8;
+        targetCtx.lineWidth = 1.6;
         targetCtx.beginPath();
-        targetCtx.moveTo(-s * 0.6, -s * 0.2);
-        targetCtx.lineTo(-s * 0.7, -s * 0.95);
-        targetCtx.lineTo(-s * 0.25, -s * 0.55);
-        targetCtx.lineTo(0, -s * 1.1);
-        targetCtx.lineTo(s * 0.25, -s * 0.55);
-        targetCtx.lineTo(s * 0.7, -s * 0.95);
-        targetCtx.lineTo(s * 0.6, -s * 0.2);
+        targetCtx.moveTo(-s * 0.55, -s * 0.55);
+        targetCtx.lineTo(-s * 0.65, -s * 1.15);
+        targetCtx.lineTo(-s * 0.2, -s * 0.8);
+        targetCtx.lineTo(0, -s * 1.25);
+        targetCtx.lineTo(s * 0.2, -s * 0.8);
+        targetCtx.lineTo(s * 0.65, -s * 1.15);
+        targetCtx.lineTo(s * 0.55, -s * 0.55);
         targetCtx.closePath();
         targetCtx.fill();
         targetCtx.stroke();
       } else if (hairId === 'halo') {
         targetCtx.strokeStyle = '#fde047';
-        targetCtx.lineWidth = 3.2;
+        targetCtx.lineWidth = 3;
         targetCtx.beginPath();
-        targetCtx.ellipse(0, -s * 0.85, s * 0.65, s * 0.22, 0, 0, Math.PI * 2);
+        targetCtx.ellipse(0, -s * 1.05, s * 0.6, s * 0.2, 0, 0, Math.PI * 2);
         targetCtx.stroke();
       } else if (hairId === 'horns') {
-        targetCtx.fillStyle = '#dc2626';
-        targetCtx.strokeStyle = '#0f172a';
-        targetCtx.lineWidth = 1.6;
+        targetCtx.fillStyle = '#ef4444';
         targetCtx.beginPath();
-        targetCtx.moveTo(-s * 0.55, -s * 0.25);
-        targetCtx.quadraticCurveTo(-s * 0.95, -s * 0.95, -s * 0.35, -s * 1.05);
-        targetCtx.lineTo(-s * 0.25, -s * 0.35);
-        targetCtx.closePath();
-        targetCtx.moveTo(s * 0.55, -s * 0.25);
-        targetCtx.quadraticCurveTo(s * 0.95, -s * 0.95, s * 0.35, -s * 1.05);
-        targetCtx.lineTo(s * 0.25, -s * 0.35);
-        targetCtx.closePath();
+        targetCtx.moveTo(-s * 0.45, -s * 0.55);
+        targetCtx.lineTo(-s * 0.75, -s * 1.2);
+        targetCtx.lineTo(-s * 0.15, -s * 0.65);
+        targetCtx.moveTo(s * 0.45, -s * 0.55);
+        targetCtx.lineTo(s * 0.75, -s * 1.2);
+        targetCtx.lineTo(s * 0.15, -s * 0.65);
         targetCtx.fill();
-        targetCtx.stroke();
       } else if (hairId === 'wizard') {
         targetCtx.fillStyle = '#6366f1';
         targetCtx.strokeStyle = '#fde047';
@@ -2744,6 +2888,27 @@
         targetCtx.moveTo(-s * 0.55, -s * 0.35);
         targetCtx.lineTo(0, -s * 1.45);
         targetCtx.lineTo(s * 0.55, -s * 0.35);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (hairId === 'pirate') {
+        targetCtx.fillStyle = '#1e293b';
+        targetCtx.strokeStyle = '#facc15';
+        targetCtx.lineWidth = 1.8;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-s * 1.0, -s * 0.25);
+        targetCtx.quadraticCurveTo(0, -s * 1.15, s * 1.0, -s * 0.25);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (hairId === 'party') {
+        targetCtx.fillStyle = '#ec4899';
+        targetCtx.strokeStyle = '#fde047';
+        targetCtx.lineWidth = 1.8;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-s * 0.48, -s * 0.25);
+        targetCtx.lineTo(0, -s * 1.35);
+        targetCtx.lineTo(s * 0.48, -s * 0.25);
         targetCtx.closePath();
         targetCtx.fill();
         targetCtx.stroke();
@@ -2838,16 +3003,31 @@
       document.getElementById('hudRank').textContent = myRank > 0 ? `#${myRank}` : '-';
       document.getElementById('onlineCountLabel').textContent = `${sorted.length} Alive`;
 
+      // Update Team Play Red vs Blue Total Mass Scoreboard
+      if (gameState.mode === 'team') {
+        let redMass = 0;
+        let blueMass = 0;
+        for (const w of activeWorms) {
+          if (w.team === 'red') redMass += w.mass;
+          else if (w.team === 'blue') blueMass += w.mass;
+        }
+        const teamScoreEl = document.getElementById('hudTeamScoreBadge');
+        if (teamScoreEl) {
+          teamScoreEl.textContent = `🔴 ${Math.floor(redMass)} vs ${Math.floor(blueMass)} 🔵`;
+        }
+      }
+
       const lbList = document.getElementById('leaderboardList');
       const isPortrait = canvas.height > canvas.width;
       const maxEntries = isPortrait ? 5 : 8;
       lbList.innerHTML = sorted.slice(0, maxEntries).map((w, idx) => {
         const isMe = w.id === p.id;
-        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+        const medal = idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+        const teamDot = w.team === 'red' ? '🔴' : w.team === 'blue' ? '🔵' : '';
         return `
           <li class="flex items-center justify-between gap-1.5 px-1.5 py-0.5 rounded-lg ${isMe ? 'bg-amber-400/25 text-amber-300 font-extrabold border border-amber-400/40' : 'text-slate-200'}">
             <span class="truncate">
-              <span class="text-slate-300 mr-1">${medal}</span>${escapeHtml(w.name)}
+              <span class="text-slate-300 mr-0.5">${medal}${teamDot}</span>${escapeHtml(w.name)}
             </span>
             <span class="font-mono text-[10px] sm:text-xs font-bold text-slate-300">${Math.floor(w.mass)}</span>
           </li>
@@ -2885,7 +3065,7 @@
     }
 
     // =========================================================================
-    // 8. WARDROBE SHOP (SKINS, EYE STYLES, HAIR STYLES) & LIVE PREVIEW
+    // 8. WARDROBE SHOP (PREVIEW-BEFORE-UNLOCK FOR SKINS, EYES, MASKS & HATS)
     // =========================================================================
     const previewCanvas = document.getElementById('skinPreviewCanvas');
     const previewCtx = previewCanvas.getContext('2d');
@@ -2895,13 +3075,14 @@
       previewWorm = createWorm({
         id: 'preview',
         name: 'Preview',
-        skinId: gameState.selectedSkinId,
-        faceId: gameState.selectedFaceId,
-        hairId: gameState.selectedHairId,
+        skinId: gameState.previewSkinId,
+        faceId: gameState.previewFaceId,
+        maskId: gameState.previewMaskId,
+        hairId: gameState.previewHairId,
         x: 330,
-        y: 42,
+        y: 48,
         angle: 0,
-        mass: 95
+        mass: 110
       });
     }
 
@@ -2913,7 +3094,7 @@
       previewWorm.segments = [];
       for (let i = 0; i < segCount; i++) {
         const px = 345 - i * 11.5;
-        const py = 42 + Math.sin(timeSec * 3.8 - i * 0.36) * 11;
+        const py = 48 + Math.sin(timeSec * 3.8 - i * 0.36) * 11;
         previewWorm.segments.push({ x: px, y: py });
       }
       if (previewWorm.segments.length > 1) {
@@ -2930,11 +3111,13 @@
       const tabs = {
         skins: document.getElementById('wardrobeTabSkins'),
         eyes: document.getElementById('wardrobeTabEyes'),
+        masks: document.getElementById('wardrobeTabMasks'),
         hair: document.getElementById('wardrobeTabHair')
       };
       const grids = {
         skins: document.getElementById('skinGrid'),
         eyes: document.getElementById('faceGrid'),
+        masks: document.getElementById('maskGrid'),
         hair: document.getElementById('hairGrid')
       };
       const subFilter = document.getElementById('skinSubFilterRow');
@@ -2942,30 +3125,69 @@
       Object.keys(tabs).forEach((key) => {
         const active = key === tab;
         tabs[key].className = active
-          ? 'px-2 py-0.5 sm:py-1 rounded-lg bg-pink-500/30 border border-pink-400/60 text-[11px] sm:text-xs font-bold text-pink-200'
-          : 'px-2 py-0.5 sm:py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-bold text-slate-300';
+          ? 'px-2 py-0.5 sm:py-1 rounded-lg bg-pink-500/30 border border-pink-400/60 text-[10px] sm:text-xs font-bold text-pink-200'
+          : 'px-2 py-0.5 sm:py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] sm:text-xs font-bold text-slate-300';
         grids[key].classList.toggle('hidden', !active);
       });
       if (subFilter) subFilter.classList.toggle('hidden', tab !== 'skins');
     }
 
-    function tryUnlockItem(category, item, unlockedSet, onEquip) {
-      if (unlockedSet.has(item.id) || item.price === 0) {
-        unlockedSet.add(item.id);
-        onEquip();
-        return;
+    function updatePreviewUnlockBar(category, item, isUnlocked) {
+      const unlockBar = document.getElementById('previewUnlockBar');
+      const itemLabel = document.getElementById('previewItemLabel');
+      const unlockBtn = document.getElementById('previewUnlockBtn');
+      if (!unlockBar || !itemLabel || !unlockBtn) return;
+
+      if (isUnlocked) {
+        gameState.pendingUnlockItem = null;
+        unlockBar.classList.add('hidden');
+      } else {
+        gameState.pendingUnlockItem = { category, item };
+        itemLabel.textContent = item.name;
+        unlockBtn.textContent = `🔓 Unlock ${item.price} W`;
+        unlockBar.classList.remove('hidden');
       }
+    }
+
+    function purchasePendingItem() {
+      const pending = gameState.pendingUnlockItem;
+      if (!pending) return;
+      const { category, item } = pending;
+
       if (playerWallet.wCoins < item.price) {
         showToast(`🪙 Need ${item.price} W Coins! Play matches to earn more!`);
         return;
       }
+
       playerWallet.wCoins -= item.price;
-      unlockedSet.add(item.id);
+      if (category === 'skin') {
+        playerWallet.unlockedSkins.add(item.id);
+        gameState.selectedSkinId = item.id;
+        gameState.previewSkinId = item.id;
+        setupSkinSelector();
+      } else if (category === 'eye') {
+        playerWallet.unlockedEyes.add(item.id);
+        gameState.selectedFaceId = item.id;
+        gameState.previewFaceId = item.id;
+        setupFaceSelector();
+      } else if (category === 'mask') {
+        playerWallet.unlockedMasks.add(item.id);
+        gameState.selectedMaskId = item.id;
+        gameState.previewMaskId = item.id;
+        setupMaskSelector();
+      } else if (category === 'hair') {
+        playerWallet.unlockedHairs.add(item.id);
+        gameState.selectedHairId = item.id;
+        gameState.previewHairId = item.id;
+        setupHairSelector();
+      }
+
       sound.init();
       sound.playPotion();
       triggerHaptic([25, 30, 40]);
-      showToast(`🎉 Unlocked ${item.name} for ${item.price} W!`);
-      onEquip();
+      showToast(`🎉 Unlocked & Equipped ${item.name}!`);
+      updatePreviewUnlockBar(category, item, true);
+      buildPreviewWorm();
       saveUserProfile(0);
     }
 
@@ -2975,17 +3197,21 @@
       if (!grid) return;
       grid.innerHTML = '';
 
-      const filteredSkins = gameState.skinFilter === 'flag'
-        ? SKINS.filter(s => s.category === 'flag')
-        : SKINS;
+      let filteredSkins = SKINS;
+      if (gameState.skinFilter === 'flag') {
+        filteredSkins = SKINS.filter(s => s.category === 'flag');
+      } else if (gameState.skinFilter === 'funny') {
+        filteredSkins = SKINS.filter(s => s.category === 'funny');
+      }
 
       filteredSkins.forEach((skin) => {
-        const isSelected = skin.id === gameState.selectedSkinId;
+        const isPreviewed = skin.id === gameState.previewSkinId;
+        const isEquipped = skin.id === gameState.selectedSkinId;
         const isUnlocked = skin.price === 0 || playerWallet.unlockedSkins.has(skin.id);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `p-1.5 rounded-xl border transition flex flex-col items-center gap-0.5 relative ${
-          isSelected
+          isPreviewed
             ? 'bg-white/20 border-amber-300 scale-105 shadow-md'
             : isUnlocked
               ? 'bg-slate-900/75 border-white/10 hover:border-white/30'
@@ -2994,7 +3220,7 @@
 
         const grad = `linear-gradient(135deg, ${skin.colors.join(', ')})`;
         const priceBadge = isUnlocked
-          ? `<span class="text-[8px] font-bold text-emerald-300">Owned</span>`
+          ? `<span class="text-[8px] font-bold ${isEquipped ? 'text-cyan-300' : 'text-emerald-300'}">${isEquipped ? '✔ Active' : 'Owned'}</span>`
           : `<span class="text-[8px] font-extrabold text-amber-300">🔒 ${skin.price} W</span>`;
 
         btn.innerHTML = `
@@ -3004,12 +3230,15 @@
         `;
 
         btn.addEventListener('click', () => {
-          tryUnlockItem('skin', skin, playerWallet.unlockedSkins, () => {
+          // Requirement #9: Click shows live preview on worm first; separate Unlock button purchases
+          gameState.previewSkinId = skin.id;
+          if (label) label.textContent = skin.name;
+          if (isUnlocked) {
             gameState.selectedSkinId = skin.id;
-            if (label) label.textContent = skin.name;
-            buildPreviewWorm();
-            setupSkinSelector();
-          });
+          }
+          updatePreviewUnlockBar('skin', skin, isUnlocked);
+          buildPreviewWorm();
+          setupSkinSelector();
         });
 
         grid.appendChild(btn);
@@ -3018,21 +3247,23 @@
 
     function setupFaceSelector() {
       const grid = document.getElementById('faceGrid');
+      const label = document.getElementById('selectedSkinName');
       if (!grid) return;
       grid.innerHTML = '';
 
       EYE_STYLES.forEach((face) => {
-        const isSelected = face.id === gameState.selectedFaceId;
+        const isPreviewed = face.id === gameState.previewFaceId;
+        const isEquipped = face.id === gameState.selectedFaceId;
         const isUnlocked = face.price === 0 || playerWallet.unlockedEyes.has(face.id);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `p-1.5 rounded-xl border transition flex flex-col items-center justify-center gap-0.5 ${
-          isSelected
+          isPreviewed
             ? 'bg-cyan-500/25 border-cyan-300 text-white shadow-md'
             : 'bg-slate-900/80 border-white/10 text-slate-300 hover:border-white/30'
         }`;
         const priceBadge = isUnlocked
-          ? `<span class="text-[8px] font-bold text-emerald-300">Owned</span>`
+          ? `<span class="text-[8px] font-bold ${isEquipped ? 'text-cyan-300' : 'text-emerald-300'}">${isEquipped ? '✔ Active' : 'Owned'}</span>`
           : `<span class="text-[8px] font-extrabold text-amber-300">🔒 ${face.price} W</span>`;
 
         btn.innerHTML = `
@@ -3041,11 +3272,54 @@
           ${priceBadge}
         `;
         btn.addEventListener('click', () => {
-          tryUnlockItem('eye', face, playerWallet.unlockedEyes, () => {
+          gameState.previewFaceId = face.id;
+          if (label) label.textContent = `${face.name} Eyes`;
+          if (isUnlocked) {
             gameState.selectedFaceId = face.id;
-            buildPreviewWorm();
-            setupFaceSelector();
-          });
+          }
+          updatePreviewUnlockBar('eye', face, isUnlocked);
+          buildPreviewWorm();
+          setupFaceSelector();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function setupMaskSelector() {
+      const grid = document.getElementById('maskGrid');
+      const label = document.getElementById('selectedSkinName');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      MASK_STYLES.forEach((mask) => {
+        const isPreviewed = mask.id === gameState.previewMaskId;
+        const isEquipped = mask.id === gameState.selectedMaskId;
+        const isUnlocked = mask.price === 0 || playerWallet.unlockedMasks.has(mask.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-1.5 rounded-xl border transition flex flex-col items-center justify-center gap-0.5 ${
+          isPreviewed
+            ? 'bg-purple-500/25 border-purple-300 text-white shadow-md'
+            : 'bg-slate-900/80 border-white/10 text-slate-300 hover:border-white/30'
+        }`;
+        const priceBadge = isUnlocked
+          ? `<span class="text-[8px] font-bold ${isEquipped ? 'text-cyan-300' : 'text-emerald-300'}">${isEquipped ? '✔ Active' : 'Owned'}</span>`
+          : `<span class="text-[8px] font-extrabold text-amber-300">🔒 ${mask.price} W</span>`;
+
+        btn.innerHTML = `
+          <span class="text-base leading-none">${mask.icon}</span>
+          <span class="text-[9px] font-bold truncate">${mask.name}</span>
+          ${priceBadge}
+        `;
+        btn.addEventListener('click', () => {
+          gameState.previewMaskId = mask.id;
+          if (label) label.textContent = mask.name;
+          if (isUnlocked) {
+            gameState.selectedMaskId = mask.id;
+          }
+          updatePreviewUnlockBar('mask', mask, isUnlocked);
+          buildPreviewWorm();
+          setupMaskSelector();
         });
         grid.appendChild(btn);
       });
@@ -3053,21 +3327,23 @@
 
     function setupHairSelector() {
       const grid = document.getElementById('hairGrid');
+      const label = document.getElementById('selectedSkinName');
       if (!grid) return;
       grid.innerHTML = '';
 
       HAIR_STYLES.forEach((hair) => {
-        const isSelected = hair.id === gameState.selectedHairId;
+        const isPreviewed = hair.id === gameState.previewHairId;
+        const isEquipped = hair.id === gameState.selectedHairId;
         const isUnlocked = hair.price === 0 || playerWallet.unlockedHairs.has(hair.id);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `p-1.5 rounded-xl border transition flex flex-col items-center justify-center gap-0.5 ${
-          isSelected
+          isPreviewed
             ? 'bg-pink-500/25 border-pink-300 text-white shadow-md'
             : 'bg-slate-900/80 border-white/10 text-slate-300 hover:border-white/30'
         }`;
         const priceBadge = isUnlocked
-          ? `<span class="text-[8px] font-bold text-emerald-300">Owned</span>`
+          ? `<span class="text-[8px] font-bold ${isEquipped ? 'text-cyan-300' : 'text-emerald-300'}">${isEquipped ? '✔ Active' : 'Owned'}</span>`
           : `<span class="text-[8px] font-extrabold text-amber-300">🔒 ${hair.price} W</span>`;
 
         btn.innerHTML = `
@@ -3076,11 +3352,14 @@
           ${priceBadge}
         `;
         btn.addEventListener('click', () => {
-          tryUnlockItem('hair', hair, playerWallet.unlockedHairs, () => {
+          gameState.previewHairId = hair.id;
+          if (label) label.textContent = hair.name;
+          if (isUnlocked) {
             gameState.selectedHairId = hair.id;
-            buildPreviewWorm();
-            setupHairSelector();
-          });
+          }
+          updatePreviewUnlockBar('hair', hair, isUnlocked);
+          buildPreviewWorm();
+          setupHairSelector();
         });
         grid.appendChild(btn);
       });
@@ -3116,20 +3395,36 @@
     }
 
     // =========================================================================
-    // 9. SMOOTH VIRTUAL JOYSTICK, CUSTOM SIZE/POSITION & SETTINGS MANAGER
+    // 9. FIXED & DYNAMIC MULTITOUCH JOYSTICK, CUSTOM SIZE/OPACITY & SETTINGS
     // =========================================================================
     function applyJoystickLayout() {
       const side = gameState.joystickSide;
       const joyDock = document.getElementById('joystickDock');
+      const dynOverlay = document.getElementById('dynamicJoystickOverlay');
       const actDock = document.getElementById('actionButtonsDock');
       const hudLabel = document.getElementById('hudJoystickSideText');
       const menuLabel = document.getElementById('menuJoystickSideLabel');
 
       if (!joyDock || !actDock) return;
 
-      // Apply user-configured scale transforms
+      // Apply user-configured scale & transparency (opacity)
       joyDock.style.transform = `scale(${userSettings.joystickScale})`;
+      joyDock.style.opacity = `${userSettings.joystickOpacity}`;
       actDock.style.transform = `scale(${userSettings.buttonScale})`;
+
+      if (dynOverlay) {
+        dynOverlay.style.opacity = `${userSettings.joystickOpacity}`;
+        const scaledSize = Math.round(112 * userSettings.joystickScale);
+        dynOverlay.style.width = `${scaledSize}px`;
+        dynOverlay.style.height = `${scaledSize}px`;
+      }
+
+      // Show fixed joystick dock in Fixed mode (or during layout drag editor), hide in Dynamic Touch mode
+      if (userSettings.joystickMode === 'dynamic' && !isEditingLayout) {
+        joyDock.classList.add('hidden');
+      } else {
+        joyDock.classList.remove('hidden');
+      }
 
       if (userSettings.customJoystickPos) {
         joyDock.style.left = `${userSettings.customJoystickPos.leftPct}%`;
@@ -3171,8 +3466,16 @@
         actDock.style.transformOrigin = 'bottom left';
       }
 
-      if (hudLabel) hudLabel.textContent = side === 'left' ? 'Left' : 'Right';
-      if (menuLabel) menuLabel.textContent = side === 'left' ? 'Stick: Left' : 'Stick: Right';
+      if (hudLabel) {
+        hudLabel.textContent = userSettings.joystickMode === 'dynamic'
+          ? 'Dynamic'
+          : (side === 'left' ? 'Fixed L' : 'Fixed R');
+      }
+      if (menuLabel) {
+        menuLabel.textContent = userSettings.joystickMode === 'dynamic'
+          ? 'Stick: Dynamic'
+          : (side === 'left' ? 'Stick: Left' : 'Stick: Right');
+      }
       syncSettingsModalUI();
     }
 
@@ -3181,11 +3484,15 @@
       const soundState = document.getElementById('settingSoundState');
       const vibBtn = document.getElementById('settingVibrateToggle');
       const vibState = document.getElementById('settingVibrateState');
+      const modeFixedBtn = document.getElementById('settingJoyModeFixedBtn');
+      const modeDynamicBtn = document.getElementById('settingJoyModeDynamicBtn');
       const joyLeft = document.getElementById('settingJoyLeftBtn');
       const joyRight = document.getElementById('settingJoyRightBtn');
       const joySlider = document.getElementById('joySizeSlider');
+      const opacitySlider = document.getElementById('joyOpacitySlider');
       const btnSlider = document.getElementById('btnSizeSlider');
       const joyVal = document.getElementById('joySizeValueLabel');
+      const opacityVal = document.getElementById('joyOpacityValueLabel');
       const btnVal = document.getElementById('btnSizeValueLabel');
 
       if (soundState && soundBtn) {
@@ -3204,6 +3511,16 @@
         vibBtn.style.borderColor = userSettings.vibrationEnabled ? 'rgba(52, 211, 153, 0.5)' : 'rgba(244, 63, 94, 0.4)';
       }
 
+      if (modeFixedBtn && modeDynamicBtn) {
+        const isFixed = userSettings.joystickMode === 'fixed';
+        modeFixedBtn.className = isFixed
+          ? 'px-2.5 py-1 rounded-lg bg-cyan-500/30 border border-cyan-400 text-xs font-bold text-cyan-200'
+          : 'px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-slate-300';
+        modeDynamicBtn.className = !isFixed
+          ? 'px-2.5 py-1 rounded-lg bg-cyan-500/30 border border-cyan-400 text-xs font-bold text-cyan-200'
+          : 'px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-slate-300';
+      }
+
       if (joyLeft && joyRight) {
         const isLeft = gameState.joystickSide === 'left';
         joyLeft.className = isLeft
@@ -3218,6 +3535,11 @@
         const pct = Math.round(userSettings.joystickScale * 100);
         joySlider.value = pct;
         joyVal.textContent = `${pct}%`;
+      }
+      if (opacitySlider && opacityVal) {
+        const pct = Math.round(userSettings.joystickOpacity * 100);
+        opacitySlider.value = pct;
+        opacityVal.textContent = `${pct}%`;
       }
       if (btnSlider && btnVal) {
         const pct = Math.round(userSettings.buttonScale * 100);
@@ -3251,6 +3573,7 @@
 
       const joyDock = document.getElementById('joystickDock');
       const actDock = document.getElementById('actionButtonsDock');
+      joyDock.classList.remove('hidden');
       joyDock.style.zIndex = '99';
       actDock.style.zIndex = '99';
       joyDock.classList.add('ring-2', 'ring-cyan-400', 'rounded-full', 'bg-cyan-500/15');
@@ -3272,6 +3595,7 @@
       if (wasHudHiddenBeforeEdit && !gameState.running) {
         document.getElementById('hudLayer').classList.add('hidden');
       }
+      applyJoystickLayout();
       showToast('✔ Control Positions Saved!');
     }
 
@@ -3350,9 +3674,11 @@
       const joyDock = document.getElementById('joystickDock');
       const joyBase = document.getElementById('joystickBase');
       const joyThumb = document.getElementById('joystickThumb');
+      const dynOverlay = document.getElementById('dynamicJoystickOverlay');
+      const dynThumb = document.getElementById('dynamicJoystickThumb');
       if (!joyDock || !joyBase || !joyThumb) return;
 
-      function updateJoyFromCoords(clientX, clientY) {
+      function updateFixedJoyFromCoords(clientX, clientY) {
         const rect = joyBase.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
         const maxRadius = rect.width * 0.42;
@@ -3367,7 +3693,29 @@
           dy = (dy / dist) * maxRadius;
         }
 
-        joyThumb.style.transform = `translate(${dx}px, ${dy}px)`;
+        // Convert visual offset back into unscaled CSS pixels so thumb stays centered inside scaled dock
+        const unscaledDx = dx / userSettings.joystickScale;
+        const unscaledDy = dy / userSettings.joystickScale;
+        joyThumb.style.transform = `translate(${unscaledDx}px, ${unscaledDy}px)`;
+        gameState.joystick.dx = dx;
+        gameState.joystick.dy = dy;
+        gameState.joystick.intensity = Math.min(1, dist / maxRadius);
+      }
+
+      function updateDynamicJoyFromCoords(clientX, clientY) {
+        const maxRadius = 46 * userSettings.joystickScale;
+        let dx = clientX - gameState.joystick.originX;
+        let dy = clientY - gameState.joystick.originY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > maxRadius) {
+          dx = (dx / dist) * maxRadius;
+          dy = (dy / dist) * maxRadius;
+        }
+
+        if (dynThumb) {
+          dynThumb.style.transform = `translate(${dx}px, ${dy}px)`;
+        }
         gameState.joystick.dx = dx;
         gameState.joystick.dy = dy;
         gameState.joystick.intensity = Math.min(1, dist / maxRadius);
@@ -3380,18 +3728,43 @@
         gameState.joystick.dy = 0;
         gameState.joystick.intensity = 0;
         joyThumb.style.transform = 'translate(0px, 0px)';
+        if (dynOverlay) dynOverlay.classList.add('hidden');
+        if (dynThumb) dynThumb.style.transform = 'translate(0px, 0px)';
       }
 
-      // Attach to outer joyDock so thumbs never miss the hit area in Landscape or Portrait!
+      // 1. Fixed Joystick Dock Listener (Stays locked in its fixed position during play!)
       joyDock.addEventListener('touchstart', (e) => {
-        if (isEditingLayout) return;
+        if (isEditingLayout || userSettings.joystickMode !== 'fixed') return;
         e.preventDefault();
         e.stopPropagation();
-        if (e.changedTouches.length > 0) {
+        if (e.changedTouches.length > 0 && !gameState.joystick.active) {
           const t = e.changedTouches[0];
           gameState.joystick.active = true;
           gameState.joystick.touchId = t.identifier;
-          updateJoyFromCoords(t.clientX, t.clientY);
+          updateFixedJoyFromCoords(t.clientX, t.clientY);
+        }
+      }, { passive: false });
+
+      // 2. Dynamic Multitouch Listener on Game Canvas (First finger anywhere on screen spawns joystick!)
+      canvas.addEventListener('touchstart', (e) => {
+        if (!gameState.running || isEditingLayout) return;
+        if (userSettings.joystickMode === 'dynamic' && !gameState.joystick.active && e.changedTouches.length > 0) {
+          e.preventDefault();
+          const t = e.changedTouches[0];
+          gameState.joystick.active = true;
+          gameState.joystick.touchId = t.identifier;
+          gameState.joystick.originX = t.clientX;
+          gameState.joystick.originY = t.clientY;
+          gameState.joystick.dx = 0;
+          gameState.joystick.dy = 0;
+          gameState.joystick.intensity = 0;
+
+          if (dynOverlay) {
+            dynOverlay.style.left = `${t.clientX}px`;
+            dynOverlay.style.top = `${t.clientY}px`;
+            dynOverlay.classList.remove('hidden');
+          }
+          if (dynThumb) dynThumb.style.transform = 'translate(0px, 0px)';
         }
       }, { passive: false });
 
@@ -3401,7 +3774,11 @@
           const t = e.changedTouches[i];
           if (t.identifier === gameState.joystick.touchId) {
             e.preventDefault();
-            updateJoyFromCoords(t.clientX, t.clientY);
+            if (userSettings.joystickMode === 'dynamic') {
+              updateDynamicJoyFromCoords(t.clientX, t.clientY);
+            } else {
+              updateFixedJoyFromCoords(t.clientX, t.clientY);
+            }
             break;
           }
         }
@@ -3418,8 +3795,6 @@
       });
 
       window.addEventListener('touchcancel', resetJoystick);
-
-      // Reset joystick cleanly if phone rotates between Portrait and Landscape
       window.addEventListener('orientationchange', resetJoystick);
       window.addEventListener('resize', resetJoystick);
     }
@@ -3681,8 +4056,11 @@
       document.getElementById('nicknameInput').value = name;
     });
 
-    document.getElementById('playSingleBtn').addEventListener('click', () => startGame('single'));
-    document.getElementById('playOnlineBtn').addEventListener('click', () => startGame('online'));
+    document.getElementById('googleLoginBtn').addEventListener('click', handleGoogleSignIn);
+    document.getElementById('previewUnlockBtn').addEventListener('click', purchasePendingItem);
+
+    document.getElementById('playArenaBtn').addEventListener('click', () => startGame('arena'));
+    document.getElementById('playTeamBtn').addEventListener('click', () => startGame('team'));
     document.getElementById('playAgainBtn').addEventListener('click', () => startGame(gameState.mode));
 
     document.getElementById('menuBtn').addEventListener('click', () => {
@@ -3746,8 +4124,25 @@
       applyJoystickLayout();
     });
 
+    document.getElementById('settingJoyModeFixedBtn').addEventListener('click', () => {
+      userSettings.joystickMode = 'fixed';
+      applyJoystickLayout();
+      showToast('🕹️ Fixed Joystick Enabled');
+    });
+
+    document.getElementById('settingJoyModeDynamicBtn').addEventListener('click', () => {
+      userSettings.joystickMode = 'dynamic';
+      applyJoystickLayout();
+      showToast('👆 Dynamic Touch Joystick Enabled');
+    });
+
     document.getElementById('joySizeSlider').addEventListener('input', (e) => {
       userSettings.joystickScale = Number(e.target.value) / 100;
+      applyJoystickLayout();
+    });
+
+    document.getElementById('joyOpacitySlider').addEventListener('input', (e) => {
+      userSettings.joystickOpacity = Number(e.target.value) / 100;
       applyJoystickLayout();
     });
 
@@ -3760,7 +4155,9 @@
     document.getElementById('finishLayoutEditBtn').addEventListener('click', exitLayoutCustomizer);
     document.getElementById('resetControlsBtn').addEventListener('click', () => {
       gameState.joystickSide = 'left';
+      userSettings.joystickMode = 'fixed';
       userSettings.joystickScale = 1.0;
+      userSettings.joystickOpacity = 0.85;
       userSettings.buttonScale = 1.0;
       userSettings.customJoystickPos = null;
       userSettings.customActionPos = null;
@@ -3780,19 +4177,30 @@
 
     document.getElementById('wardrobeTabSkins').addEventListener('click', () => switchWardrobeTab('skins'));
     document.getElementById('wardrobeTabEyes').addEventListener('click', () => switchWardrobeTab('eyes'));
+    document.getElementById('wardrobeTabMasks').addEventListener('click', () => switchWardrobeTab('masks'));
     document.getElementById('wardrobeTabHair').addEventListener('click', () => switchWardrobeTab('hair'));
 
     document.getElementById('tabAllSkins').addEventListener('click', () => {
       gameState.skinFilter = 'all';
-      document.getElementById('tabAllSkins').className = 'px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[11px] font-bold text-amber-200';
-      document.getElementById('tabFlagSkins').className = 'px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-300';
+      document.getElementById('tabAllSkins').className = 'px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[10px] font-bold text-amber-200';
+      document.getElementById('tabFunnySkins').className = 'px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-300';
+      document.getElementById('tabFlagSkins').className = 'px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-300';
+      setupSkinSelector();
+    });
+
+    document.getElementById('tabFunnySkins').addEventListener('click', () => {
+      gameState.skinFilter = 'funny';
+      document.getElementById('tabFunnySkins').className = 'px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[10px] font-bold text-amber-200';
+      document.getElementById('tabAllSkins').className = 'px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-300';
+      document.getElementById('tabFlagSkins').className = 'px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-300';
       setupSkinSelector();
     });
 
     document.getElementById('tabFlagSkins').addEventListener('click', () => {
       gameState.skinFilter = 'flag';
-      document.getElementById('tabFlagSkins').className = 'px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[11px] font-bold text-amber-200';
-      document.getElementById('tabAllSkins').className = 'px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-300';
+      document.getElementById('tabFlagSkins').className = 'px-2 py-0.5 rounded-lg bg-amber-500/30 border border-amber-400/50 text-[10px] font-bold text-amber-200';
+      document.getElementById('tabAllSkins').className = 'px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-300';
+      document.getElementById('tabFunnySkins').className = 'px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-300';
       setupSkinSelector();
     });
 
@@ -3835,6 +4243,7 @@
       updateWalletUI();
       setupSkinSelector();
       setupFaceSelector();
+      setupMaskSelector();
       setupHairSelector();
       setupPerkSelector();
       setupVirtualJoystick();
